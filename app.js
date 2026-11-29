@@ -386,6 +386,7 @@ function renderLudoBoard(snapshot,previousSnapshot=null){
   const board=$("ludoBoard");
   if(!board) return;
   if(!snapshot?.state){
+    $("ludoParticipationControls")?.classList.add("hidden");
     board.innerHTML='<p class="muted ludo-board-empty">Miandry ny hanombohan’ny lalao...</p>';
     $("ludoDiceValue").textContent="–";
     $("ludoTurnInfo").textContent=snapshot?.status==="waiting"?"Miandry mpilalao":"Tsy misy lalao";
@@ -395,8 +396,23 @@ function renderLudoBoard(snapshot,previousSnapshot=null){
   const state=snapshot.state;
   // Filaharana raikitra araka ny seat_number, na dia miova aza ny current turn.
   const players=[...(snapshot.players||[])].sort((a,b)=>Number(a.seat_number)-Number(b.seat_number));
-  const ownSeat=players.find(p=>p.member_id===currentMember?.id)?.seat_number;
+  const ownPlayer=players.find(p=>p.member_id===currentMember?.id);
+  const ownSeat=ownPlayer?.seat_number;
+  const ownStatus=String(ownPlayer?.participation_status||"active").toLowerCase();
   const myTurn=Number(state.current_turn_seat)===Number(ownSeat);
+  const participationControls=$("ludoParticipationControls");
+  if(participationControls) participationControls.classList.remove("hidden");
+  const participationStatus=$("ludoParticipationStatus");
+  if(participationStatus) participationStatus.textContent=
+    ownStatus==="paused"?"⏸ PAUSE — Miandry PLAY ianao.":
+    ownStatus==="off"?"⛔ OFF — Tsy afaka miverina amin’ity partie ity ianao.":
+    "ACTIVE — Afaka milalao ianao.";
+  const pauseButton=$("ludoPauseBtn");
+  const playButton=$("ludoPlayBtn");
+  const offButton=$("ludoOffBtn");
+  if(pauseButton) pauseButton.classList.toggle("hidden",ownStatus!=="active");
+  if(playButton) playButton.classList.toggle("hidden",ownStatus!=="paused");
+  if(offButton) offButton.classList.toggle("hidden",ownStatus==="off");
   const cells=[];
   const safeTrack=[8,21,33,46];
   for(let r=0;r<15;r++) for(let c=0;c<15;c++){
@@ -549,6 +565,22 @@ async function loadLudoGameState() {
     if (roomId !== currentLudoRoomId) return;
 
     const players = data?.players || [];
+    // Vakio ny sata PAUSE/PLAY/OFF an'ny mpilalao ao amin'ity room ity.
+    const { data: participationRows, error: participationReadError } = await db
+      .from("ludo_room_players")
+      .select("member_id,seat_number,is_bot,participation_status")
+      .eq("room_id", roomId);
+    if (!participationReadError && Array.isArray(data?.players)) {
+      const participationByMember = new Map(
+        (participationRows || [])
+          .filter(p => !p.is_bot && p.member_id)
+          .map(p => [p.member_id, p.participation_status])
+      );
+      data.players = data.players.map(p => ({
+        ...p,
+        participation_status: participationByMember.get(p.member_id) || p.participation_status || "active"
+      }));
+    }
     const playerIds = players
       .map(p => p.member_id)
       .filter(Boolean);
@@ -650,6 +682,34 @@ async function loadLudoGameState() {
     ludoStateLoading = false;
   }
 }
+async function setLudoParticipationStatus(status){
+  if(!currentLudoRoomId || ludoStatusBusy) return;
+  if(!["paused","active","off"].includes(status)) return;
+  if(status==="off" && !window.confirm("Hiala tanteraka amin'ity partie ity ve ianao? Tsy afaka miverina ary tsy mahazo loka intsony.")) return;
+  ludoStatusBusy=true;
+  ["ludoPauseBtn","ludoPlayBtn","ludoOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=true;});
+  const labels={paused:"PAUSE",active:"PLAY",off:"OFF"};
+  try{
+    const {data,error}=await db.rpc("set_ludo_player_status",{
+      p_room_id:currentLudoRoomId,
+      p_status:status
+    });
+    if(error) throw error;
+    if(data?.error) throw new Error(data.message||data.error);
+    msg("ludoParticipationMsg",
+      status==="paused"?"Niato vetivety ianao. Safidio PLAY rehefa vonona.":
+      status==="active"?"Niverina PLAY ianao. Afaka milalao indray.":
+      "Niala tanteraka tamin'ity partie ity ianao. Tsy afaka miverina.");
+    await loadLudoGameState();
+  }catch(error){
+    msg("ludoParticipationMsg","Tsy nahomby ny "+labels[status]+": "+(error?.message||String(error)),true);
+  }finally{
+    ludoStatusBusy=false;
+    ["ludoPauseBtn","ludoPlayBtn","ludoOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=false;});
+  }
+}
+let ludoStatusBusy=false;
+
 async function rollLudoDice(){
   if(!currentLudoRoomId||ludoBoardBusy) return;
   ludoBoardBusy=true;
@@ -715,6 +775,9 @@ $("ludoStopBtn").addEventListener("click",async()=>{
   msg("ludoSocialMsg","Niala tamin'ny room "+String(stoppedRoom||"").slice(0,8)+". Tsy voafafa ny tantara na ny solde SC.");
 });
 $("ludoRollBtn").addEventListener("click",rollLudoDice);
+$("ludoPauseBtn")?.addEventListener("click",()=>setLudoParticipationStatus("paused"));
+$("ludoPlayBtn")?.addEventListener("click",()=>setLudoParticipationStatus("active"));
+$("ludoOffBtn")?.addEventListener("click",()=>setLudoParticipationStatus("off"));
 if(ludoStatePoller) clearInterval(ludoStatePoller);
 ludoStatePoller=setInterval(()=>{if(currentLudoRoomId && !ludoBoardBusy) loadLudoGameState();},1000);
 
