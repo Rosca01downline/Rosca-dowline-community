@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css?v=20261126-ludo-sc-same-card-v1">
 </head>
 <body>
+<div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash.jpg" alt="ROSCA de Mampikony"></div>
 <header class="top">
   <div class="brand"><img class="logo" src="icons/rosca-logo.svg" alt="ROSCA &amp; DOWNLINE COMMUNITY"><div><strong>ROSCA & DOWNLINE COMMUNITY</strong><small>Plateforme communautaire</small></div></div>
   <button id="logoutBtn" class="btn ghost hidden">Hivoaka</button>
@@ -388,18 +389,24 @@
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
     "https://unpkg.com/@supabase/supabase-js@2"
   ];
-  function loadApp(){
+  function hideAppSplash(){
+     const splash=document.getElementById("appSplash");
+     if(splash){splash.classList.add("is-hidden");setTimeout(function(){splash.remove();},650);}
+   }
+   function loadApp(){
     if(!window.supabase){
       if(status) status.textContent="Tsy tafiditra ny service de connexion. Hamarino ny Internet dia havaozy ny pejy.";
       return;
     }
     const app=document.createElement("script");
     app.src="app.js?v=20261129-ludo-pause-off-v1";
-    app.onerror=function(){if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
+    app.onload=function(){setTimeout(hideAppSplash,450)};
+     app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
     document.body.appendChild(app);
   }
   function trySource(index){
     if(index>=sources.length){
+       hideAppSplash();
       if(status)status.textContent="Tsy afaka mifandray amin'ny service de connexion. Hamarino ny Internet, vonoy VPN/Data Saver raha misy, dia tsindrio Havaozy.";
       return;
     }
