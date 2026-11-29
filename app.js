@@ -1864,6 +1864,17 @@ async function loadAdminWeeklyContributions(members){
     return [member?.full_name||"—",wk?dateOnly(wk):"—",fmt(c.amount),date(c.paid_at||c.created_at)||"—"];
   });
   paidRows.sort((a,b)=>String(b[1]).localeCompare(String(a[1]))||String(a[0]).localeCompare(String(b[0])));
+  if(!paidRows.length){
+    paidHost.innerHTML='<p class="muted">Tsy mbola misy contribution voaloa.</p>';
+  }else{
+    const weekColors=new Map();
+    const weekKeys=[...new Set(paidRows.map(row=>String(row[1])))].sort((a,b)=>b.localeCompare(a));
+    weekKeys.forEach((week,index)=>weekColors.set(week,index%2===0?"weekly-week-a":"weekly-week-b"));
+    paidHost.innerHTML="<table><thead><tr>"+["Mpikambana","Herinandro / Tour","Contribution","Daty nandoavana"].map(h=>'<th>'+esc(h)+'</th>').join("")+"</tr></thead><tbody>"+
+      paidRows.map(row=>'<tr class="'+weekColors.get(String(row[1]))+'">'+row.map(value=>'<td>'+esc(String(value??""))+'</td>').join("")+"</tr>").join("")+
+      "</tbody></table>";
+  }
+
   const {data:penalties,error:pe}=await db.from("member_penalties").select("id,member_id,week_date,amount,status,created_at").in("member_id",ids).order("week_date",{ascending:false});
   if(pe){
     unpaidHost.innerHTML='<p class="muted">Tsy afaka namaky ny pénalité: '+esc(pe.message)+'</p>';
@@ -1917,16 +1928,6 @@ async function loadAdminWeeklyContributions(members){
       fmt(x.oldAmount+x.newAmount+x.penaltyAmount),
       x.penaltyWeeks.length?"Misy pénalité tsy voaloa":"Contribution tsy vita"
     ]);
-  if(!paidRows.length){
-    paidHost.innerHTML='<p class="muted">Tsy mbola misy contribution voaloa.</p>';
-  }else{
-    const weekColors=new Map();
-    const weekKeys=[...new Set(paidRows.map(row=>String(row[1])))].sort((a,b)=>b.localeCompare(a));
-    weekKeys.forEach((week,index)=>weekColors.set(week,index%2===0?"weekly-week-a":"weekly-week-b"));
-    paidHost.innerHTML="<table><thead><tr>"+["Mpikambana","Herinandro / Tour","Contribution","Daty nandoavana"].map(h=>'<th>'+esc(h)+'</th>').join("")+"</tr></thead><tbody>"+
-      paidRows.map(row=>'<tr class="'+weekColors.get(String(row[1]))+'">'+row.map(value=>'<td>'+esc(String(value??""))+'</td>').join("")+"</tr>").join("")+
-      "</tbody></table>";
-  }
   renderTable("adminContributionsUnpaid",["Mpikambana","Herinandro taloha tsy voaloa","Trosa taloha","Contribution vaovao","Pénalité tsy voaloa","TOTAL tokony haloana","Sata"],unpaidRows);
 }
 async function loadAdminLudoSCRequests(){
