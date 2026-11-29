@@ -1818,14 +1818,10 @@ async function loadAdminWeeklyContributions(members){
     return;
   }
   const ids=active.map(m=>m.id);
-  const [{data:contributions,error:ce},{data:penalties,error:pe}]=await Promise.all([
-    db.from("contributions").select("id,member_id,amount,paid_at,status,week_date,created_at").in("member_id",ids).eq("status","approved").order("paid_at",{ascending:false}),
-    db.from("member_penalties").select("id,member_id,week_date,amount,status,created_at").in("member_id",ids).order("week_date",{ascending:false})
-  ]);
-  if(ce||pe){
-    const errorText=[ce&&("Contribution: "+ce.message),pe&&("Pénalité: "+pe.message)].filter(Boolean).join(" · ");
-    paidHost.innerHTML='<p class="muted">Tsy afaka namaky ny angona: '+esc(errorText)+'</p>';
-    unpaidHost.innerHTML='<p class="muted">Tsy afaka namaky ny angona: '+esc(errorText)+'</p>';
+  const {data:contributions,error:ce}=await db.from("contributions").select("id,member_id,amount,paid_at,status,week_date,created_at").in("member_id",ids).eq("status","approved").order("paid_at",{ascending:false});
+  if(ce){
+    paidHost.innerHTML='<p class="muted">Tsy afaka namaky ny contribution: '+esc(ce.message)+'</p>';
+    unpaidHost.innerHTML='<p class="muted">Tsy afaka namaky ny contribution.</p>';
     return;
   }
   const localDateKey=value=>{
@@ -1856,25 +1852,29 @@ async function loadAdminWeeklyContributions(members){
   const endWeek=saturdayOnOrAfter(today);
   const names=new Map(active.map(m=>[m.id,m.full_name||"—"]));
   const paidByWeek=new Map();
-  (contributions||[]).forEach(c=>{
-    let wk=dateKey(c.week_date);
-    if(!wk&&c.paid_at){
-      const paidDay=localDateKey(c.paid_at);
-      const [y,mo,d]=paidDay.split("-").map(Number);
-      if(new Date(Date.UTC(y,mo-1,d)).getUTCDay()===6)wk=paidDay;
+  const paidRows=(contributions||[]).map(c=>{
+    const member=active.find(m=>m.id===c.member_id);
+    const paidDay=localDateKey(c.paid_at||c.created_at);
+    const wk=dateKey(c.week_date)||(paidDay?saturdayOnOrAfter(paidDay):"");
+    if(wk){
+      const key=c.member_id+"|"+wk;
+      const existing=paidByWeek.get(key);
+      if(!existing||new Date(c.paid_at||c.created_at||0)>new Date(existing.paid_at||existing.created_at||0))paidByWeek.set(key,c);
     }
-    if(!wk)return;
-    const key=c.member_id+"|"+wk;
-    const existing=paidByWeek.get(key);
-    if(!existing||new Date(c.paid_at||c.created_at||0)>new Date(existing.paid_at||existing.created_at||0))paidByWeek.set(key,c);
+    return [member?.full_name||"—",wk?dateOnly(wk):"—",fmt(c.amount),date(c.paid_at||c.created_at)||"—"];
   });
+  paidRows.sort((a,b)=>String(b[1]).localeCompare(String(a[1]))||String(a[0]).localeCompare(String(b[0])));
+  const {data:penalties,error:pe}=await db.from("member_penalties").select("id,member_id,week_date,amount,status,created_at").in("member_id",ids).order("week_date",{ascending:false});
+  if(pe){
+    unpaidHost.innerHTML='<p class="muted">Tsy afaka namaky ny pénalité: '+esc(pe.message)+'</p>';
+    return;
+  }
   const penaltyByWeek=new Map();
   (penalties||[]).forEach(p=>{
     const key=p.member_id+"|"+dateKey(p.week_date);
     const prev=penaltyByWeek.get(key);
     if(!prev||String(p.status).toLowerCase()==="unpaid")penaltyByWeek.set(key,p);
   });
-  const paidRows=[];
   const unpaidByMember=new Map();
   active.forEach(m=>{
     const activated=dateKey(m.activated_at||m.created_at);
@@ -1886,9 +1886,6 @@ async function loadAdminWeeklyContributions(members){
       const penalty=penaltyByWeek.get(key);
       const penaltyStatus=String(penalty?.status||"").toLowerCase();
       const penaltyAmount=penaltyStatus==="unpaid"?Number(penalty.amount||0):0;
-      if(payment){
-        paidRows.push([m.full_name||"—",dateOnly(wk),fmt(payment.amount),date(payment.paid_at||payment.created_at)||"—"]);
-      }
       if(!payment||penaltyAmount>0){
         let summary=unpaidByMember.get(m.id);
         if(!summary){
