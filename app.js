@@ -581,7 +581,7 @@ async function loadLudoGameState() {
         participation_status: participationByMember.get(p.member_id) || p.participation_status || "active"
       }));
     }
-    const playerIds = players
+    const playerIds = (data?.players || [])
       .map(p => p.member_id)
       .filter(Boolean);
 
