@@ -154,6 +154,15 @@
           <div><h3>🎲 Plateau Ludo</h3><p id="ludoTurnInfo" class="muted">Safidio ny room hanombohana.</p></div>
           <div class="ludo-dice-box"><span>DÉS</span><strong id="ludoDiceValue">–</strong><button id="ludoRollBtn" class="btn primary" type="button" disabled>🎲 Lancer</button></div>
         </div>
+        <div id="ludoParticipationControls" class="ludo-participation-controls hidden">
+          <p id="ludoParticipationStatus" class="muted">ACTIVE — Afaka milalao ianao.</p>
+          <div class="ludo-participation-actions">
+            <button id="ludoPauseBtn" class="btn secondary" type="button">⏸ PAUSE</button>
+            <button id="ludoPlayBtn" class="btn primary hidden" type="button">▶ PLAY</button>
+            <button id="ludoOffBtn" class="btn ghost" type="button">⛔ OFF</button>
+          </div>
+          <p id="ludoParticipationMsg" class="message" role="status"></p>
+        </div>
         <div id="ludoPlayerBalances" aria-label="Solde SC an’ny mpilalao"></div>
 <div id="ludoBoard" class="ludo-board" aria-label="Plateau Ludo"><p class="muted ludo-board-empty">Safidio aloha ny room.</p></div>
         <section id="ludoDiceHistory" class="ludo-dice-history" aria-live="polite" aria-label="Tirages farany dimy an'ny mpilalao rehetra"><div class="muted">Miandry tirage...</div></section>
@@ -385,7 +394,7 @@
       return;
     }
     const app=document.createElement("script");
-    app.src="app.js?v=20261129-weekly-paid-fix-v1";
+    app.src="app.js?v=20261129-ludo-pause-off-v1";
     app.onerror=function(){if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
     document.body.appendChild(app);
   }
