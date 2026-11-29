@@ -1789,7 +1789,7 @@ $("withdrawForm").addEventListener("submit",async e=>{
   await loadMemberData();
 });
 
-async async function loadAdminData(){
+async function loadAdminData(){
   const {data:d,error:de}=await db.from("deposit_requests").select("id,member_id,amount,payment_type,status,tx_hash,faucetpay_email,created_at").order("created_at",{ascending:false});
   if(de){msg("globalMsg","Dépôt admin: "+de.message,true);return;}
   $("adminDeposits").innerHTML=tableWithActions(["Vola","Karazana","Sata","TxID","Email FaucetPay","Daty"],(d||[]).map(x=>({id:x.id,status:x.status,values:[fmt(x.amount),x.payment_type,x.status,x.tx_hash||"",x.faucetpay_email,date(x.created_at)]})), "deposit");
