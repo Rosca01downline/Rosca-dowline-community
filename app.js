@@ -1329,8 +1329,12 @@ async function loadLudoChat(){
       if(x.kind==="gift"){
         const g=(catalog||[]).find(c=>c.gift_code===x.gift_code);
         const recipient=esc(names.get(x.recipient_member_id)||"Membre");
+        const giftName=String(g?.gift_name||x.gift_code||"cadeau");
+        const giftKey=(String(x.gift_code||"")+" "+giftName).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+        const giftImage=giftKey.includes("couronne")?"crown":giftKey.includes("efferalgan")?"efferalgan":(giftKey.includes("metro")||giftKey.includes("metronidazole"))?"metro":"";
         const giftAmount=x.amount_sc?(' · '+Number(x.amount_sc)+' SC'): ' · cadeau visuel';
-        return '<div class="ludo-chat-item gift"><strong>🎁 '+sender+'</strong> nandefa <b>'+esc(g?.gift_name||x.gift_code)+'</b> ho an’i <strong>'+recipient+'</strong>'+esc(giftAmount)+'<small>'+time+'</small></div>';
+        const giftPicture=giftImage?'<div class="ludo-gift-picture ludo-gift-'+giftImage+'" role="img" aria-label="'+esc(giftName)+'"></div>':"";
+        return '<div class="ludo-chat-item gift"><strong>🎁 '+sender+'</strong> nandefa <b>'+esc(giftName)+'</b> ho an’i <strong>'+recipient+'</strong>'+giftPicture+'<span class="ludo-gift-amount">'+esc(giftAmount)+'</span><small>'+time+'</small></div>';
       }
       return '<div class="ludo-chat-item"><strong>'+sender+'</strong><p>'+esc(x.content||"")+'</p><small>'+time+'</small></div>';
     }).join("");
