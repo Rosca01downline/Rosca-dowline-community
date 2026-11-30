@@ -384,12 +384,25 @@
 <footer>© ROSCA & DOWNLINE COMMUNITY · USDT</footer>
 <script>
 (function(){
+  const splashStartedAt=Date.now();
+  let splashHideTimer=null;
   const status=document.getElementById("authMsg");
   const sources=[
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
     "https://unpkg.com/@supabase/supabase-js@2"
   ];
   function hideAppSplash(){
+     const elapsed=Date.now()-splashStartedAt;
+     const remaining=1700-elapsed;
+     if(remaining>0){
+       if(!splashHideTimer){
+         splashHideTimer=setTimeout(function(){
+           splashHideTimer=null;
+           hideAppSplash();
+         },remaining);
+       }
+       return;
+     }
      const splash=document.getElementById("appSplash");
      if(splash){splash.classList.add("is-hidden");setTimeout(function(){splash.remove();},650);}
    }
@@ -400,7 +413,7 @@
     }
     const app=document.createElement("script");
     app.src="app.js?v=20261129-ludo-pause-off-v1";
-    app.onload=function(){setTimeout(hideAppSplash,450)};
+    app.onload=hideAppSplash;
      app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
     document.body.appendChild(app);
   }
