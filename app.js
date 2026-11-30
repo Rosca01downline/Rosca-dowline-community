@@ -7,6 +7,59 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
 const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
 const msg = (id, text, error=false) => { $(id).textContent=text; $(id).classList.toggle("error",error); };
+
+const memberPageAwayClass = "member-page-away";
+let activeMemberPage = null;
+function memberTopLevel(node){
+  let el=node;
+  while(el && el.parentElement && el.parentElement.id!=="appView") el=el.parentElement;
+  return el && el.parentElement?.id==="appView" ? el : null;
+}
+function closeMemberPage(){
+  if(currentProfile?.role==="admin") return;
+  document.querySelectorAll("#appView ."+memberPageAwayClass).forEach(el=>el.classList.remove(memberPageAwayClass));
+  $("appView")?.classList.remove("member-page-open");
+  $("memberPageBackBar")?.classList.add("hidden");
+  if($("transactionForms")) show("transactionForms",false);
+  ["penaltyPanel","challengePanel","holdingsWingsPanel"].forEach(id=>show(id,false));
+  activeMemberPage=null;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function openMemberPage(targetId, innerId=null){
+  if(currentProfile?.role==="admin") return false;
+  const target=$(targetId);
+  if(!target) return false;
+  const root=memberTopLevel(target);
+  if(!root) return false;
+  document.querySelectorAll("#appView ."+memberPageAwayClass).forEach(el=>el.classList.remove(memberPageAwayClass));
+  document.querySelectorAll("#appView > *").forEach(el=>{if(el!==root)el.classList.add(memberPageAwayClass);});
+  if(innerId){
+    const inner=$(innerId);
+    if(inner){
+      Array.from(target.children).forEach(el=>{if(el!==inner)el.classList.add(memberPageAwayClass);});
+      inner.classList.remove("hidden");
+    }
+  }
+  target.classList.remove("hidden");
+  if(["penaltyPanel","challengePanel","holdingsWingsPanel"].includes(targetId)) target.classList.remove("hidden");
+  $("appView").classList.add("member-page-open");
+  let back=$("memberPageBackBar");
+  if(!back){
+    back=document.createElement("div");
+    back.id="memberPageBackBar";
+    back.className="member-page-backbar hidden";
+    back.innerHTML='<button type="button" class="btn ghost small" id="memberPageBackBtn">← Hiverina</button><strong id="memberPageTitle">Pejy</strong>';
+    $("appView").prepend(back);
+    $("memberPageBackBtn").addEventListener("click",closeMemberPage);
+  }
+  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS"};
+  $("memberPageTitle").textContent=titles[targetId]||"ESPACE MEMBRE";
+  back.classList.remove("hidden");
+  activeMemberPage=targetId;
+  window.scrollTo({top:0,behavior:"smooth"});
+  return true;
+}
+
 const fmt = (n) => `${Number(n||0).toFixed(8)} USDT`;
 const fmtMining = (n) => `${Number(n||0).toFixed(12)} USDT`;
 let currentUser = null, currentProfile = null, currentMember = null;
@@ -142,20 +195,20 @@ $("signupForm").addEventListener("submit",async e=>{
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;show("appView",false);show("authView",true);show("logoutBtn",false);});
 $("refreshBtn").addEventListener("click",loadMemberData);
 $("miningSoundBtn").addEventListener("click",toggleMiningSound);
-$("openPenaltyHistoryBtn").addEventListener("click",()=>{show("penaltyPanel",true);$("penaltyPanel").scrollIntoView({behavior:"smooth",block:"start"});});
-$("closePenaltyHistoryBtn").addEventListener("click",()=>show("penaltyPanel",false));
+$("openPenaltyHistoryBtn").addEventListener("click",()=>openMemberPage("penaltyPanel"));
+$("closePenaltyHistoryBtn").addEventListener("click",closeMemberPage);
 $("challengeCard").addEventListener("click",async()=>{
-  show("challengePanel",true);
+  openMemberPage("challengePanel");
   await loadChallengeData();
   $("challengePanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("closeChallengeBtn").addEventListener("click",()=>show("challengePanel",false));
+$("closeChallengeBtn").addEventListener("click",closeMemberPage);
 $("holdingsWingsCard").addEventListener("click",async()=>{
-  show("holdingsWingsPanel",true);
+  openMemberPage("holdingsWingsPanel");
   await loadHoldingsWingsHistory(currentMember);
   $("holdingsWingsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("closeHoldingsWingsBtn").addEventListener("click",()=>show("holdingsWingsPanel",false));
+$("closeHoldingsWingsBtn").addEventListener("click",closeMemberPage);
 
 $("activateMiningBonusBtn").addEventListener("click",async()=>{
   const button=$("activateMiningBonusBtn");
@@ -181,10 +234,10 @@ $("activateMiningBonusBtn").addEventListener("click",async()=>{
     button.disabled=false;
   }
 });
-$("openDepositBtn").addEventListener("click",()=>{show("transactionForms",true);show("depositPanel",true);show("withdrawPanel",false);show("historyPanel",false);});
-$("openWithdrawBtn").addEventListener("click",()=>{show("transactionForms",true);show("depositPanel",false);show("withdrawPanel",true);show("historyPanel",false);});
-$("openHistoryBtn").addEventListener("click",()=>{show("transactionForms",false);show("historyPanel",true);});
-document.querySelectorAll("[data-close-forms]").forEach(b=>b.addEventListener("click",()=>show("transactionForms",false)));
+$("openDepositBtn").addEventListener("click",()=>openMemberPage("transactionForms","depositPanel"));
+$("openWithdrawBtn").addEventListener("click",()=>openMemberPage("transactionForms","withdrawPanel"));
+$("openHistoryBtn").addEventListener("click",()=>openMemberPage("historyPanel"));
+document.querySelectorAll("[data-close-forms]").forEach(b=>b.addEventListener("click",closeMemberPage));
 
 let currentLudoRoomId = null;
 let ludoChatChannel = null;
@@ -1359,9 +1412,24 @@ $("togglePublicTurnListBtn").addEventListener("click",()=>{
   if(opening) $("publicTurnListPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 $("rolePill").addEventListener("click",()=>{
+  if(currentProfile?.role!=="admin"){openMemberPage("community-lists");return;}
   const section=document.querySelector(".community-lists");
-  if(section){section.scrollIntoView({behavior:"smooth",block:"start"});$("memberRoster").focus?.({preventScroll:true});}
+  if(section)section.scrollIntoView({behavior:"smooth",block:"start"});
 });
+
+[".ludo-toggle",".community-list-toggle",".rules-toggle"].forEach(selector=>{
+  const summary=document.querySelector(selector);
+  if(!summary)return;
+  summary.addEventListener("click",e=>{
+    if(currentProfile?.role==="admin")return;
+    e.preventDefault();
+    const details=summary.closest("details");
+    if(details)details.open=true;
+    const target=selector===".ludo-toggle"?"ludoSocialPanel":selector===".community-list-toggle"?"community-lists":"communityRules";
+    openMemberPage(target);
+  });
+});
+
 
 async function boot(){
   const {data:{user}}=await db.auth.getUser();
@@ -1651,6 +1719,7 @@ async function loadChallengeData(){
 }
 
 $("toggleMyReferralsBtn").addEventListener("click",()=>{
+  if(currentProfile?.role!=="admin"){openMemberPage("myReferralsPanel");show("myReferralsContent",true);return;}
   const content=$("myReferralsContent");
   const opening=content.classList.contains("hidden");
   content.classList.toggle("hidden",!opening);
