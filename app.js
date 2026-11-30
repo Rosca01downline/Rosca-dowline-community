@@ -1330,7 +1330,7 @@ async function loadLudoChat(){
         const g=(catalog||[]).find(c=>c.gift_code===x.gift_code);
         const recipient=esc(names.get(x.recipient_member_id)||"Membre");
         const giftName=String(g?.gift_name||x.gift_code||"cadeau");
-        const giftKey=(String(x.gift_code||"")+" "+giftName).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+                const giftKey=(String(x.gift_code||"")+" "+giftName).toLowerCase().replace(/é/g,"e");
         const giftImage=giftKey.includes("couronne")?"crown":giftKey.includes("efferalgan")?"efferalgan":(giftKey.includes("metro")||giftKey.includes("metronidazole"))?"metro":"";
         const giftAmount=x.amount_sc?(' · '+Number(x.amount_sc)+' SC'): ' · cadeau visuel';
         const giftPicture=giftImage?'<div class="ludo-gift-picture ludo-gift-'+giftImage+'" role="img" aria-label="'+esc(giftName)+'"></div>':"";
