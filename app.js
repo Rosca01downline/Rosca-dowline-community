@@ -1089,22 +1089,30 @@ $("ludoCreateRoomBtn").addEventListener("click", async () => {
 $("ludoJoinRoomBtn").addEventListener("click", async () => {
   const roomId=$("ludoOpenRoomSelect").value;
   const button=$("ludoJoinRoomBtn");
-  if(!roomId){msg("ludoSocialMsg","Safidio aloha ny room ONLINE.",true);return;}
+  if(!roomId){
+    msg("ludoRoomStatus","Safidio aloha ny room ONLINE.",true);
+    msg("ludoSocialMsg","Safidio aloha ny room ONLINE.",true);
+    return;
+  }
   button.disabled=true;
+  msg("ludoRoomStatus","Miditra ao amin'ny room...");
   msg("ludoSocialMsg","Miditra ao amin'ny room...");
   try{
     const {data,error}=await db.rpc("join_ludo_room",{p_room_id:roomId});
     if(error) throw error;
     currentLudoRoomId=data;
     await initializeLudoVirtualBalance();
-    msg("ludoSocialMsg","Tafiditra soa aman-tsara ao amin'ny room! Solde Ludo virtuel voamarina.");
     await loadLudoRooms();
     $("ludoRoomSelect").value=data;
     await loadLudoRoomMembers();
     await loadLudoChat();
+    msg("ludoRoomStatus","Tafiditra soa aman-tsara ao amin'ny room "+String(data).slice(0,8)+".");
+    msg("ludoSocialMsg","Tafiditra soa aman-tsara ao amin'ny room! Solde Ludo virtuel voamarina.");
   }catch(error){
-    msg("ludoSocialMsg","Tsy tafiditra ao amin'ny room: "+(error?.message||String(error)),true);
+    const detail="Tsy tafiditra ao amin'ny room: "+(error?.message||String(error));
+    msg("ludoSocialMsg",detail,true);
     await loadLudoRooms();
+    msg("ludoRoomStatus",detail,true);
   }finally{button.disabled=false;}
 });
 $("ludoRoomSelect").addEventListener("change", async e => {
