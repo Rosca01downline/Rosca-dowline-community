@@ -195,20 +195,20 @@ $("signupForm").addEventListener("submit",async e=>{
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;show("appView",false);show("authView",true);show("logoutBtn",false);});
 $("refreshBtn").addEventListener("click",loadMemberData);
 $("miningSoundBtn").addEventListener("click",toggleMiningSound);
-$("openPenaltyHistoryBtn").addEventListener("click",()=>openMemberPage("penaltyPanel"));
-$("closePenaltyHistoryBtn").addEventListener("click",closeMemberPage);
+$("openPenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("penaltyPanel",true);$("penaltyPanel").scrollIntoView({behavior:"smooth",block:"start"});}else openMemberPage("penaltyPanel");});
+$("closePenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("penaltyPanel",false);else closeMemberPage();});
 $("challengeCard").addEventListener("click",async()=>{
-  openMemberPage("challengePanel");
+  if(currentProfile?.role==="admin")show("challengePanel",true);else openMemberPage("challengePanel");
   await loadChallengeData();
   $("challengePanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("closeChallengeBtn").addEventListener("click",closeMemberPage);
+$("closeChallengeBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("challengePanel",false);else closeMemberPage();});
 $("holdingsWingsCard").addEventListener("click",async()=>{
-  openMemberPage("holdingsWingsPanel");
+  if(currentProfile?.role==="admin")show("holdingsWingsPanel",true);else openMemberPage("holdingsWingsPanel");
   await loadHoldingsWingsHistory(currentMember);
   $("holdingsWingsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("closeHoldingsWingsBtn").addEventListener("click",closeMemberPage);
+$("closeHoldingsWingsBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("holdingsWingsPanel",false);else closeMemberPage();});
 
 $("activateMiningBonusBtn").addEventListener("click",async()=>{
   const button=$("activateMiningBonusBtn");
@@ -234,10 +234,10 @@ $("activateMiningBonusBtn").addEventListener("click",async()=>{
     button.disabled=false;
   }
 });
-$("openDepositBtn").addEventListener("click",()=>openMemberPage("transactionForms","depositPanel"));
-$("openWithdrawBtn").addEventListener("click",()=>openMemberPage("transactionForms","withdrawPanel"));
-$("openHistoryBtn").addEventListener("click",()=>openMemberPage("historyPanel"));
-document.querySelectorAll("[data-close-forms]").forEach(b=>b.addEventListener("click",closeMemberPage));
+$("openDepositBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("transactionForms",true);show("depositPanel",true);show("withdrawPanel",false);show("historyPanel",false);}else openMemberPage("transactionForms","depositPanel");});
+$("openWithdrawBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("transactionForms",true);show("depositPanel",false);show("withdrawPanel",true);show("historyPanel",false);}else openMemberPage("transactionForms","withdrawPanel");});
+$("openHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("transactionForms",false);show("historyPanel",true);}else openMemberPage("historyPanel");});
+document.querySelectorAll("[data-close-forms]").forEach(b=>b.addEventListener("click",()=>{if(currentProfile?.role==="admin")show("transactionForms",false);else closeMemberPage();}));
 
 let currentLudoRoomId = null;
 let ludoChatChannel = null;
