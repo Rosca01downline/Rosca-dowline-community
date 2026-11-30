@@ -52,8 +52,8 @@ function openMemberPage(targetId, innerId=null){
     $("appView").prepend(back);
     $("memberPageBackBtn").addEventListener("click",closeMemberPage);
   }
-  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS"};
-  $("memberPageTitle").textContent=titles[targetId]||"ESPACE MEMBRE";
+  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS",communityListsPanel:"COMMUNAUTÉ"};
+  $("memberPageTitle").textContent=titles[innerId||targetId]||"ESPACE MEMBRE";
   back.classList.remove("hidden");
   activeMemberPage=targetId;
   window.scrollTo({top:0,behavior:"smooth"});
@@ -1412,7 +1412,7 @@ $("togglePublicTurnListBtn").addEventListener("click",()=>{
   if(opening) $("publicTurnListPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 $("rolePill").addEventListener("click",()=>{
-  if(currentProfile?.role!=="admin"){openMemberPage("community-lists");return;}
+  if(currentProfile?.role!=="admin"){openMemberPage("communityListsPanel");return;}
   const section=document.querySelector(".community-lists");
   if(section)section.scrollIntoView({behavior:"smooth",block:"start"});
 });
@@ -1425,7 +1425,7 @@ $("rolePill").addEventListener("click",()=>{
     e.preventDefault();
     const details=summary.closest("details");
     if(details)details.open=true;
-    const target=selector===".ludo-toggle"?"ludoSocialPanel":selector===".community-list-toggle"?"community-lists":"communityRules";
+    const target=selector===".ludo-toggle"?"ludoSocialPanel":selector===".community-list-toggle"?"communityListsPanel":"communityRules";
     openMemberPage(target);
   });
 });
