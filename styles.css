@@ -551,3 +551,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .ludo-gift-efferalgan{background-position-x:50%}
 .ludo-gift-metro{background-position-x:100%}
 .ludo-gift-amount{display:block}
+
+
+/* Isolated member pages: admin layout remains unchanged */
+#appView.member-page-open>.member-page-away,
+#appView.member-page-open .member-page-away{display:none!important}
+.member-page-backbar{display:flex;align-items:center;gap:14px;padding:10px 0 16px;position:sticky;top:0;z-index:20;background:var(--page-bg,#f7f8fa)}
+.member-page-backbar strong{font-size:1rem;letter-spacing:.04em}
