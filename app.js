@@ -960,8 +960,9 @@ $("ludoWithdrawalRefreshBtn").addEventListener("click",loadLudoWithdrawalData);
 let ludoWithdrawalUnlockMessageTimer=null;
 $("ludoWithdrawalForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  const form=e.target;
   if(!currentUser||!currentMember?.id) return;
-  if(e.currentTarget.dataset.withdrawalUnlocked!=="true"){
+  if(form.dataset.withdrawalUnlocked!=="true"){
     const unlockMessage="Tsy mbola nahatratra ny déblocage premier retrait ianao. Fenoy aloha ny iray amin’ireto fepetra ireto: 15 filleuls directs L1 ACTIVE, na 20 couronnes total (farafahakeliny 1 nalefa sy 1 voaray). Tsy nalefa ny demande ary tsy nisy SC nesorina.";
     msg("ludoWithdrawalMsg",unlockMessage,true);
     if(ludoWithdrawalUnlockMessageTimer) clearTimeout(ludoWithdrawalUnlockMessageTimer);
@@ -981,7 +982,7 @@ $("ludoWithdrawalForm").addEventListener("submit",async e=>{
     msg("ludoWithdrawalMsg","Retrait minimum: 1 000 SC.",true);return;
   }
   if(!email){msg("ludoWithdrawalMsg","Ampidiro ny email FaucetPay.",true);return;}
-  const button=e.currentTarget.querySelector('button[type="submit"]');
+  const button=form.querySelector('button[type="submit"]');
   button.disabled=true;
   msg("ludoWithdrawalMsg","Alefa ny fangatahana retrait Ludo...");
   try{
@@ -990,7 +991,7 @@ $("ludoWithdrawalForm").addEventListener("submit",async e=>{
       p_faucetpay_email:email
     });
     if(error) throw error;
-    e.currentTarget.reset();
+    form.reset();
     $("ludoWithdrawalEmail").value=currentUser.email||"";
     msg("ludoWithdrawalMsg","Voaray ny fangatahana: "+Number(data?.amount_sc||amount).toLocaleString("fr-FR")+" SC = "+Number(data?.amount_usdt||amount/1000).toFixed(3)+" USDT. Miandry fanamarinana Admin.");
     await loadLudoWithdrawalData();
