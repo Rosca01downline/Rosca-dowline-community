@@ -50,6 +50,20 @@ function openMemberPage(targetId, innerId=null){
   }
   target.classList.remove("hidden");
   if(["penaltyPanel","challengePanel","holdingsWingsPanel"].includes(targetId)) target.classList.remove("hidden");
+  // Bokotra Hiverina mivantana ao amin'ny pejy Communauté sy Historique.
+  if(targetId==="communityListsPanel" || targetId==="historyPanel"){
+    const host=targetId==="communityListsPanel"
+      ? target.querySelector(".community-list-content")
+      : target;
+    if(host && !host.querySelector(":scope > .member-inline-back")){
+      const backButton=document.createElement("button");
+      backButton.type="button";
+      backButton.className="btn ghost small member-inline-back";
+      backButton.textContent="← Hiverina";
+      backButton.addEventListener("click",closeMemberPage);
+      host.prepend(backButton);
+    }
+  }
   // Ny pejin'ny membre dia aseho mivantana, fa tsy mijanona ao anaty accordéon.
   const pageDetails=target.querySelector(":scope > details");
   if(pageDetails){
