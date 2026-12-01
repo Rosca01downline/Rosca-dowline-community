@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
   try {
     const url=Deno.env.get("SUPABASE_URL"), anonKey=Deno.env.get("SUPABASE_ANON_KEY"), serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if(!url||!anonKey||!serviceKey) throw new Error("Tsy feno ny configuration Supabase.");
-    const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+    const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
     if(!token) return new Response(JSON.stringify({error:"Tsy tafiditra ny Admin."}),{status:401,headers:{...corsHeaders,"Content-Type":"application/json"}});
     const caller=createClient(url,anonKey,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false}});
     const {data:userData,error:userError}=await caller.auth.getUser(token);
