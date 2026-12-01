@@ -22,6 +22,14 @@ function closeMemberPage(){
   $("memberPageBackBar")?.classList.add("hidden");
   if($("transactionForms")) show("transactionForms",false);
   ["penaltyPanel","challengePanel","holdingsWingsPanel"].forEach(id=>show(id,false));
+  ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
+    const panel=$(id);
+    const details=panel?.querySelector(":scope > details");
+    if(details) details.open=false;
+    panel?.querySelectorAll(":scope > details > summary").forEach(summary=>summary.hidden=false);
+  });
+  if($("myReferralsContent")) show("myReferralsContent",false);
+  if($("toggleMyReferralsBtn")) $("toggleMyReferralsBtn").hidden=false;
   activeMemberPage=null;
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -42,6 +50,17 @@ function openMemberPage(targetId, innerId=null){
   }
   target.classList.remove("hidden");
   if(["penaltyPanel","challengePanel","holdingsWingsPanel"].includes(targetId)) target.classList.remove("hidden");
+  // Ny pejin'ny membre dia aseho mivantana, fa tsy mijanona ao anaty accordéon.
+  const pageDetails=target.querySelector(":scope > details");
+  if(pageDetails){
+    pageDetails.open=true;
+    const summary=pageDetails.querySelector(":scope > summary");
+    if(summary) summary.hidden=true;
+  }
+  if(targetId==="myReferralsPanel"){
+    show("myReferralsContent",true);
+    if($("toggleMyReferralsBtn")) $("toggleMyReferralsBtn").hidden=true;
+  }
   $("appView").classList.add("member-page-open");
   let back=$("memberPageBackBar");
   if(!back){
