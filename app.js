@@ -1962,7 +1962,7 @@ async function loadAdminData(){
   const {data:w,error:we}=await db.from("withdrawal_requests").select("id,member_id,amount,status,withdrawal_type,faucetpay_email,faucetpay_tx_id,created_at").order("created_at",{ascending:false});
   if(we){msg("globalMsg","Retrait admin: "+we.message,true);return;}
   $("adminWithdrawals").innerHTML=tableWithActions(["Vola","Karazana","Sata","Email FaucetPay","Transaction ID","Daty"],(w||[]).map(x=>({id:x.id,status:x.status,values:[fmt(x.amount),x.withdrawal_type,x.status,x.faucetpay_email,x.faucetpay_tx_id||"—",date(x.created_at)]})),"withdrawal");
-  const {data:m,error:me}=await db.from("members").select("id,full_name,phone,status,created_at,activated_at").order("created_at",{ascending:false});
+  const {data:m,error:me}=await db.from("members").select("id,full_name,phone,status,created_at,activated_at,auth_user_id").order("created_at",{ascending:false});
   if(me){msg("globalMsg","Membre admin: "+me.message,true);return;}
   renderMemberTable(m||[]);
   await loadAdminWeeklyContributions(m||[]);
@@ -2160,8 +2160,8 @@ async function loadAdminTurns(){
 function renderMemberTable(members){
   const el=$("adminMembers");
   if(!members.length){el.innerHTML='<p class="muted">Tsy mbola misy mpikambana.</p>';return;}
-  el.innerHTML="<table><thead><tr><th>Anarana</th><th>Finday</th><th>Sata / Action</th><th>Daty</th></tr></thead><tbody>"+
-    members.map(x=>`<tr><td>${esc(x.full_name||"")}</td><td>${esc(x.phone||"")}</td><td><span>${esc(x.status||"")}</span> ${x.status==="pending"?`<button class="action" data-action="activate-member" data-type="member" data-id="${x.id}">Activer</button>`:"—"}</td><td>${esc(date(x.created_at))}</td></tr>`).join("")+
+  el.innerHTML="<table><thead><tr><th>Anarana</th><th>Finday</th><th>Email / Fanamarinana</th><th>Sata / Action</th><th>Daty</th></tr></thead><tbody>"+
+    members.map(x=>`<tr><td>${esc(x.full_name||"")}</td><td>${esc(x.phone||"")}</td><td>${x.auth_user_id ? '<button class="action" data-action="confirm-member-email" data-id="' + esc(x.id) + '" data-user-id="' + esc(x.auth_user_id) + '">Confirmer email</button>' : "Tsy misy kaonty Auth"}</td><td><span>${esc(x.status||"")}</span> ${x.status==="pending"?`<button class="action" data-action="activate-member" data-type="member" data-id="${x.id}">Activer</button>`:"—"}</td><td>${esc(date(x.created_at))}</td></tr>`).join("")+
     "</tbody></table>";
 }
 function tableWithActions(heads,rows,type){
@@ -2225,6 +2225,16 @@ document.addEventListener("click",async e=>{
     return;
   }
 
+  if(decision==="confirm-member-email"){
+    if(!id || !b.dataset.userId)return;
+    if(!confirm("Hamarino aloha fa an'ilay mpikambana tokoa ity kaonty ity. Hanamarina ny email nefa tsy handefa mail ve?"))return;
+    b.disabled=true;
+    const {data,error}=await db.functions.invoke("admin-confirm-member-email",{body:{user_id:b.dataset.userId}});
+    if(error){msg("globalMsg","Fanamarinana email: "+(error.message||"Tsy tontosa."),true);b.disabled=false;return;}
+    msg("globalMsg",data?.already_confirmed?"Efa voamarina ny email an'ity mpikambana ity.":"Voamarina soa aman-tsara ny email. Tsy niova ny sata maha-mpikambana.");
+    b.textContent="Email confirmé";b.disabled=true;
+    return;
+  }
   if(decision==="activate-member"){
     if(!confirm("Hampavitrika ity mpikambana ity ve?"))return;
     b.disabled=true;
