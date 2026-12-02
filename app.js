@@ -268,6 +268,7 @@ let ludoGameSnapshot = null;
 let ludoBoardBusy = false;
 let ludoStatePoller = null;
 let ludoStateLoading = false;
+let ludoStateRequestId = 0;
 
 
 const LUDO_TRACK = [
@@ -616,15 +617,18 @@ function renderLudoBoard(snapshot,previousSnapshot=null){
   $("ludoTurnInfo").textContent="Tour: "+(active?.full_name||(active?.is_bot?"BOT":"Seat "+state.current_turn_seat))+" — Miandry";
   $("ludoRollBtn").disabled=!myTurn||Boolean(state.dice_rolled)||ludoBoardBusy||snapshot.status!=="playing";
 }
-async function loadLudoGameState() {
+async function loadLudoGameState(force = false) {
   if (!currentLudoRoomId) {
     renderLudoBoard(null);
     return;
   }
 
-  if (ludoStateLoading) return;
+  // Ny polling mandeha isaky ny segondra dia tsy tokony hanakana ny
+  // famakiana vaovao avy hatrany aorian'ny tirage na hetsika iray.
+  if (ludoStateLoading && !force) return;
 
   const roomId = currentLudoRoomId;
+  const requestId = ++ludoStateRequestId;
 
   try {
     ludoStateLoading = true;
@@ -636,7 +640,7 @@ async function loadLudoGameState() {
 
     if (error) throw error;
 
-    if (roomId !== currentLudoRoomId) return;
+    if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
 
     const players = data?.players || [];
     // Vakio ny sata PAUSE/PLAY/OFF an'ny mpilalao ao amin'ity room ity.
@@ -679,7 +683,7 @@ async function loadLudoGameState() {
       }
     }
 
-    if (roomId !== currentLudoRoomId) return;
+    if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
 
     data.virtualBalances = virtualBalances;
 
@@ -714,7 +718,7 @@ async function loadLudoGameState() {
       moveOffset += 1000;
     }
 
-    if (roomId !== currentLudoRoomId) return;
+    if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
 
     if (moveError) {
       console.error("Ludo moves read error:", moveError);
@@ -753,7 +757,7 @@ async function loadLudoGameState() {
     }
 
   } finally {
-    ludoStateLoading = false;
+    if (requestId === ludoStateRequestId) ludoStateLoading = false;
   }
 }
 async function setLudoParticipationStatus(status){
@@ -792,7 +796,10 @@ async function rollLudoDice(){
   try{
     const {data,error}=await db.rpc("roll_ludo_dice",{p_room_id:currentLudoRoomId});
     if(error) throw error;
-    await loadLudoGameState();
+    // Force read after the RPC: the 1-second poll may already be in flight.
+    // Without this, the old "ludoStateLoading" guard could skip the fresh state
+    // and leave the dice display stuck on "—".
+    await loadLudoGameState(true);
     const state=ludoGameSnapshot?.state;
     if(state&&!state.dice_rolled){
       msg("ludoSocialMsg","Nahazo "+data+" ny dés, saingy tsy misy pion azo afindra. Nifindra ho azy ny tour.");
