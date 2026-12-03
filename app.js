@@ -269,6 +269,9 @@ let ludoBoardBusy = false;
 let ludoStatePoller = null;
 let ludoStateLoading = false;
 let ludoStateRequestId = 0;
+let ludoHistoryCacheRoomId = null;
+let ludoHistoryCache = [];
+let ludoHistoryLastFetchedAt = 0;
 
 
 const LUDO_TRACK = [
@@ -653,14 +656,23 @@ async function loadLudoGameState(force = false) {
     if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
 
     const players = data?.players || [];
-    // Vakio ny sata PAUSE/PLAY/OFF an'ny mpilalao ao amin'ity room ity.
-    const { data: participationRows, error: participationReadError } = await db
-      .from("ludo_room_players")
-      .select("member_id,seat_number,is_bot,participation_status")
-      .eq("room_id", roomId);
-    if (!participationReadError && Array.isArray(data?.players)) {
+    const playerIds = players.map(p => p.member_id).filter(Boolean);
+
+    // Vakio miaraka ny participation sy ny solde, fa tsy miandry requête iray vao manomboka ny manaraka.
+    const [participationResult, walletResult] = await Promise.all([
+      db.from("ludo_room_players")
+        .select("member_id,seat_number,is_bot,participation_status")
+        .eq("room_id", roomId),
+      playerIds.length
+        ? db.from("ludo_virtual_balances")
+            .select("member_id,balance_sc")
+            .in("member_id", playerIds)
+        : Promise.resolve({ data: [], error: null })
+    ]);
+
+    if (!participationResult.error && Array.isArray(data?.players)) {
       const participationByMember = new Map(
-        (participationRows || [])
+        (participationResult.data || [])
           .filter(p => !p.is_bot && p.member_id)
           .map(p => [p.member_id, p.participation_status])
       );
@@ -669,28 +681,14 @@ async function loadLudoGameState(force = false) {
         participation_status: participationByMember.get(p.member_id) || p.participation_status || "active"
       }));
     }
-    const playerIds = (data?.players || [])
-      .map(p => p.member_id)
-      .filter(Boolean);
 
-    let virtualBalances = {};
-
-    if (playerIds.length) {
-      const { data: wallets, error: walletError } = await db
-        .from("ludo_virtual_balances")
-        .select("member_id,balance_sc")
-        .in("member_id", playerIds);
-
-      if (!walletError) {
-        (wallets || []).forEach(w => {
-          virtualBalances[w.member_id] = Number(w.balance_sc || 0);
-        });
-      } else {
-        console.warn(
-          "Ludo virtual balances not readable:",
-          walletError.message
-        );
-      }
+    const virtualBalances = {};
+    if (!walletResult.error) {
+      (walletResult.data || []).forEach(w => {
+        virtualBalances[w.member_id] = Number(w.balance_sc || 0);
+      });
+    } else {
+      console.warn("Ludo virtual balances not readable:", walletResult.error.message);
     }
 
     if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
@@ -703,57 +701,66 @@ async function loadLudoGameState(force = false) {
     renderLudoBoard(data, previous);
     const roundNumber = Number(data?.state?.round_number || 1);
 
-    // Vakio ny historique manontolo ao amin'ny room, amin'ny pejy 1000 rows.
-    // Ny pagination dia misoroka ny fetra 1000 rows amin'ny Supabase.
-    const moves = [];
-    let moveOffset = 0;
+    // Tsy alaina isaky ny segondra intsony ny historique feno.
+    // Havaozina rehefa misy action force (tirage/mouvement), na indray mandeha isaky ny 15s.
+    let moves = ludoHistoryCacheRoomId === roomId ? ludoHistoryCache : [];
     let moveError = null;
+    const refreshHistory = force ||
+      ludoHistoryCacheRoomId !== roomId ||
+      Date.now() - ludoHistoryLastFetchedAt >= 15000;
 
-    while (true) {
-      const { data: page, error } = await db
-        .from("ludo_moves")
-        .select("round_number,move_number,move_data,created_at")
-        .eq("room_id", roomId)
-        .order("round_number", { ascending: false })
-        .order("move_number", { ascending: false })
-        .range(moveOffset, moveOffset + 999);
+    if (refreshHistory) {
+      const freshMoves = [];
+      let moveOffset = 0;
 
-      if (error) {
-        moveError = error;
-        break;
+      while (true) {
+        const { data: page, error } = await db
+          .from("ludo_moves")
+          .select("round_number,move_number,move_data,created_at")
+          .eq("room_id", roomId)
+          .order("round_number", { ascending: false })
+          .order("move_number", { ascending: false })
+          .range(moveOffset, moveOffset + 999);
+
+        if (error) {
+          moveError = error;
+          break;
+        }
+
+        freshMoves.push(...(page || []));
+        if (!page || page.length < 1000) break;
+        moveOffset += 1000;
       }
 
-      moves.push(...(page || []));
-      if (!page || page.length < 1000) break;
-      moveOffset += 1000;
+      if (!moveError) {
+        moves = freshMoves;
+        ludoHistoryCacheRoomId = roomId;
+        ludoHistoryCache = freshMoves;
+        ludoHistoryLastFetchedAt = Date.now();
+      }
     }
 
     if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
 
     if (moveError) {
       console.error("Ludo moves read error:", moveError);
-
-      renderLudoDiceHistory(
-        players,
-        [],
-        roundNumber,
-        moveError.message
-      );
-
-      return;
+      renderLudoDiceHistory(players, moves, roundNumber, moveError.message);
+      // Aza ajanona ny affichage an'ny plateau raha tsy afaka mamaky historique.
     }
 
     // Ny action feed dia mijanona amin'ny manche ankehitriny; ny dice history kosa manerana ny lalao.
-    renderLudoActionFeed(
-      players,
-      moves.filter(m => Number(m.round_number) === roundNumber)
-    );
+    if (!moveError) {
+      renderLudoActionFeed(
+        players,
+        moves.filter(m => Number(m.round_number) === roundNumber)
+      );
 
-    renderLudoDiceHistory(
-      players,
-      moves,
-      roundNumber
-    );
+      renderLudoDiceHistory(
+        players,
+        moves,
+        roundNumber
+      );
+    }
 
   } catch (error) {
     console.error("Ludo game state error:", error);
@@ -801,7 +808,16 @@ let ludoStatusBusy=false;
 async function rollLudoDice(){
   if(!currentLudoRoomId||ludoBoardBusy) return;
   ludoBoardBusy=true;
-  $("ludoRollBtn").disabled=true;
+  const rollButton=$("ludoRollBtn");
+  const diceDisplay=$("ludoDiceValue");
+  rollButton.disabled=true;
+  if(diceDisplay){
+    diceDisplay.textContent="🎲";
+    diceDisplay.animate?.(
+      [{transform:"rotate(0deg) scale(1)"},{transform:"rotate(180deg) scale(1.18)"},{transform:"rotate(360deg) scale(1)"}],
+      {duration:420,iterations:Infinity}
+    );
+  }
   if(ludoGameSnapshot) renderLudoBoard(ludoGameSnapshot);
   try{
     const {data,error}=await db.rpc("roll_ludo_dice",{p_room_id:currentLudoRoomId});
@@ -819,6 +835,7 @@ async function rollLudoDice(){
   }catch(error){
     msg("ludoSocialMsg","Erreur dés: "+(error?.message||String(error)),true);
   }finally{
+    diceDisplay?.getAnimations?.().forEach(animation=>animation.cancel());
     ludoBoardBusy=false;
     if(ludoGameSnapshot) renderLudoBoard(ludoGameSnapshot);
   }
@@ -827,11 +844,17 @@ async function moveLudoPawn(index){
   if(!currentLudoRoomId||ludoBoardBusy) return;
   ludoBoardBusy=true;
   if(ludoGameSnapshot) renderLudoBoard(ludoGameSnapshot);
+  const ownSeat=ludoGameSnapshot?.players?.find(p=>p.member_id===currentMember?.id)?.seat_number;
+  const tappedPawn=document.querySelector('.ludo-pawn[data-seat="'+Number(ownSeat)+'"][data-pawn-index="'+Number(index)+'"]');
+  tappedPawn?.animate?.(
+    [{transform:"scale(1)"},{transform:"scale(1.22)"},{transform:"scale(.94)"},{transform:"scale(1)"}],
+    {duration:220,easing:"ease-out"}
+  );
   try{
     const {data,error}=await db.rpc("move_ludo_pawn",{p_room_id:currentLudoRoomId,p_pawn_index:index});
     if(error) throw error;
     msg("ludoSocialMsg",data?.winner?"🎉 Nandresy ianao!":("Pion nafindra. Voasambotra: "+Number(data?.captured_count||0)+". "+(data?.extra_turn?"Mahazo tour fanampiny ianao!":"")));
-    await loadLudoGameState();
+    await loadLudoGameState(true);
   }catch(error){
     msg("ludoSocialMsg","Tsy afaka mamindra pion: "+(error?.message||String(error)),true);
   }finally{
