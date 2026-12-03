@@ -475,6 +475,16 @@ function renderLudoBoard(snapshot,previousSnapshot=null){
   const ownSeat=ownPlayer?.seat_number;
   const ownStatus=String(ownPlayer?.participation_status||"active").toLowerCase();
   const myTurn=Number(state.current_turn_seat)===Number(ownSeat);
+ console.log("LUDO DEBUG", {
+  currentMemberId: currentMember?.id,
+  ownPlayerId: ownPlayer?.member_id,
+  ownSeat,
+  currentTurnSeat: state.current_turn_seat,
+  myTurn,
+  diceRolled: state.dice_rolled,
+  roomStatus: snapshot.status,
+  boardBusy: ludoBoardBusy
+});
   const participationControls=$("ludoParticipationControls");
   if(participationControls) participationControls.classList.remove("hidden");
   const participationStatus=$("ludoParticipationStatus");
