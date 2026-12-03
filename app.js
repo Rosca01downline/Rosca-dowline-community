@@ -322,7 +322,7 @@ function animateLudoPawnPath(pawn,seat,oldPos,newPos,index){
     keyframes.push({transform:`translate(${(coord[1]-finalCoord[1])*cellSize}px, ${(coord[0]-finalCoord[0])*cellSize}px) scale(${i===steps.length-1?1:.86})`});
   });
   keyframes.push({transform:"translate(0,0) scale(1)"});
-  pawn.animate(keyframes,{duration:Math.min(650,Math.max(180,steps.length*72)),easing:"linear"});
+  pawn.animate(keyframes,{duration:Math.min(360,Math.max(120,steps.length*36)),easing:"ease-out"});
 }
 function renderLudoActionFeed(players,moves){
   const host=$("ludoActionFeed");
@@ -866,7 +866,7 @@ async function moveLudoPawn(index){
   const tappedPawn=document.querySelector('.ludo-pawn[data-seat="'+Number(ownSeat)+'"][data-pawn-index="'+Number(index)+'"]');
   tappedPawn?.animate?.(
     [{transform:"scale(1)"},{transform:"scale(1.22)"},{transform:"scale(.94)"},{transform:"scale(1)"}],
-    {duration:220,easing:"ease-out"}
+    {duration:110,easing:"ease-out"}
   );
   try{
     const {data,error}=await db.rpc("move_ludo_pawn",{p_room_id:currentLudoRoomId,p_pawn_index:index});
