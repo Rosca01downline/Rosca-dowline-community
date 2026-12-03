@@ -272,6 +272,9 @@ let ludoStateRequestId = 0;
 let ludoHistoryCacheRoomId = null;
 let ludoHistoryCache = [];
 let ludoHistoryLastFetchedAt = 0;
+let ludoPlayerMetaCacheRoomId = null;
+let ludoPlayerMetaCache = { participation: {}, balances: {} };
+let ludoPlayerMetaLastFetchedAt = 0;
 
 
 const LUDO_TRACK = [
@@ -658,38 +661,52 @@ async function loadLudoGameState(force = false) {
     const players = data?.players || [];
     const playerIds = players.map(p => p.member_id).filter(Boolean);
 
-    // Vakio miaraka ny participation sy ny solde, fa tsy miandry requête iray vao manomboka ny manaraka.
-    const [participationResult, walletResult] = await Promise.all([
-      db.from("ludo_room_players")
-        .select("member_id,seat_number,is_bot,participation_status")
-        .eq("room_id", roomId),
-      playerIds.length
-        ? db.from("ludo_virtual_balances")
-            .select("member_id,balance_sc")
-            .in("member_id", playerIds)
-        : Promise.resolve({ data: [], error: null })
-    ]);
+    // Ny état an'ny lalao ihany no vakiana matetika. Ny participation sy solde
+    // dia cache-na 10s mba tsy hanao requêtes fanampiny isaky ny polling.
+    const refreshPlayerMeta =
+      ludoPlayerMetaCacheRoomId !== roomId ||
+      Date.now() - ludoPlayerMetaLastFetchedAt >= 10000;
 
-    if (!participationResult.error && Array.isArray(data?.players)) {
-      const participationByMember = new Map(
+    if (refreshPlayerMeta) {
+      const [participationResult, walletResult] = await Promise.all([
+        db.from("ludo_room_players")
+          .select("member_id,seat_number,is_bot,participation_status")
+          .eq("room_id", roomId),
+        playerIds.length
+          ? db.from("ludo_virtual_balances")
+              .select("member_id,balance_sc")
+              .in("member_id", playerIds)
+          : Promise.resolve({ data: [], error: null })
+      ]);
+
+      const participation = {};
+      if (!participationResult.error) {
         (participationResult.data || [])
           .filter(p => !p.is_bot && p.member_id)
-          .map(p => [p.member_id, p.participation_status])
-      );
-      data.players = data.players.map(p => ({
-        ...p,
-        participation_status: participationByMember.get(p.member_id) || p.participation_status || "active"
-      }));
+          .forEach(p => { participation[p.member_id] = p.participation_status; });
+      } else {
+        console.warn("Ludo participation not readable:", participationResult.error.message);
+      }
+
+      const balances = {};
+      if (!walletResult.error) {
+        (walletResult.data || []).forEach(w => {
+          balances[w.member_id] = Number(w.balance_sc || 0);
+        });
+      } else {
+        console.warn("Ludo virtual balances not readable:", walletResult.error.message);
+      }
+
+      ludoPlayerMetaCacheRoomId = roomId;
+      ludoPlayerMetaCache = { participation, balances };
+      ludoPlayerMetaLastFetchedAt = Date.now();
     }
 
-    const virtualBalances = {};
-    if (!walletResult.error) {
-      (walletResult.data || []).forEach(w => {
-        virtualBalances[w.member_id] = Number(w.balance_sc || 0);
-      });
-    } else {
-      console.warn("Ludo virtual balances not readable:", walletResult.error.message);
-    }
+    data.players = (data.players || []).map(p => ({
+      ...p,
+      participation_status: ludoPlayerMetaCache.participation[p.member_id] || p.participation_status || "active"
+    }));
+    const virtualBalances = { ...ludoPlayerMetaCache.balances };
 
     if (roomId !== currentLudoRoomId || requestId !== ludoStateRequestId) return;
 
@@ -705,7 +722,7 @@ async function loadLudoGameState(force = false) {
     // Havaozina rehefa misy action force (tirage/mouvement), na indray mandeha isaky ny 15s.
     let moves = ludoHistoryCacheRoomId === roomId ? ludoHistoryCache : [];
     let moveError = null;
-    const refreshHistory = force ||
+    const refreshHistory =
       ludoHistoryCacheRoomId !== roomId ||
       Date.now() - ludoHistoryLastFetchedAt >= 15000;
 
@@ -795,7 +812,8 @@ async function setLudoParticipationStatus(status){
       status==="paused"?"Niato vetivety ianao. Safidio PLAY rehefa vonona.":
       status==="active"?"Niverina PLAY ianao. Afaka milalao indray.":
       "Niala tanteraka tamin'ity partie ity ianao. Tsy afaka miverina.");
-    await loadLudoGameState();
+    ludoPlayerMetaLastFetchedAt = 0;
+    await loadLudoGameState(true);
   }catch(error){
     msg("ludoParticipationMsg","Tsy nahomby ny "+labels[status]+": "+(error?.message||String(error)),true);
   }finally{
