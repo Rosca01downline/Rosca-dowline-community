@@ -872,8 +872,10 @@ async function rollLudoDice(){
       }
     }
   }catch(error){
-    diceStatus && (diceStatus.textContent="Tsy nahomby");
-    msg("ludoSocialMsg","Erreur dés: "+(error?.message||String(error)),true);
+    const errorText=String(error?.message||error||"Erreur tsy fantatra");
+    if(diceStatus) diceStatus.textContent="ERREUR: "+errorText;
+    msg("ludoSocialMsg","Erreur dés: "+errorText,true);
+    console.error("LUDO DICE RPC ERROR",error);
   }finally{
     diceDisplay?.getAnimations?.().forEach(animation=>animation.cancel());
     ludoBoardBusy=false;
