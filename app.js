@@ -831,9 +831,12 @@ let ludoStatusBusy=false;
 async function rollLudoDice(){
   if(!currentLudoRoomId||ludoBoardBusy) return;
   ludoBoardBusy=true;
+  const roomId=currentLudoRoomId;
   const rollButton=$("ludoRollBtn");
   const diceDisplay=$("ludoDiceValue");
-  rollButton.disabled=true;
+  const diceStatus=$("ludoDiceStatus");
+  if(rollButton) rollButton.disabled=true;
+  if(diceStatus) diceStatus.textContent="Manao tirage...";
   if(diceDisplay){
     diceDisplay.textContent="🎲";
     diceDisplay.animate?.(
@@ -841,46 +844,44 @@ async function rollLudoDice(){
       {duration:420,iterations:Infinity}
     );
   }
-  if(ludoGameSnapshot) renderLudoBoard(ludoGameSnapshot);
   try{
-    const {data,error}=await db.rpc("roll_ludo_dice",{p_room_id:currentLudoRoomId});
+    const {data,error}=await db.rpc("roll_ludo_dice",{p_room_id:roomId});
     if(error) throw error;
-    // Tehirizo ny isa azo mba mbola hiseho eo amin'ny dés na dia
-    // mandingana tour avy hatrany aza ny server ka mamerina dice_value ho NULL.
-    const rolledValue = Number(data);
-    if(Number.isInteger(rolledValue) && rolledValue >= 1 && rolledValue <= 6){
-      ludoLastDiceRoomId = currentLudoRoomId;
-      ludoLastDiceValue = rolledValue;
-      if(diceDisplay) diceDisplay.textContent = String(rolledValue);
+    const rolledValue=Number(data);
+    if(!Number.isInteger(rolledValue)||rolledValue<1||rolledValue>6){
+      throw new Error("Valin'ny dés tsy ara-dalàna: "+String(data));
     }
-    // Force read after the RPC: the 1-second poll may already be in flight.
-    // Without this, the old "ludoStateLoading" guard could skip the fresh state
-    // and leave the dice display stuck on "—".
-    await loadLudoGameState(true);
-    // Avereno apetraka aorian'ny render/polling mba tsy hosoloina dash
-    // ilay valin'ny tirage vao azo avy amin'ny RPC.
-    if(Number.isInteger(rolledValue) && rolledValue >= 1 && rolledValue <= 6){
-      ludoLastDiceRoomId = currentLudoRoomId;
-      ludoLastDiceValue = rolledValue;
-      const resultDisplay = $("ludoDiceValue");
-      if(resultDisplay) resultDisplay.textContent = String(rolledValue);
+    ludoLastDiceRoomId=roomId;
+    ludoLastDiceValue=rolledValue;
+    diceDisplay && (diceDisplay.textContent=String(rolledValue));
+    diceStatus && (diceStatus.textContent="Isa azo: "+rolledValue);
+    msg("ludoSocialMsg","Nahazo "+rolledValue+" tamin'ny dés.");
+    diceDisplay?.getAnimations?.().forEach(animation=>animation.cancel());
+    // Ny hafatra sy ny isa dia efa aseho; tohizana misaraka ny fanavaozana ny plateau.
+    try{
+      await loadLudoGameState(true);
+    }catch(refreshError){
+      console.warn("Ludo state refresh after dice:",refreshError);
     }
-    const state=ludoGameSnapshot?.state;
-    if(state&&!state.dice_rolled){
-      msg("ludoSocialMsg","Nahazo "+data+" ny dés, saingy tsy misy pion azo afindra. Nifindra ho azy ny tour.");
-    }else{
-      msg("ludoSocialMsg","Nahazo "+data+" tamin'ny dés. Safidio ny pion hafindra.");
+    if(roomId===currentLudoRoomId){
+      const resultDisplay=$("ludoDiceValue");
+      if(resultDisplay) resultDisplay.textContent=String(rolledValue);
+      const state=ludoGameSnapshot?.state;
+      if(state&&!state.dice_rolled){
+        msg("ludoSocialMsg","Nahazo "+rolledValue+" ny dés, saingy tsy misy pion azo afindra. Nifindra ho azy ny tour.");
+      }
     }
   }catch(error){
+    diceStatus && (diceStatus.textContent="Tsy nahomby");
     msg("ludoSocialMsg","Erreur dés: "+(error?.message||String(error)),true);
   }finally{
     diceDisplay?.getAnimations?.().forEach(animation=>animation.cancel());
     ludoBoardBusy=false;
     if(ludoGameSnapshot) renderLudoBoard(ludoGameSnapshot);
-    // Asehoy hatrany ny isa farany, na dia nesorin'ny server aza ny dice_value.
-    if(ludoLastDiceRoomId === currentLudoRoomId && ludoLastDiceValue != null){
-      const resultDisplay = $("ludoDiceValue");
-      if(resultDisplay) resultDisplay.textContent = String(ludoLastDiceValue);
+    if(ludoLastDiceRoomId===currentLudoRoomId&&ludoLastDiceValue!=null){
+      const resultDisplay=$("ludoDiceValue");
+      if(resultDisplay) resultDisplay.textContent=String(ludoLastDiceValue);
+      if(diceStatus) diceStatus.textContent="Isa farany: "+ludoLastDiceValue;
     }
   }
 }
