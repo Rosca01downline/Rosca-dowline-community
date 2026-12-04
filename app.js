@@ -857,6 +857,14 @@ async function rollLudoDice(){
     // Without this, the old "ludoStateLoading" guard could skip the fresh state
     // and leave the dice display stuck on "—".
     await loadLudoGameState(true);
+    // Avereno apetraka aorian'ny render/polling mba tsy hosoloina dash
+    // ilay valin'ny tirage vao azo avy amin'ny RPC.
+    if(Number.isInteger(rolledValue) && rolledValue >= 1 && rolledValue <= 6){
+      ludoLastDiceRoomId = currentLudoRoomId;
+      ludoLastDiceValue = rolledValue;
+      const resultDisplay = $("ludoDiceValue");
+      if(resultDisplay) resultDisplay.textContent = String(rolledValue);
+    }
     const state=ludoGameSnapshot?.state;
     if(state&&!state.dice_rolled){
       msg("ludoSocialMsg","Nahazo "+data+" ny dés, saingy tsy misy pion azo afindra. Nifindra ho azy ny tour.");
@@ -869,6 +877,11 @@ async function rollLudoDice(){
     diceDisplay?.getAnimations?.().forEach(animation=>animation.cancel());
     ludoBoardBusy=false;
     if(ludoGameSnapshot) renderLudoBoard(ludoGameSnapshot);
+    // Asehoy hatrany ny isa farany, na dia nesorin'ny server aza ny dice_value.
+    if(ludoLastDiceRoomId === currentLudoRoomId && ludoLastDiceValue != null){
+      const resultDisplay = $("ludoDiceValue");
+      if(resultDisplay) resultDisplay.textContent = String(ludoLastDiceValue);
+    }
   }
 }
 async function moveLudoPawn(index){
