@@ -265,6 +265,8 @@ let ludoChatChannel = null;
 let ludoChatChannelRoomId = null;
 let ludoRoomMembers = [];
 let ludoGameSnapshot = null;
+let ludoLastDiceRoomId = null;
+let ludoLastDiceValue = null;
 let ludoBoardBusy = false;
 let ludoStatePoller = null;
 let ludoStateLoading = false;
@@ -605,7 +607,10 @@ function renderLudoBoard(snapshot,previousSnapshot=null){
       pawn.style.zIndex=String(8+i);
     });
   });
-  $("ludoDiceValue").textContent=state.dice_value==null?"–":String(state.dice_value);
+  const shownDiceValue = state.dice_value != null
+    ? state.dice_value
+    : (ludoLastDiceRoomId === currentLudoRoomId ? ludoLastDiceValue : null);
+  $("ludoDiceValue").textContent=shownDiceValue==null?"–":String(shownDiceValue);
   const winnerPlayer=players.find(p=>{
     const pp=state.pawns?.[String(p.seat_number)]?.pawns||[];
     return pp.length===4 && pp.every(pos=>Number(pos)===56);
@@ -840,6 +845,14 @@ async function rollLudoDice(){
   try{
     const {data,error}=await db.rpc("roll_ludo_dice",{p_room_id:currentLudoRoomId});
     if(error) throw error;
+    // Tehirizo ny isa azo mba mbola hiseho eo amin'ny dés na dia
+    // mandingana tour avy hatrany aza ny server ka mamerina dice_value ho NULL.
+    const rolledValue = Number(data);
+    if(Number.isInteger(rolledValue) && rolledValue >= 1 && rolledValue <= 6){
+      ludoLastDiceRoomId = currentLudoRoomId;
+      ludoLastDiceValue = rolledValue;
+      if(diceDisplay) diceDisplay.textContent = String(rolledValue);
+    }
     // Force read after the RPC: the 1-second poll may already be in flight.
     // Without this, the old "ludoStateLoading" guard could skip the fresh state
     // and leave the dice display stuck on "—".
