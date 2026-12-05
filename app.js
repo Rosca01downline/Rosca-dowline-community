@@ -799,26 +799,40 @@ async function loadLudoGameState(force = false) {
     if (requestId === ludoStateRequestId) ludoStateLoading = false;
   }
 }
-async function setLudoParticipationStatus(status){
-  if(!currentLudoRoomId || ludoStatusBusy) return;
+async function setLudoParticipationStatus(status, roomId=currentLudoRoomId, options={}){
+  if(!roomId || ludoStatusBusy) return;
   if(!["paused","active","off"].includes(status)) return;
-  if(status==="off" && !window.confirm("Hiala tanteraka amin'ity partie ity ve ianao? Tsy afaka miverina ary tsy mahazo loka intsony.")) return;
+  if(status==="off" && !options.skipConfirm &&
+     !window.confirm("Hiala tanteraka amin'ity partie ity ve ianao? Tsy afaka miverina ary tsy mahazo loka intsony.")) return;
   ludoStatusBusy=true;
   ["ludoPauseBtn","ludoPlayBtn","ludoOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=true;});
   const labels={paused:"PAUSE",active:"PLAY",off:"OFF"};
   try{
     const {data,error}=await db.rpc("set_ludo_player_status",{
-      p_room_id:currentLudoRoomId,
+      p_room_id:roomId,
       p_status:status
     });
     if(error) throw error;
     if(data?.error) throw new Error(data.message||data.error);
-    msg("ludoParticipationMsg",
-      status==="paused"?"Niato vetivety ianao. Safidio PLAY rehefa vonona.":
-      status==="active"?"Niverina PLAY ianao. Afaka milalao indray.":
-      "Niala tanteraka tamin'ity partie ity ianao. Tsy afaka miverina.");
     ludoPlayerMetaLastFetchedAt = 0;
-    await loadLudoGameState(true);
+    if(status==="off"){
+      if(roomId===currentLudoRoomId){
+        currentLudoRoomId=null;
+        ludoGameSnapshot=null;
+        $("ludoRoomSelect").value="";
+        renderLudoBoard(null);
+        await loadLudoRoomMembers();
+        await loadLudoChat();
+      }
+      msg("ludoParticipationMsg","OFF: Niala tamin'ity room ity ianao. Nesorina tao amin'ny lisitra 'Room efa nidiranao' izy.");
+      await loadLudoRooms();
+    }else{
+      msg("ludoParticipationMsg",
+        status==="paused"?"Niato vetivety ianao. Safidio PLAY rehefa vonona.":
+        "Niverina PLAY ianao. Afaka milalao indray.");
+      await loadLudoGameState(true);
+      await loadLudoRooms();
+    }
   }catch(error){
     msg("ludoParticipationMsg","Tsy nahomby ny "+labels[status]+": "+(error?.message||String(error)),true);
   }finally{
@@ -1305,6 +1319,18 @@ function renderLudoRoomOptions(){
   select.innerHTML='<option value="">Safidio ny room efa nidiranao ('+joined.length+')</option>'+joined.map(r=>
     '<option value="'+esc(r.id)+'">Room '+esc(String(r.id).slice(0,8))+' · '+esc(r.game_mode)+' · '+esc(r.status)+'</option>'
   ).join("");
+  const joinedHost=$("ludoJoinedRoomList");
+  if(joinedHost){
+    joinedHost.innerHTML=joined.length?joined.map(r=>
+      '<div class="ludo-joined-room-row'+(r.id===currentLudoRoomId?' is-selected':'')+'" data-room-id="'+esc(r.id)+'">'+
+        '<button type="button" class="ludo-joined-room-open" data-room-open="'+esc(r.id)+'">'+
+          '<span class="ludo-joined-room-name">Room '+esc(String(r.id).slice(0,8))+'</span>'+
+          '<small>'+esc(r.game_mode)+' · '+esc(r.status)+'</small>'+
+        '</button>'+
+        '<button type="button" class="ludo-room-trash" data-room-off="'+esc(r.id)+'" aria-label="OFF sy esory ao amin’ny lisitra" title="Ataovy OFF ary esory amin’ny lisitra">🗑</button>'+
+      '</div>'
+    ).join(""):'<p class="muted ludo-joined-empty">Tsy mbola misy room nidiranao.</p>';
+  }
   openSelect.innerHTML='<option value="">Safidio ny room ONLINE misokatra ('+open.length+')</option>'+open.map(r=>
     '<option value="'+esc(r.id)+'">Room '+esc(String(r.id).slice(0,8))+' · '+r.player_count+' joueurs · miandry</option>'
   ).join("");
@@ -1326,7 +1352,7 @@ async function loadLudoRooms(){
   }
   try{
     const [{data:joined,error:joinedError},{data:openRooms,error:openError}]=await Promise.all([
-      db.from("ludo_room_players").select("room_id").eq("member_id",currentMember.id),
+      db.from("ludo_room_players").select("room_id,participation_status").eq("member_id",currentMember.id).neq("participation_status","off"),
       db.from("ludo_rooms").select("id,game_mode,player_count,status,created_at")
         .eq("game_mode","online").eq("status","waiting")
         .order("created_at",{ascending:false}).limit(100)
@@ -1384,6 +1410,24 @@ async function loadLudoRooms(){
   }
 }
 $("ludoRoomSearch").addEventListener("input",renderLudoRoomOptions);
+$("ludoJoinedRoomList")?.addEventListener("click",async e=>{
+  const offButton=e.target.closest("[data-room-off]");
+  if(offButton){
+    const roomId=offButton.dataset.roomOff;
+    if(!roomId || offButton.disabled) return;
+    offButton.disabled=true;
+    await setLudoParticipationStatus("off",roomId,{skipConfirm:true});
+    return;
+  }
+  const openButton=e.target.closest("[data-room-open]");
+  if(openButton){
+    const roomId=openButton.dataset.roomOpen;
+    if(!roomId) return;
+    const select=$("ludoRoomSelect");
+    select.value=roomId;
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+});
 async function loadLudoRoomMembers(){
   const target=$("ludoGiftRecipient");
   target.innerHTML='<option value="">Ampidirina...</option>';
