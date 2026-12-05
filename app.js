@@ -1323,9 +1323,10 @@ function renderLudoRoomOptions(){
   if(joinedHost){
     joinedHost.innerHTML=joined.length?joined.map(r=>
       '<div class="ludo-joined-room-row'+(r.id===currentLudoRoomId?' is-selected':'')+'" data-room-id="'+esc(r.id)+'">'+
-        '<button type="button" class="ludo-joined-room-open" data-room-open="'+esc(r.id)+'">'+
-          '<span class="ludo-joined-room-name">Room '+esc(String(r.id).slice(0,8))+'</span>'+
-          '<small>'+esc(r.game_mode)+' · '+esc(r.status)+'</small>'+
+        '<button type="button" class="ludo-joined-room-open" data-room-open="'+esc(r.id)+'" aria-label="Hiditra ao amin’ny room '+esc(String(r.id).slice(0,8))+'">'+
+          '<span class="ludo-joined-room-check" aria-hidden="true">✓</span>'+
+          '<span class="ludo-joined-room-info"><span class="ludo-joined-room-name">Room '+esc(String(r.id).slice(0,8))+'</span>'+
+          '<small>'+esc(r.game_mode)+' · '+esc(r.status)+'</small></span>'+
         '</button>'+
         '<button type="button" class="ludo-room-trash" data-room-off="'+esc(r.id)+'" aria-label="OFF sy esory ao amin’ny lisitra" title="Ataovy OFF ary esory amin’ny lisitra">🗑</button>'+
       '</div>'
