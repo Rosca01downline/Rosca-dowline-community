@@ -585,3 +585,7 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .ludo-joined-room-row.is-selected{background:#e5f7eb;border-color:#269b55;box-shadow:0 0 0 1px #269b55}
 .ludo-joined-room-row.is-selected .ludo-joined-room-open{color:#14532d}
 .ludo-joined-room-row.is-selected .ludo-joined-room-open small{color:#267344}
+
+/* Collapsible list of rooms already joined */
+.ludo-joined-rooms-toggle{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;padding:13px 16px;border:1px solid var(--border-color,#d8e1ea);border-radius:12px;background:var(--panel-bg,#fff);color:var(--text-color,inherit);font-weight:800;font-size:15px;cursor:pointer}
+.ludo-joined-rooms-toggle:active{transform:scale(.99)}
