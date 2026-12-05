@@ -571,3 +571,8 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .ludo-room-trash{flex:0 0 40px;min-width:40px;border:1px solid #efb4b4;border-radius:9px;background:#fff1f1;color:#b42318;font-size:18px;font-weight:800}
 .ludo-room-trash:disabled{opacity:.5}
 .ludo-joined-empty{margin:5px 0;padding:10px;border:1px dashed var(--border-color,#d8e1ea);border-radius:10px}
+
+/* Keep the room-entry check visible beside the independent trash action */
+.ludo-joined-room-open{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+.ludo-joined-room-check{display:inline-flex;flex:0 0 30px;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;background:#e8f7ed;color:#16803c;font-size:19px;font-weight:900}
+.ludo-joined-room-info{display:flex;min-width:0;flex-direction:column;gap:3px}
