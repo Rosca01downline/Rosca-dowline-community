@@ -558,3 +558,16 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 #appView.member-page-open .member-page-away{display:none!important}
 .member-page-backbar{display:flex;align-items:center;gap:14px;padding:10px 0 16px;position:sticky;top:0;z-index:20;background:var(--page-bg,#f7f8fa)}
 .member-page-backbar strong{font-size:1rem;letter-spacing:.04em}
+
+/* Ludo joined rooms: each room has its own OFF/trash action */
+.ludo-joined-rooms{margin:12px 0}
+.ludo-joined-rooms h3{margin:0 0 8px;font-size:1rem}
+.ludo-joined-room-list{display:flex;flex-direction:column;gap:7px}
+.ludo-joined-room-row{display:flex;align-items:stretch;gap:7px;padding:6px;border:1px solid var(--border-color,#d8e1ea);border-radius:11px;background:var(--panel-bg,#fff)}
+.ludo-joined-room-row.is-selected{border-color:var(--accent,#3978c5);box-shadow:0 0 0 1px var(--accent,#3978c5)}
+.ludo-joined-room-open{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:7px 9px;border:0;background:transparent;color:var(--text-color,inherit);text-align:left}
+.ludo-joined-room-name{font-weight:800;overflow-wrap:anywhere}
+.ludo-joined-room-open small{font-size:11px;color:var(--muted-color,#64748b)}
+.ludo-room-trash{flex:0 0 40px;min-width:40px;border:1px solid #efb4b4;border-radius:9px;background:#fff1f1;color:#b42318;font-size:18px;font-weight:800}
+.ludo-room-trash:disabled{opacity:.5}
+.ludo-joined-empty{margin:5px 0;padding:10px;border:1px dashed var(--border-color,#d8e1ea);border-radius:10px}
