@@ -824,12 +824,15 @@ async function setLudoParticipationStatus(status, roomId=currentLudoRoomId, opti
         await loadLudoRoomMembers();
         await loadLudoChat();
       }
-      msg("ludoParticipationMsg","OFF: Niala tamin'ity room ity ianao. Nesorina tao amin'ny lisitra 'Room efa nidiranao' izy.");
+      const actorName=String(currentMember?.full_name||"Mpilalao");
+      msg("ludoParticipationMsg",actorName+" niala tamin'ny room. (OFF)");
       await loadLudoRooms();
     }else{
+      const actorName=String(currentMember?.full_name||"Mpilalao");
       msg("ludoParticipationMsg",
-        status==="paused"?"Niato vetivety ianao. Safidio PLAY rehefa vonona.":
-        "Niverina PLAY ianao. Afaka milalao indray.");
+        status==="paused"
+          ? actorName+" nanao PAUSE tao amin'ny room."
+          : actorName+" niverina PLAY tao amin'ny room.");
       await loadLudoGameState(true);
       await loadLudoRooms();
     }
