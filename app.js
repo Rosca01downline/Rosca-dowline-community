@@ -1411,6 +1411,17 @@ async function loadLudoRooms(){
     msg("ludoRoomStatus","Erreur room: "+(error?.message||String(error)),true);
   }
 }
+let ludoJoinedRoomsExpanded=false;
+$("ludoJoinedRoomsToggle")?.addEventListener("click",()=>{
+  ludoJoinedRoomsExpanded=!ludoJoinedRoomsExpanded;
+  const list=$("ludoJoinedRoomList");
+  const button=$("ludoJoinedRoomsToggle");
+  list?.classList.toggle("hidden",!ludoJoinedRoomsExpanded);
+  button?.setAttribute("aria-expanded",String(ludoJoinedRoomsExpanded));
+  if(button) button.textContent=ludoJoinedRoomsExpanded
+    ? "↩ Hanafina ny Room efa nidiranao"
+    : "📂 Asehoy ny Room efa nidiranao";
+});
 $("ludoRoomSearch").addEventListener("input",renderLudoRoomOptions);
 $("ludoJoinedRoomList")?.addEventListener("click",async e=>{
   const offButton=e.target.closest("[data-room-off]");
