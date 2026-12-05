@@ -1240,6 +1240,7 @@ $("ludoJoinRoomBtn").addEventListener("click", async () => {
 });
 $("ludoRoomSelect").addEventListener("change", async e => {
   currentLudoRoomId = e.target.value || null;
+  renderLudoRoomOptions();
   if(currentLudoRoomId){
     try{ await initializeLudoVirtualBalance(); }
     catch(error){ msg("ludoSocialMsg","Tsy afaka nanamarina ny solde Ludo: "+(error?.message||String(error)),true); }
