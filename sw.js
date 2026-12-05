@@ -1,4 +1,4 @@
-const CACHE="rosca-pwa-v106-ludo-room-trash-off";
+const CACHE="rosca-pwa-v107-ludo-room-check-trash";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icons/rosca-logo.svg","./images/rosca-splash-1.jpg","./icons/ludo-icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
