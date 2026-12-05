@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261126-ludo-sc-same-card-v1">
+  <link rel="stylesheet" href="styles.css?v=20261205-ludo-room-trash-off-v1">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash-1.jpg" alt="ROSCA de Mampikony"></div>
@@ -146,9 +146,11 @@
           <button id="ludoJoinRoomBtn" class="btn secondary" type="button">Rejoindre room</button>
         </div>
       </details>
-      <label>Room efa nidiranao
-        <select id="ludoRoomSelect"><option value="">Mitady room...</option></select>
-      </label>
+      <section class="ludo-joined-rooms" aria-label="Room efa nidiranao">
+        <h3>Room efa nidiranao</h3>
+        <div id="ludoJoinedRoomList" class="ludo-joined-room-list"><p class="muted">Mitady room...</p></div>
+        <select id="ludoRoomSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Mitady room...</option></select>
+      </section>
       <div id="ludoRoomStatus" class="muted" role="status">Ampidirina ny room...</div>
       <div class="ludo-game">
         <div class="ludo-game-head">
@@ -412,7 +414,7 @@
       return;
     }
     const app=document.createElement("script");
-    app.src="app.js?v=20261202-ludo-dice-refresh-v1";
+    app.src="app.js?v=20261205-ludo-room-trash-off-v1";
     app.onload=hideAppSplash;
      app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
     document.body.appendChild(app);
