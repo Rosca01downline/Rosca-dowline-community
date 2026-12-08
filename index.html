@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261209-bajaj-no-plateau1">
+  <link rel="stylesheet" href="styles.css?v=20261209-remove-bajaj-all1">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash-1.jpg" alt="ROSCA de Mampikony"></div>
@@ -75,11 +75,6 @@
         <strong>Challenge</strong>
         <small>Classement sy mpandresy farany</small>
       </button>
-      <button id="bajajTerrainCard" class="stat bajaj-terrain-card" type="button" onclick="(function(){var p=document.getElementById('bajajTerrainPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});window.dispatchEvent(new Event('resize'));}})()">
-        <span>🛺 BAJAJ CHALLENGE</span>
-        <strong>Terrain de jeu</strong>
-        <small>Jereo ny lalana Mampikony – Port-Bergé – Ambondromamy</small>
-      </button>
     </div>
     <section id="challengePanel" class="panel challenge-panel hidden">
       <div class="section-head"><h2>🏆 Challenge mensuel</h2><button id="closeChallengeBtn" class="btn ghost small" type="button">Hidio</button></div>
@@ -90,15 +85,6 @@
       <h3>Mpandresy farany</h3>
       <div id="challengeWinners" class="table-wrap"><p class="muted">Ampidirina...</p></div>
     </section>
-    <section id="bajajTerrainPanel" class="panel bajaj-terrain-panel hidden">
-<div class="section-head"><div><span class="eyebrow">BAJAJ CHALLENGE</span><h2>🛺 Lalao Bajaj</h2></div><button id="closeBajajTerrainBtn" class="btn ghost small" type="button">Hidio</button></div>
-<p class="muted">Mitondra Bajaj amin'ny lalana tena izy ao anatin'ny lalao, maka mpandeha ary mitandrina amin'ny Sprinter.</p>
-<div class="bajaj-game-toolbar"><label>Lalana<select id="bajajGameRoute"><option value="north">Mampikony → Port-Bergé (79 km)</option><option value="south">Mampikony → Ambondromamy (85 km)</option></select></label><label class="bajaj-view-label">Vue<select id="bajajViewSelect"><option value="rear">Arrière 3D</option><option value="front">Avant</option></select></label></div>
-<div class="bajaj-game-hud"><span id="bajajDistance">0 km</span><span id="bajajSpeed">0 km/h</span><span id="bajajCash">0 Ar</span><span id="bajajPassengers">0 mpandeha</span></div>
-<div class="bajaj-game-stage"><canvas id="bajajGameCanvas" aria-label="Terrain sy lalao Bajaj"></canvas><div id="bajajGameMessage" class="bajaj-game-message">Tsindrio DÉMARRE hanombohana</div></div>
-<div class="bajaj-game-controls"><button id="bajajLeftBtn" type="button" aria-label="Ankavia" title="Ankavia">◀</button><button id="bajajRightBtn" type="button" aria-label="Ankavanana" title="Ankavanana">▶</button><button id="bajajReverseBtn" type="button" aria-label="Marche arrière" title="Marche arrière">R</button><button id="bajajStartBtn" type="button" aria-label="Démarrer" title="Démarrer">D</button><button id="bajajBrakeBtn" type="button" aria-label="Frein" title="Frein">🛑</button><button id="bajajDoorBtn" type="button">🚪 PORTE OUVERTE</button></div>
-<p class="muted bajaj-game-help">Tsindrio D hanombohana ny dia. Tazomy R raha hihemotra, ary ampiasao ny frein hampijanonana.</p><div id="bajajGameRouteInfo" class="bajaj-game-route-info">Mampikony · départ</div>
-</section>
     <section id="holdingsWingsPanel" class="panel holdings-wings-panel hidden">
       <div class="section-head"><h2>🪽 HOLDINGS WINGS — SPECIAL GIFT</h2><button id="closeHoldingsWingsBtn" class="btn ghost small" type="button">Hidio</button></div>
       <p><strong>Valisoa manokana: 15 USDT</strong></p>
@@ -448,6 +434,5 @@
   trySource(0);
 })();
 </script>
-<script src="bajaj-game.js?v=20261209-canvas-repaint3"></script>
 </body>
 </html>
