@@ -622,3 +622,11 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 #bajajStartBtn,#bajajReverseBtn{font-size:24px;min-width:52px;min-height:48px;border-radius:12px}
 #bajajLeftBtn,#bajajRightBtn{font-size:32px;min-height:54px}
 #bajajBrakeBtn{font-size:27px;background:#fce7e7;border-color:#d58c8c;color:#a51e1e}
+
+/* Bajaj controls: view selector, paired D/R keys and balanced blue rickshaw */
+.bajaj-game-toolbar .bajaj-view-label{min-width:125px;flex:0 1 145px;font-weight:800}.bajaj-view-label select{width:100%;min-height:42px;border:1px solid #9ab4a0;border-radius:9px;padding:7px;background:#fff;color:#173b55}
+.bajaj-game-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bajajReverseBtn,#bajajStartBtn{grid-row:1;min-height:52px;font-size:25px;background:#102a43;color:#fff;border:1px solid #294b66}
+#bajajReverseBtn{grid-column:1}#bajajStartBtn{grid-column:2}
+#bajajLeftBtn{grid-column:1}#bajajRightBtn{grid-column:2}
+#bajajBrakeBtn{grid-column:1/-1;min-height:44px}
