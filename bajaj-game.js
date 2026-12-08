@@ -71,6 +71,10 @@ function draw(){
    x.fillStyle="#78b56e";x.fillRect(0,0,w,h);
    x.fillStyle="#8ac7e4";x.fillRect(0,0,w,h*.34);
    for(let i=0;i<16;i++){let xx=(i*97+31)%w,yy=h*.23+(i%4)*h*.06;x.fillStyle=i%2?"#286e40":"#438a4d";x.beginPath();x.arc(xx,yy,10+i%3*4,0,Math.PI*2);x.fill();x.fillStyle="#765438";x.fillRect(xx-2,yy+5,4,13)}
+   // Lalana hita eo ambanin'ny Bajaj ihany: tsy miakatra ao ambadiky ny cabine.
+   x.fillStyle="#665f55";x.beginPath();x.moveTo(w*.465,h*.57);x.lineTo(w*.535,h*.57);x.lineTo(w*.98,h);x.lineTo(w*.02,h);x.closePath();x.fill();
+   x.fillStyle="#8e877b";x.beginPath();x.moveTo(w*.478,h*.59);x.lineTo(w*.522,h*.59);x.lineTo(w*.91,h);x.lineTo(w*.09,h);x.closePath();x.fill();
+   x.strokeStyle="#f3e7c5";x.lineWidth=2;x.setLineDash([10,12]);x.beginPath();x.moveTo(w*.5,h*.64);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);
    bajaj(w*.5-lane*w*.1,h*.72,Math.min(w*.48,h*.82),lean*.025,"front");
 }else{
    x.fillStyle="#8b806d";x.beginPath();x.moveTo(w*.41,h*.42);x.lineTo(w*.59,h*.42);x.lineTo(w*.99,h);x.lineTo(w*.01,h);x.fill();
