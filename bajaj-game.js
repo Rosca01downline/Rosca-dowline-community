@@ -67,7 +67,7 @@ function draw(){
    x.fillStyle="#a89d87";x.beginPath();x.moveTo(0,h*.37);x.lineTo(w,h*.37);x.lineTo(w,h);x.lineTo(0,h);x.fill();
    x.fillStyle="#d9d1b9";x.fillRect(0,h*.43,w,h*.5);x.strokeStyle="#fff0c6";x.lineWidth=3;x.setLineDash([18,14]);x.beginPath();x.moveTo(0,h*.72);x.lineTo(w,h*.72);x.stroke();x.setLineDash([]);
    bajaj(w*.5+lane*w*.12,h*.67,Math.min(w*.55,h*.85),lean*.045,"side");
- }else if(view==="front"){
+ }else if(view==="rear"){
    // Vue avant: ny tontolo sy ny lalana no mikoriana mankany amin'ny Bajaj.
    x.fillStyle="#78b56e";x.fillRect(0,0,w,h);
    x.fillStyle="#8ac7e4";x.fillRect(0,0,w,h*.30);
