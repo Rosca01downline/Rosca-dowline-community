@@ -15,28 +15,45 @@ function bajaj(px,py,s,angle=0,mode="rear"){
    x.strokeStyle="#65b9e6";x.lineWidth=s*.018;x.beginPath();x.moveTo(-s*.02,-s*.24);x.lineTo(-s*.02,s*.13);x.stroke();
    x.fillStyle="#202a32";x.fillRect(-s*.47,-s*.13,s*.12,s*.1);x.fillStyle="#f4d78b";x.fillRect(-s*.4,-s*.3,s*.11,s*.035);
  }else if(mode==="front"){
-   wheel(0,s*.48,s*.09,s*.2,false);
-   x.fillStyle=black;x.beginPath();x.moveTo(-s*.43,s*.18);x.lineTo(-s*.38,-s*.3);x.quadraticCurveTo(-s*.34,-s*.53,0,-s*.54);x.quadraticCurveTo(s*.34,-s*.53,s*.38,-s*.3);x.lineTo(s*.43,s*.24);x.quadraticCurveTo(0,s*.34,-s*.43,s*.24);x.fill();
-   x.fillStyle=blue;x.beginPath();x.moveTo(-s*.4,s*.14);x.lineTo(-s*.36,-s*.25);x.quadraticCurveTo(-s*.32,-s*.46,0,-s*.47);x.quadraticCurveTo(s*.32,-s*.46,s*.36,-s*.25);x.lineTo(s*.4,s*.18);x.quadraticCurveTo(0,s*.29,-s*.4,s*.18);x.fill();
-   x.fillStyle="#a8d9ed";x.beginPath();x.moveTo(-s*.29,-s*.24);x.lineTo(-s*.25,-s*.4);x.quadraticCurveTo(0,-s*.45,s*.25,-s*.4);x.lineTo(s*.29,-s*.24);x.closePath();x.fill();x.strokeStyle="#24333e";x.lineWidth=s*.025;x.stroke();
-   x.fillStyle=black;x.beginPath();x.moveTo(-s*.28,-s*.15);x.lineTo(s*.28,-s*.15);x.lineTo(s*.22,s*.12);x.lineTo(-s*.22,s*.12);x.closePath();x.fill();
-   for(const side of [-1,1]){x.fillStyle="#f5f4df";x.beginPath();x.arc(side*s*.29,s*.04,s*.055,0,Math.PI*2);x.fill();x.fillStyle="#e7a23b";x.fillRect(side*s*.34,-s*.2,s*.07,s*.035);x.strokeStyle=black;x.lineWidth=s*.025;x.beginPath();x.moveTo(side*s*.3,-s*.39);x.lineTo(side*s*.52,-s*.5);x.stroke()}
-   x.fillStyle="#f3c72e";x.fillRect(-s*.13,s*.21,s*.26,s*.055);
- }else if(mode==="top"){
+   // Vue avant réaliste: face complète, cabine et bâche noire visibles; aucun ruban de route derrière.
+   wheel(0,s*.49,s*.105,s*.19,false);
+   x.fillStyle=black;x.beginPath();x.moveTo(-s*.46,s*.2);x.lineTo(-s*.4,-s*.26);x.quadraticCurveTo(-s*.36,-s*.48,-s*.2,-s*.53);x.lineTo(s*.2,-s*.53);x.quadraticCurveTo(s*.36,-s*.48,s*.4,-s*.26);x.lineTo(s*.46,s*.2);x.quadraticCurveTo(0,s*.34,-s*.46,s*.2);x.fill();
+   // Bâche noire supérieure et toit
+   const canopy=x.createLinearGradient(0,-s*.6,0,-s*.22);canopy.addColorStop(0,"#101820");canopy.addColorStop(.55,"#26323b");canopy.addColorStop(1,"#080e14");x.fillStyle=canopy;
+   x.beginPath();x.moveTo(-s*.38,-s*.27);x.lineTo(-s*.34,-s*.52);x.quadraticCurveTo(-s*.28,-s*.61,0,-s*.62);x.quadraticCurveTo(s*.28,-s*.61,s*.34,-s*.52);x.lineTo(s*.38,-s*.27);x.closePath();x.fill();
+   x.strokeStyle="#596773";x.lineWidth=s*.018;x.stroke();
+   // Pare-brise et intérieur de cabine
+   x.fillStyle="#152b3b";x.beginPath();x.moveTo(-s*.29,-s*.28);x.lineTo(-s*.25,-s*.47);x.quadraticCurveTo(0,-s*.53,s*.25,-s*.47);x.lineTo(s*.29,-s*.28);x.closePath();x.fill();
+   const glass=x.createLinearGradient(0,-s*.5,0,-s*.28);glass.addColorStop(0,"#b8e4f1");glass.addColorStop(1,"#477d98");x.fillStyle=glass;x.beginPath();x.moveTo(-s*.25,-s*.29);x.lineTo(-s*.22,-s*.45);x.quadraticCurveTo(0,-s*.5,s*.22,-s*.45);x.lineTo(s*.25,-s*.29);x.closePath();x.fill();x.strokeStyle="#101a22";x.lineWidth=s*.02;x.stroke();
+   // Montants et silhouette intérieure
+   x.strokeStyle="#111a21";x.lineWidth=s*.025;x.beginPath();x.moveTo(-s*.3,-s*.3);x.lineTo(-s*.31,-s*.51);x.moveTo(s*.3,-s*.3);x.lineTo(s*.31,-s*.51);x.stroke();
+   x.fillStyle="#192630";x.beginPath();x.ellipse(-s*.105,-s*.19,s*.075,s*.11,0,0,Math.PI*2);x.ellipse(s*.105,-s*.19,s*.075,s*.11,0,0,Math.PI*2);x.fill();
+   // Face bleue, calandre, phares et clignotants
+   x.fillStyle=blue;x.beginPath();x.moveTo(-s*.4,-s*.23);x.lineTo(s*.4,-s*.23);x.lineTo(s*.43,s*.17);x.quadraticCurveTo(0,s*.31,-s*.43,s*.17);x.closePath();x.fill();
+   x.fillStyle=black;x.beginPath();x.moveTo(-s*.27,-s*.12);x.lineTo(s*.27,-s*.12);x.lineTo(s*.22,s*.11);x.lineTo(-s*.22,s*.11);x.closePath();x.fill();
+   x.strokeStyle="#34424b";x.lineWidth=s*.015;for(let k=0;k<3;k++){x.beginPath();x.moveTo(-s*.15,s*(.005+k*.035));x.lineTo(s*.15,s*(.005+k*.035));x.stroke()}
+   for(const side of [-1,1]){x.fillStyle="#f6f2dc";x.beginPath();x.arc(side*s*.3,s*.045,s*.06,0,Math.PI*2);x.fill();x.fillStyle="#e8a13d";x.fillRect(side*s*.34,-s*.19,s*.065,s*.04)}
+   x.fillStyle="#f2c52e";x.fillRect(-s*.14,s*.2,s*.28,s*.06);
+}else if(mode==="top"){
    wheel(-s*.37,s*.1,s*.09,s*.17);wheel(s*.37,s*.1,s*.09,s*.17);wheel(0,-s*.38,s*.075,s*.13);
    x.fillStyle=black;x.beginPath();x.roundRect(-s*.34,-s*.48,s*.68,s*.9,s*.17);x.fill();
    x.fillStyle=blue;x.beginPath();x.roundRect(-s*.3,-s*.43,s*.6,s*.79,s*.15);x.fill();
    x.fillStyle="#172d3b";x.fillRect(-s*.22,-s*.36,s*.44,s*.3);x.fillStyle="#9bd9ed";x.fillRect(-s*.19,-s*.34,s*.38,s*.17);
    x.fillStyle="#071e30";x.fillRect(-s*.27,s*.04,s*.54,s*.2);x.fillStyle="#1d8aca";x.fillRect(-s*.25,s*.07,s*.5,s*.14);
  }else{
-   wheel(-s*.31,s*.33,s*.105,s*.14,false);wheel(s*.31,s*.33,s*.105,s*.14,false);
-   x.fillStyle=black;x.beginPath();x.moveTo(-s*.4,s*.24);x.lineTo(-s*.36,-s*.2);x.quadraticCurveTo(-s*.34,-s*.48,-s*.16,-s*.5);x.lineTo(s*.16,-s*.5);x.quadraticCurveTo(s*.34,-s*.48,s*.36,-s*.2);x.lineTo(s*.4,s*.24);x.closePath();x.fill();
-   x.fillStyle=blue;x.beginPath();x.moveTo(-s*.37,s*.19);x.lineTo(-s*.33,-s*.19);x.quadraticCurveTo(-s*.3,-s*.43,-s*.14,-s*.45);x.lineTo(s*.14,-s*.45);x.quadraticCurveTo(s*.3,-s*.43,s*.33,-s*.19);x.lineTo(s*.37,s*.19);x.quadraticCurveTo(0,s*.34,-s*.37,s*.19);x.fill();
-   x.fillStyle=black;x.beginPath();x.moveTo(-s*.27,-s*.22);x.lineTo(-s*.22,-s*.41);x.quadraticCurveTo(0,-s*.47,s*.22,-s*.41);x.lineTo(s*.27,-s*.22);x.closePath();x.fill();
-   const glass=x.createLinearGradient(0,-s*.42,0,-s*.18);glass.addColorStop(0,"#c8edf6");glass.addColorStop(1,"#5796b0");x.fillStyle=glass;x.beginPath();x.moveTo(-s*.2,-s*.37);x.lineTo(s*.2,-s*.37);x.lineTo(s*.23,-s*.21);x.lineTo(-s*.23,-s*.21);x.closePath();x.fill();x.strokeStyle="#263b48";x.lineWidth=s*.02;x.stroke();
-   x.fillStyle="#17232d";x.beginPath();x.moveTo(-s*.25,-s*.13);x.lineTo(s*.25,-s*.13);x.lineTo(s*.2,s*.15);x.lineTo(-s*.2,s*.15);x.closePath();x.fill();
-   for(const side of [-1,1]){x.fillStyle="#f5f2dc";x.beginPath();x.arc(side*s*.27,-s*.02,s*.055,0,Math.PI*2);x.fill();x.fillStyle="#df9b38";x.fillRect(side*s*.31,-s*.19,s*.07,s*.035)}
-   x.fillStyle="#f2c52e";x.fillRect(-s*.13,s*.17,s*.26,s*.055);
+   // Vue arrière: bâche noire sur toute la partie haute, roues noires sans jantes.
+   wheel(-s*.31,s*.33,s*.105,s*.15,false);wheel(s*.31,s*.33,s*.105,s*.15,false);
+   x.fillStyle=black;x.beginPath();x.moveTo(-s*.42,s*.24);x.lineTo(-s*.39,-s*.34);x.quadraticCurveTo(-s*.36,-s*.58,-s*.2,-s*.6);x.lineTo(s*.2,-s*.6);x.quadraticCurveTo(s*.36,-s*.58,s*.39,-s*.34);x.lineTo(s*.42,s*.24);x.quadraticCurveTo(0,s*.34,-s*.42,s*.24);x.fill();
+   const canopy=x.createLinearGradient(0,-s*.62,0,-s*.08);canopy.addColorStop(0,"#101820");canopy.addColorStop(.5,"#29343c");canopy.addColorStop(1,"#080e14");x.fillStyle=canopy;
+   x.beginPath();x.moveTo(-s*.39,-s*.34);x.quadraticCurveTo(-s*.35,-s*.59,0,-s*.61);x.quadraticCurveTo(s*.35,-s*.59,s*.39,-s*.34);x.lineTo(s*.36,-s*.05);x.lineTo(-s*.36,-s*.05);x.closePath();x.fill();x.strokeStyle="#52616a";x.lineWidth=s*.018;x.stroke();
+   // Petite vitre arrière sombre
+   x.fillStyle="#9fc5d2";x.beginPath();x.roundRect(-s*.19,-s*.49,s*.38,s*.16,s*.055);x.fill();x.strokeStyle="#17232d";x.lineWidth=s*.025;x.stroke();
+   // Hayon bleu arrière
+   x.fillStyle=blue;x.beginPath();x.roundRect(-s*.36,-s*.02,s*.72,s*.29,s*.045);x.fill();x.strokeStyle="#075184";x.lineWidth=s*.018;x.stroke();
+   x.strokeStyle="#58a9d4";x.lineWidth=s*.018;for(let k=0;k<3;k++){x.beginPath();x.moveTo(-s*.24,-s*.0+s*k*.075);x.lineTo(s*.24,-s*.0+s*k*.075);x.stroke()}
+   for(const side of [-1,1]){x.fillStyle="#bd3425";x.fillRect(side*s*.34,-s*.01,s*.055,s*.18);x.fillStyle="#f0d5a2";x.fillRect(side*s*.345,s*.075,s*.045,s*.04);x.fillStyle="#a72d22";x.fillRect(side*s*.34,s*.12,s*.055,s*.05)}
+   x.fillStyle="#202a32";x.fillRect(-s*.39,s*.26,s*.78,s*.045);
+
  }
  x.restore()
 }
@@ -50,12 +67,12 @@ function draw(){
    x.fillStyle="#d9d1b9";x.fillRect(0,h*.43,w,h*.5);x.strokeStyle="#fff0c6";x.lineWidth=3;x.setLineDash([18,14]);x.beginPath();x.moveTo(0,h*.72);x.lineTo(w,h*.72);x.stroke();x.setLineDash([]);
    bajaj(w*.5+lane*w*.12,h*.67,Math.min(w*.55,h*.85),lean*.045,"side");
  }else if(view==="front"){
-   // Camera eo anoloan'ny Bajaj: hita ao aoriany ny lalana sy ny toerana.
-   x.fillStyle="#8b806d";x.beginPath();x.moveTo(w*.08,h*.06);x.lineTo(w*.92,h*.06);x.lineTo(w*.82,h*.99);x.lineTo(w*.18,h*.99);x.fill();
-   x.fillStyle="#d9d1b9";x.beginPath();x.moveTo(w*.1,h*.06);x.lineTo(w*.9,h*.06);x.lineTo(w*.78,h*.99);x.lineTo(w*.22,h*.99);x.fill();
-   x.strokeStyle="#fff2c5";x.lineWidth=2;x.setLineDash([12,13]);x.beginPath();x.moveTo(w*.5,h*.06);x.lineTo(w*.5,h*.99);x.stroke();x.setLineDash([]);
-   bajaj(w*.5-lane*w*.12,h*.76,Math.max(48,w*.22),lean*.035,"front");
- }else{
+   // Tsy misy lalana ao aorian'ny fiara: toerana sy hazo ihany no ambadika.
+   x.fillStyle="#78b56e";x.fillRect(0,0,w,h);
+   x.fillStyle="#8ac7e4";x.fillRect(0,0,w,h*.34);
+   for(let i=0;i<16;i++){let xx=(i*97+31)%w,yy=h*.23+(i%4)*h*.06;x.fillStyle=i%2?"#286e40":"#438a4d";x.beginPath();x.arc(xx,yy,10+i%3*4,0,Math.PI*2);x.fill();x.fillStyle="#765438";x.fillRect(xx-2,yy+5,4,13)}
+   bajaj(w*.5-lane*w*.1,h*.72,Math.min(w*.48,h*.82),lean*.025,"front");
+}else{
    x.fillStyle="#8b806d";x.beginPath();x.moveTo(w*.41,h*.42);x.lineTo(w*.59,h*.42);x.lineTo(w*.99,h);x.lineTo(w*.01,h);x.fill();
    x.fillStyle="#d9d1b9";x.beginPath();x.moveTo(w*.42,h*.42);x.lineTo(w*.58,h*.42);x.lineTo(w*.94,h);x.lineTo(w*.06,h);x.fill();
    x.strokeStyle="#fff2c5";x.lineWidth=2;x.setLineDash([12,13]);x.beginPath();x.moveTo(w*.5,h*.42);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);
@@ -64,7 +81,7 @@ function draw(){
  }
 }
 function start(){if(run)return;if(dist>=R[route].km)reset();if(!people.length)for(let i=0;i<14;i++)people.push({at:dist+.35+i*.5,side:Math.random()>.5?1:-1,taken:false});run=true;last=performance.now();msg("Mandeha! Sokafy ny porte eo akaikin'ny mpandeha.");if(!raf)raf=requestAnimationFrame(tick)}
-function tick(t){if(!run){raf=0;return}let dt=Math.min(.05,(t-last)/1000||0);last=t;spd=Math.max(0,Math.min(1.05,spd+(brake?-.95:reverse?.62:.38)*dt));if(reverse)dist=Math.max(0,dist-spd*dt*.11);else dist+=spd*dt*.09;steerSmooth+=(steer-steerSmooth)*Math.min(1,dt*5.5);if(Math.abs(steer)<.02)lane*=Math.exp(-dt*1.35);lane=Math.max(-.88,Math.min(.88,lane+steerSmooth*dt*.34));lean+=((-steerSmooth*.8)-lean)*Math.min(1,dt*4.8);wheelSpin+=(reverse?-1:1)*spd*dt*18;bus=Math.max(0,bus+dt*.13);if(door&&spd<.12){let p=people.find(p=>!p.taken&&Math.abs(p.at-dist)<.18);if(p){p.taken=true;pax++;money+=500;msg("Mpandeha tafiditra! +500 Ar")}}if(Math.random()<dt*.06&&people.filter(p=>!p.taken).length<8)people.push({at:dist+2+Math.random()*3,side:Math.random()>.5?1:-1,taken:false});if(dist>=R[route].km){dist=R[route].km;run=false;spd=0;msg("Tonga soa! Vola azo: "+money+" Ar")}hud();draw();raf=run?requestAnimationFrame(tick):0}
+function tick(t){if(!run){raf=0;return}let dt=Math.min(.05,(t-last)/1000||0);last=t;spd=Math.max(0,Math.min(1.05,spd+(brake?-.95:reverse?.62:.38)*dt));if(reverse)dist=Math.max(0,dist-spd*dt*.11);else dist+=spd*dt*.09;steerSmooth+=(steer-steerSmooth)*Math.min(1,dt*5.5);if(Math.abs(steer)<.02)lane*=Math.exp(-dt*2.8);lane=Math.max(-.88,Math.min(.88,lane+steerSmooth*dt*.22));lean+=((-steerSmooth*.35)-lean)*Math.min(1,dt*6.5);wheelSpin+=(reverse?-1:1)*spd*dt*18;bus=Math.max(0,bus+dt*.13);if(door&&spd<.12){let p=people.find(p=>!p.taken&&Math.abs(p.at-dist)<.18);if(p){p.taken=true;pax++;money+=500;msg("Mpandeha tafiditra! +500 Ar")}}if(Math.random()<dt*.06&&people.filter(p=>!p.taken).length<8)people.push({at:dist+2+Math.random()*3,side:Math.random()>.5?1:-1,taken:false});if(dist>=R[route].km){dist=R[route].km;run=false;spd=0;msg("Tonga soa! Vola azo: "+money+" Ar")}hud();draw();raf=run?requestAnimationFrame(tick):0}
 function reset(){run=false;dist=0;spd=0;lane=0;lean=0;steerSmooth=0;money=0;pax=0;people=[];bus=0;hud();draw();msg("Vonona. Tsindrio DÉMARRE.")}function hold(id,fn){let b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();b.classList.add("is-held");fn(true)});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove("is-held");fn(false)}))}
 hold("bajajLeftBtn",v=>{if(v)steer=-1;else if(steer===-1)steer=0});hold("bajajRightBtn",v=>{if(v)steer=1;else if(steer===1)steer=0});hold("bajajBrakeBtn",v=>brake=v);hold("bajajReverseBtn",v=>reverse=v);$("bajajDoorBtn").onclick=()=>{door=!door;$("bajajDoorBtn").textContent=door?"🚪 PORTE FERMÉE":"🚪 PORTE OUVERTE";msg(door?"Porte ouverte — mijanòna eo akaikin'ny mpandeha.":"Porte fermée.")};$("bajajStartBtn").onclick=start;$("bajajViewSelect").onchange=e=>{view=e.target.value;draw()};$("bajajGameRoute").onchange=e=>{route=e.target.value;reset()};$("bajajTerrainCard").onclick=()=>{panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth"});resize()};$("closeBajajTerrainBtn").onclick=()=>{panel.classList.add("hidden");run=false};window.addEventListener("resize",resize);// Gyroscope steering disabled: steering is controlled only by the on-screen buttons.
 hud();resize()})();
