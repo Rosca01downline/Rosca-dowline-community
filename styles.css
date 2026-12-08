@@ -589,3 +589,24 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 /* Collapsible list of rooms already joined */
 .ludo-joined-rooms-toggle{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;padding:13px 16px;border:1px solid var(--border-color,#d8e1ea);border-radius:12px;background:var(--panel-bg,#fff);color:var(--text-color,inherit);font-weight:800;font-size:15px;cursor:pointer}
 .ludo-joined-rooms-toggle:active{transform:scale(.99)}
+
+
+/* Bajaj Challenge: route terrain preview */
+.bajaj-terrain-card{background:#087e67;border:1px solid #066650;color:#fff;cursor:pointer;text-align:left;font:inherit;width:100%}
+.bajaj-terrain-card span,.bajaj-terrain-card small{display:block;color:#d8fff2;font-size:11px}
+.bajaj-terrain-card strong{display:block;font-size:19px;margin:7px 0}
+.bajaj-terrain-panel{background:#e8f5ef;border-color:#a8d5c1}
+.bajaj-route-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.bajaj-route-tabs button{font-size:12px}
+.bajaj-terrain-summary{font-size:13px;font-weight:800;color:#155e4b;margin:8px 0 12px}
+.bajaj-terrain-road{height:112px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#b7dfad,#d9eac7);border:1px solid #9fc79c;margin-bottom:14px;position:relative}
+.bajaj-terrain-road svg{width:100%;height:100%;display:block}
+.bajaj-terrain-stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bajaj-stop{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid #d5e6da}
+.bajaj-stop-icon{font-size:20px;flex:0 0 26px;text-align:center}
+.bajaj-stop-copy{min-width:0}
+.bajaj-stop-copy strong{display:block;font-size:12px;color:#174734;overflow-wrap:anywhere}
+.bajaj-stop-copy small{display:block;color:#718477;font-size:10px;margin-top:2px}
+.bajaj-stop.feature{background:#fff8e8;border-color:#ecd69a}
+.bajaj-terrain-note{margin-top:12px}
+@media(max-width:560px){.bajaj-route-tabs{display:grid;grid-template-columns:1fr}.bajaj-terrain-stops{grid-template-columns:1fr}.bajaj-terrain-road{height:90px}}
