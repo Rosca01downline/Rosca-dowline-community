@@ -15,8 +15,8 @@ function bajaj(px,py,s,angle=0,mode="rear"){
    x.strokeStyle="#65b9e6";x.lineWidth=s*.018;x.beginPath();x.moveTo(-s*.02,-s*.24);x.lineTo(-s*.02,s*.13);x.stroke();
    x.fillStyle="#202a32";x.fillRect(-s*.47,-s*.13,s*.12,s*.1);x.fillStyle="#f4d78b";x.fillRect(-s*.4,-s*.3,s*.11,s*.035);
  }else if(mode==="front"){
-   // Vue avant: pneu unique centré sous la carrosserie, plus large et bien raccordé au châssis.
-   // Pneu avant masqué temporairement à la demande.
+   // Solon’ny pneu: zanatsoratra I lehibe, mainty, eo ambanin’ny Bajaj.
+   x.save();x.shadowBlur=0;x.font=`900 ${s*.34}px Arial, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=Math.max(1,s*.018);x.strokeStyle="#080e14";x.fillStyle="#101820";x.strokeText("I",0,s*.405);x.fillText("I",0,s*.405);x.restore();
    x.fillStyle=black;x.beginPath();x.moveTo(-s*.46,s*.2);x.lineTo(-s*.4,-s*.26);x.quadraticCurveTo(-s*.36,-s*.48,-s*.2,-s*.53);x.lineTo(s*.2,-s*.53);x.quadraticCurveTo(s*.36,-s*.48,s*.4,-s*.26);x.lineTo(s*.46,s*.2);x.quadraticCurveTo(0,s*.34,-s*.46,s*.2);x.fill();
    // Bâche noire supérieure et toit
    const canopy=x.createLinearGradient(0,-s*.6,0,-s*.22);canopy.addColorStop(0,"#101820");canopy.addColorStop(.55,"#26323b");canopy.addColorStop(1,"#080e14");x.fillStyle=canopy;
