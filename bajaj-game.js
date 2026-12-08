@@ -16,7 +16,8 @@ function bajaj(px,py,s,angle=0,mode="rear"){
    x.fillStyle="#202a32";x.fillRect(-s*.47,-s*.13,s*.12,s*.1);x.fillStyle="#f4d78b";x.fillRect(-s*.4,-s*.3,s*.11,s*.035);
  }else if(mode==="front"){
    // Vue avant réaliste: face complète, cabine et bâche noire visibles; aucun ruban de route derrière.
-   wheel(0,s*.49,s*.105,s*.19,false);
+   // Pneu avant somary fisaka, mifanaraka amin'ny fourche sy ny vatan'ny Bajaj.
+   x.save();x.fillStyle="#101820";x.beginPath();x.moveTo(-s*.105,s*.37);x.quadraticCurveTo(-s*.12,s*.40,-s*.115,s*.47);x.lineTo(-s*.105,s*.57);x.quadraticCurveTo(0,s*.60,s*.105,s*.57);x.lineTo(s*.115,s*.47);x.quadraticCurveTo(s*.12,s*.40,s*.105,s*.37);x.quadraticCurveTo(0,s*.34,-s*.105,s*.37);x.fill();x.restore();
    x.fillStyle=black;x.beginPath();x.moveTo(-s*.46,s*.2);x.lineTo(-s*.4,-s*.26);x.quadraticCurveTo(-s*.36,-s*.48,-s*.2,-s*.53);x.lineTo(s*.2,-s*.53);x.quadraticCurveTo(s*.36,-s*.48,s*.4,-s*.26);x.lineTo(s*.46,s*.2);x.quadraticCurveTo(0,s*.34,-s*.46,s*.2);x.fill();
    // Bâche noire supérieure et toit
    const canopy=x.createLinearGradient(0,-s*.6,0,-s*.22);canopy.addColorStop(0,"#101820");canopy.addColorStop(.55,"#26323b");canopy.addColorStop(1,"#080e14");x.fillStyle=canopy;
@@ -35,7 +36,7 @@ function bajaj(px,py,s,angle=0,mode="rear"){
    for(const side of [-1,1]){x.fillStyle="#f6f2dc";x.beginPath();x.arc(side*s*.3,s*.045,s*.06,0,Math.PI*2);x.fill();x.fillStyle="#e8a13d";x.fillRect(side*s*.34,-s*.19,s*.065,s*.04)}
    x.fillStyle="#f2c52e";x.fillRect(-s*.14,s*.2,s*.28,s*.06);
 }else if(mode==="top"){
-   wheel(-s*.37,s*.1,s*.09,s*.17);wheel(s*.37,s*.1,s*.09,s*.17);wheel(0,-s*.38,s*.075,s*.13);
+   // Vue de haut: tsy aseho ny kodiarana, mba hijanona madio ny silhouette.
    x.fillStyle=black;x.beginPath();x.roundRect(-s*.34,-s*.48,s*.68,s*.9,s*.17);x.fill();
    x.fillStyle=blue;x.beginPath();x.roundRect(-s*.3,-s*.43,s*.6,s*.79,s*.15);x.fill();
    x.fillStyle="#172d3b";x.fillRect(-s*.22,-s*.36,s*.44,s*.3);x.fillStyle="#9bd9ed";x.fillRect(-s*.19,-s*.34,s*.38,s*.17);
@@ -74,7 +75,7 @@ function draw(){
    // Lalana malalaka manomboka ambanin'ny Bajaj ka hatrany amin'ny faran'ny efijery.
    x.fillStyle="#625d55";x.beginPath();x.moveTo(w*.40,h*.38);x.lineTo(w*.60,h*.38);x.lineTo(w*1.04,h);x.lineTo(-w*.04,h);x.closePath();x.fill();
    x.fillStyle="#928a7d";x.beginPath();x.moveTo(w*.425,h*.40);x.lineTo(w*.575,h*.40);x.lineTo(w*.94,h);x.lineTo(w*.06,h);x.closePath();x.fill();
-   x.strokeStyle="#f5e8c7";x.lineWidth=2;x.setLineDash([12,13]);x.beginPath();x.moveTo(w*.5,h*.48);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);
+   x.strokeStyle="#f5e8c7";x.lineWidth=2;x.setLineDash([12,13]);x.lineDashOffset=-(dist*34)%25;x.beginPath();x.moveTo(w*.5,h*.48);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
    // Afindra ambony sy ahena kely ny fiara mba tsy hanarona ny lalana manontolo.
    bajaj(w*.5-lane*w*.1,h*.64,Math.min(w*.40,h*.64),lean*.025,"front");
 }else{
