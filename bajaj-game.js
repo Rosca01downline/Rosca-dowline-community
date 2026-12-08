@@ -95,7 +95,7 @@ function draw(){
 }else{
    x.fillStyle="#8b806d";x.beginPath();x.moveTo(w*.41,h*.42);x.lineTo(w*.59,h*.42);x.lineTo(w*.99,h);x.lineTo(w*.01,h);x.fill();
    x.fillStyle="#d9d1b9";x.beginPath();x.moveTo(w*.42,h*.42);x.lineTo(w*.58,h*.42);x.lineTo(w*.94,h);x.lineTo(w*.06,h);x.fill();
-   x.strokeStyle="#fff2c5";x.lineWidth=2;x.setLineDash([12,13]);x.beginPath();x.moveTo(w*.5,h*.42);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);
+   const travel=dist*115;for(let i=0;i<18;i++){const side=i%2===0?-1:1,idx=Math.floor(i/2),depth=((idx*91+travel)%1001)/1001,yy=h*(.24+depth*.74),spread=.09+depth*.48,xx=w*(.5+side*spread),sz=5+depth*22;x.fillStyle=idx%2?"#286e40":"#438a4d";x.beginPath();x.arc(xx,yy-sz*.35,sz,0,Math.PI*2);x.fill();x.fillStyle="#765438";x.fillRect(xx-sz*.12,yy-sz*.2,sz*.24,sz*.8)}x.strokeStyle="#fff2c5";x.lineWidth=2;x.setLineDash([12,13]);x.lineDashOffset=-(travel%50);x.beginPath();x.moveTo(w*.5,h*.42);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
    if(view==="top")bajaj(w*.5+lane*w*.12,h*.72,Math.max(48,w*.24),-lean*.025,"top");
    else bajaj(w*.5+lane*w*.12,h*.82,Math.max(48,w*.22),-lean*.025,"rear");
  }
