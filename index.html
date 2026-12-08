@@ -75,7 +75,7 @@
         <strong>Challenge</strong>
         <small>Classement sy mpandresy farany</small>
       </button>
-      <button id="bajajTerrainCard" class="stat bajaj-terrain-card" type="button">
+      <button id="bajajTerrainCard" class="stat bajaj-terrain-card" type="button" onclick="(function(){var p=document.getElementById('bajajTerrainPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});window.dispatchEvent(new Event('resize'));}})()">
         <span>🛺 BAJAJ CHALLENGE</span>
         <strong>Terrain de jeu</strong>
         <small>Jereo ny lalana Mampikony – Port-Bergé – Ambondromamy</small>
@@ -448,6 +448,6 @@
   trySource(0);
 })();
 </script>
-<script src="bajaj-game.js?v=20261208-game1"></script>
+<script src="bajaj-game.js?v=20261209-entryfix1"></script>
 </body>
 </html>
