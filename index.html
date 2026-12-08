@@ -75,6 +75,11 @@
         <strong>Challenge</strong>
         <small>Classement sy mpandresy farany</small>
       </button>
+      <button id="bajajTerrainCard" class="stat bajaj-terrain-card" type="button">
+        <span>🛺 BAJAJ CHALLENGE</span>
+        <strong>Terrain de jeu</strong>
+        <small>Jereo ny lalana Mampikony – Port-Bergé – Ambondromamy</small>
+      </button>
     </div>
     <section id="challengePanel" class="panel challenge-panel hidden">
       <div class="section-head"><h2>🏆 Challenge mensuel</h2><button id="closeChallengeBtn" class="btn ghost small" type="button">Hidio</button></div>
@@ -84,6 +89,18 @@
       <div id="challengeLeaderboard" class="table-wrap"><p class="muted">Ampidirina...</p></div>
       <h3>Mpandresy farany</h3>
       <div id="challengeWinners" class="table-wrap"><p class="muted">Ampidirina...</p></div>
+    </section>
+    <section id="bajajTerrainPanel" class="panel bajaj-terrain-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">BAJAJ CHALLENGE</span><h2>🛺 Terrain sy lalana</h2></div><button id="closeBajajTerrainBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <p class="muted">Sary topografika an-tsary (schématique) mifototra amin’ireo toerana sy sakana nomenao. Tsy sarintany GPS tena izy.</p>
+      <div class="bajaj-route-tabs" role="group" aria-label="Safidio ny lalana">
+        <button type="button" class="btn primary" data-bajaj-route="north">Mampikony → Port-Bergé</button>
+        <button type="button" class="btn secondary" data-bajaj-route="south">Mampikony → Ambondromamy</button>
+      </div>
+      <div id="bajajTerrainSummary" class="bajaj-terrain-summary"></div>
+      <div id="bajajTerrainRoad" class="bajaj-terrain-road" aria-label="Sary terrain"></div>
+      <div id="bajajTerrainStops" class="bajaj-terrain-stops"></div>
+      <p class="muted bajaj-terrain-note">Ny toerana sy ny elanelana dia araka ny fanamarihana nomenao. Ny toerana tsy manana kilometatra mazava dia aseho araka ny filaharany.</p>
     </section>
     <section id="holdingsWingsPanel" class="panel holdings-wings-panel hidden">
       <div class="section-head"><h2>🪽 HOLDINGS WINGS — SPECIAL GIFT</h2><button id="closeHoldingsWingsBtn" class="btn ghost small" type="button">Hidio</button></div>
@@ -434,5 +451,6 @@
   trySource(0);
 })();
 </script>
+<script src="bajaj-terrain.js?v=20261208-terrain1"></script>
 </body>
 </html>
