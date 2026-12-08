@@ -59,45 +59,35 @@ function bajaj(px,py,s,angle=0,mode="rear"){
 }
 function draw(){
  let w=c.clientWidth||320,h=c.clientHeight||280;x.clearRect(0,0,w,h);
- const sky=x.createLinearGradient(0,0,0,h*.55);sky.addColorStop(0,"#75c7ed");sky.addColorStop(1,"#d8edca");x.fillStyle=sky;x.fillRect(0,0,w,h*.55);
- x.fillStyle="#79b66b";x.fillRect(0,h*.42,w,h*.58);
- for(let i=0;i<20;i++){let xx=(i*89+Math.sin(i*7+dist)*20)%w,yy=h*.3+(i%5)*h*.04;x.fillStyle=i%2?"#2c7542":"#438a4d";x.beginPath();x.arc(xx,yy,8+i%3*3,0,7);x.fill();x.fillStyle="#765438";x.fillRect(xx-2,yy+5,4,11)}
+ const sky=x.createLinearGradient(0,0,0,h*.48);sky.addColorStop(0,"#9bd5ee");sky.addColorStop(.72,"#e2efcf");sky.addColorStop(1,"#a9c987");x.fillStyle=sky;x.fillRect(0,0,w,h);
+ // Tendrombohitra sy havoana lavitra
+ x.fillStyle="#789b78";x.beginPath();x.moveTo(0,h*.38);for(let i=0;i<=8;i++){const xx=w*i/8,yy=h*(.27+(i%2)*.09);x.lineTo(xx,yy)}x.lineTo(w,h*.55);x.lineTo(0,h*.55);x.closePath();x.fill();
+ x.fillStyle="#659568";x.beginPath();x.moveTo(0,h*.44);for(let i=0;i<=10;i++){const xx=w*i/10,yy=h*(.35+(i%3)*.035);x.lineTo(xx,yy)}x.lineTo(w,h*.62);x.lineTo(0,h*.62);x.closePath();x.fill();
+ x.fillStyle="#6eaa5f";x.fillRect(0,h*.48,w,h*.52);
+ const travel=dist*2500;
+ // Hazo, trano kely ary bozaka amoron-dalana
+ for(let i=0;i<24;i++){
+   const side=i%2===0?-1:1,idx=Math.floor(i/2),depth=((idx*83+travel)%1001)/1001;
+   const yy=h*(.27+depth*.69),spread=.08+depth*.52,xx=w*(.5+side*spread),sz=4+depth*23;
+   x.fillStyle=idx%2?"#245d36":"#347b43";x.beginPath();x.arc(xx,yy-sz*.35,sz,0,Math.PI*2);x.fill();
+   x.fillStyle="#76513a";x.fillRect(xx-sz*.11,yy-sz*.2,sz*.22,sz*.75);
+   if(idx%4===1&&depth>.25){x.fillStyle="#d7b77b";x.fillRect(xx+side*sz*.7,yy-sz*.45,sz*.9,sz*.65);x.fillStyle="#914f39";x.beginPath();x.moveTo(xx+side*sz*.85,yy-sz*.45);x.lineTo(xx+side*sz*1.15,yy-sz*.85);x.lineTo(xx+side*sz*1.75,yy-sz*.45);x.fill()}
+ }
  if(view==="side"){
-   x.fillStyle="#a89d87";x.beginPath();x.moveTo(0,h*.37);x.lineTo(w,h*.37);x.lineTo(w,h);x.lineTo(0,h);x.fill();
-   x.fillStyle="#d9d1b9";x.fillRect(0,h*.43,w,h*.5);x.strokeStyle="#fff0c6";x.lineWidth=3;x.setLineDash([18,14]);x.beginPath();x.moveTo(0,h*.72);x.lineTo(w,h*.72);x.stroke();x.setLineDash([]);
+   x.fillStyle="#a89d87";x.fillRect(0,h*.58,w,h*.42);x.fillStyle="#d9d1b9";x.fillRect(0,h*.62,w,h*.34);
+   x.strokeStyle="#fff0c6";x.lineWidth=3;x.setLineDash([18,14]);x.lineDashOffset=-(travel%32);x.beginPath();x.moveTo(0,h*.8);x.lineTo(w,h*.8);x.stroke();x.setLineDash([]);
    bajaj(w*.5+lane*w*.12,h*.67,Math.min(w*.55,h*.85),lean*.045,"side");
- }else if(view==="front"){
-   // Vue avant: ny tontolo sy ny lalana no mikoriana mankany amin'ny Bajaj.
-   x.fillStyle="#78b56e";x.fillRect(0,0,w,h);
-   x.fillStyle="#8ac7e4";x.fillRect(0,0,w,h*.30);
-   const travel=dist*2500; // ny hafainganam-pandeha no mamaritra ny fivezivezen'ny tontolo
-   // Hazo eny amoron-dalana: mipoitra lavitra, manatona, dia mandalo any ambany.
-   for(let i=0;i<22;i++){
-     const side=i%2===0?-1:1, laneIndex=Math.floor(i/2);
-     const cycle=laneIndex*83;
-     const depth=((cycle+travel)%913)/913;
-     const yy=h*(.22+depth*.77);
-     const spread=.06+depth*.48;
-     const xx=w*(.5+side*spread);
-     const size=5+depth*24;
-     x.fillStyle=laneIndex%2?"#286e40":"#438a4d";
-     x.beginPath();x.arc(xx,yy-size*.35,size,0,Math.PI*2);x.fill();
-     x.fillStyle="#765438";x.fillRect(xx-size*.12,yy-size*.2,size*.24,size*.8);
-   }
-   // Sisiny sy lalana: miitatra mankany amin'ny fiara rehefa mandroso.
-   x.fillStyle="#625d55";x.beginPath();x.moveTo(w*.40,h*.38);x.lineTo(w*.60,h*.38);x.lineTo(w*1.04,h);x.lineTo(-w*.04,h);x.closePath();x.fill();
-   x.fillStyle="#928a7d";x.beginPath();x.moveTo(w*.425,h*.40);x.lineTo(w*.575,h*.40);x.lineTo(w*.94,h);x.lineTo(w*.06,h);x.closePath();x.fill();
-   // Tsipika afovoany mikisaka arakaraka ny hafainganam-pandeha.
-   const dashShift=travel%54;
-   x.strokeStyle="#f5e8c7";x.lineWidth=2;x.setLineDash([15,18]);x.lineDashOffset=-dashShift;x.beginPath();x.moveTo(w*.5,h*.44);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
-   // Bajaj mijanona eo amin'ny toerana fakantsary; ny tontolo no mihetsika.
-   bajaj(w*.5-lane*w*.1,h*.64,Math.min(w*.40,h*.64),lean*.025,"front");
-}else{
-   x.fillStyle="#8b806d";x.beginPath();x.moveTo(w*.41,h*.42);x.lineTo(w*.59,h*.42);x.lineTo(w*.99,h);x.lineTo(w*.01,h);x.fill();
-   x.fillStyle="#d9d1b9";x.beginPath();x.moveTo(w*.42,h*.42);x.lineTo(w*.58,h*.42);x.lineTo(w*.94,h);x.lineTo(w*.06,h);x.fill();
-   const travel=dist*2500;for(let i=0;i<18;i++){const side=i%2===0?-1:1,idx=Math.floor(i/2),depth=((idx*91+travel)%1001)/1001,yy=h*(.24+depth*.74),spread=.09+depth*.48,xx=w*(.5+side*spread),sz=5+depth*22;x.fillStyle=idx%2?"#286e40":"#438a4d";x.beginPath();x.arc(xx,yy-sz*.35,sz,0,Math.PI*2);x.fill();x.fillStyle="#765438";x.fillRect(xx-sz*.12,yy-sz*.2,sz*.24,sz*.8)}x.strokeStyle="#fff2c5";x.lineWidth=2;x.setLineDash([12,13]);x.lineDashOffset=-(travel%50);x.beginPath();x.moveTo(w*.5,h*.42);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
+ }else if(view==="front"||view==="rear"||view==="top"){
+   const rear=view!=="front";
+   // Lalana lehibe sy sisiny mazava, tsy manarona ny tontolo.
+   x.fillStyle="#5d5a53";x.beginPath();x.moveTo(w*.37,h*.40);x.lineTo(w*.63,h*.40);x.lineTo(w*1.04,h);x.lineTo(-w*.04,h);x.closePath();x.fill();
+   x.fillStyle="#aaa294";x.beginPath();x.moveTo(w*.395,h*.42);x.lineTo(w*.605,h*.42);x.lineTo(w*.96,h);x.lineTo(w*.04,h);x.closePath();x.fill();
+   x.strokeStyle="#e9dfbd";x.lineWidth=3;x.setLineDash([18,20]);x.lineDashOffset=-(travel%60);x.beginPath();x.moveTo(w*.5,h*.43);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
+   // Sisiny fotsy mampiavaka ny arabe
+   x.strokeStyle="#f4edcf";x.lineWidth=2;x.beginPath();x.moveTo(w*.39,h*.42);x.lineTo(w*.02,h);x.moveTo(w*.61,h*.42);x.lineTo(w*.98,h);x.stroke();
    if(view==="top")bajaj(w*.5+lane*w*.12,h*.72,Math.max(48,w*.24),-lean*.025,"top");
-   else bajaj(w*.5+lane*w*.12,h*.82,Math.max(48,w*.22),-lean*.025,"rear");
+   else if(rear)bajaj(w*.5+lane*w*.12,h*.82,Math.max(48,w*.22),-lean*.025,"rear");
+   else bajaj(w*.5-lane*w*.1,h*.64,Math.min(w*.40,h*.64),lean*.025,"front");
  }
 }
 function start(){if(run)return;if(dist>=R[route].km)reset();if(!people.length)for(let i=0;i<14;i++)people.push({at:dist+.35+i*.5,side:Math.random()>.5?1:-1,taken:false});run=true;last=performance.now();msg("Mandeha! Sokafy ny porte eo akaikin'ny mpandeha.");if(!raf)raf=requestAnimationFrame(tick)}
