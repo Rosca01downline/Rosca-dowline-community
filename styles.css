@@ -630,3 +630,8 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 #bajajReverseBtn{grid-column:1}#bajajStartBtn{grid-column:2}
 #bajajLeftBtn{grid-column:1}#bajajRightBtn{grid-column:2}
 #bajajBrakeBtn{grid-column:1/-1;min-height:44px}
+
+/* Bajaj game: remove the blue framed plateau; keep only the rendered road scene */
+.bajaj-game-stage{height:clamp(340px,88vw,520px);background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
+#bajajGameCanvas{display:block;width:100%;height:100%;background:transparent!important;outline:0!important}
+.bajaj-game-message{display:none!important}
