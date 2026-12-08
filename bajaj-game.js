@@ -16,7 +16,7 @@ function bajaj(px,py,s,angle=0,mode="rear"){
    x.fillStyle="#202a32";x.fillRect(-s*.47,-s*.13,s*.12,s*.1);x.fillStyle="#f4d78b";x.fillRect(-s*.4,-s*.3,s*.11,s*.035);
  }else if(mode==="front"){
    // Solon’ny pneu: zanatsoratra I lehibe, mainty, eo ambanin’ny Bajaj.
-   x.save();x.shadowBlur=0;x.font=`900 ${s*.34}px Arial, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=Math.max(1,s*.018);x.strokeStyle="#080e14";x.fillStyle="#101820";x.strokeText("I",0,s*.405);x.fillText("I",0,s*.405);x.restore();
+   x.save();x.shadowBlur=0;x.font=`900 ${s*.34}px Arial, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=Math.max(1,s*.035);x.strokeStyle="#080e14";x.fillStyle="#101820";x.strokeText("I",0,s*.405);x.fillText("I",0,s*.405);x.restore();
    x.fillStyle=black;x.beginPath();x.moveTo(-s*.46,s*.2);x.lineTo(-s*.4,-s*.26);x.quadraticCurveTo(-s*.36,-s*.48,-s*.2,-s*.53);x.lineTo(s*.2,-s*.53);x.quadraticCurveTo(s*.36,-s*.48,s*.4,-s*.26);x.lineTo(s*.46,s*.2);x.quadraticCurveTo(0,s*.34,-s*.46,s*.2);x.fill();
    // Bâche noire supérieure et toit
    const canopy=x.createLinearGradient(0,-s*.6,0,-s*.22);canopy.addColorStop(0,"#101820");canopy.addColorStop(.55,"#26323b");canopy.addColorStop(1,"#080e14");x.fillStyle=canopy;
@@ -41,8 +41,8 @@ function bajaj(px,py,s,angle=0,mode="rear"){
    x.fillStyle="#172d3b";x.fillRect(-s*.22,-s*.36,s*.44,s*.3);x.fillStyle="#9bd9ed";x.fillRect(-s*.19,-s*.34,s*.38,s*.17);
    x.fillStyle="#071e30";x.fillRect(-s*.27,s*.04,s*.54,s*.2);x.fillStyle="#1d8aca";x.fillRect(-s*.25,s*.07,s*.5,s*.14);
  }else{
-   // Vue arrière: bâche noire sur toute la partie haute, roues noires sans jantes.
-   wheel(-s*.31,s*.33,s*.105,s*.15,false);wheel(s*.31,s*.33,s*.105,s*.15,false);
+   // Vue arrière: solon’ny pneu koa ny litera I roa, somary matevina kokoa.
+   x.save();x.shadowBlur=0;x.font=`900 ${s*.30}px Arial, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.lineWidth=Math.max(1,s*.035);x.strokeStyle="#080e14";x.fillStyle="#101820";for(const side of [-1,1]){x.strokeText("I",side*s*.31,s*.33);x.fillText("I",side*s*.31,s*.33)}x.restore();
    x.fillStyle=black;x.beginPath();x.moveTo(-s*.42,s*.24);x.lineTo(-s*.39,-s*.34);x.quadraticCurveTo(-s*.36,-s*.58,-s*.2,-s*.6);x.lineTo(s*.2,-s*.6);x.quadraticCurveTo(s*.36,-s*.58,s*.39,-s*.34);x.lineTo(s*.42,s*.24);x.quadraticCurveTo(0,s*.34,-s*.42,s*.24);x.fill();
    const canopy=x.createLinearGradient(0,-s*.62,0,-s*.08);canopy.addColorStop(0,"#101820");canopy.addColorStop(.5,"#29343c");canopy.addColorStop(1,"#080e14");x.fillStyle=canopy;
    x.beginPath();x.moveTo(-s*.39,-s*.34);x.quadraticCurveTo(-s*.35,-s*.59,0,-s*.61);x.quadraticCurveTo(s*.35,-s*.59,s*.39,-s*.34);x.lineTo(s*.36,-s*.05);x.lineTo(-s*.36,-s*.05);x.closePath();x.fill();x.strokeStyle="#52616a";x.lineWidth=s*.018;x.stroke();
