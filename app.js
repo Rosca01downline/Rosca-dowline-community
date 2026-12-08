@@ -302,7 +302,9 @@ const LUDO_COLORS = {1:"red",2:"green",3:"yellow",4:"blue"};
 
 function ludoCoord(seat,pos,index){
   if(pos===-1) return LUDO_YARDS[seat]?.[index] || [7,7];
-  if(pos>=52) return LUDO_HOME_LANES[seat]?.[Math.min(5,pos-52)] || [7,7];
+  // Position 51 enters the colored home lane directly; position 56 is the center finish.
+  if(pos===56) return [7,7];
+  if(pos>=51) return LUDO_HOME_LANES[seat]?.[Math.min(4,pos-51)] || [7,7];
   return LUDO_TRACK[((seat-1)*13+pos)%52] || [7,7];
 }
 function animateLudoPawnPath(pawn,seat,oldPos,newPos,index){
