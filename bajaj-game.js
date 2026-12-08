@@ -68,15 +68,30 @@ function draw(){
    x.fillStyle="#d9d1b9";x.fillRect(0,h*.43,w,h*.5);x.strokeStyle="#fff0c6";x.lineWidth=3;x.setLineDash([18,14]);x.beginPath();x.moveTo(0,h*.72);x.lineTo(w,h*.72);x.stroke();x.setLineDash([]);
    bajaj(w*.5+lane*w*.12,h*.67,Math.min(w*.55,h*.85),lean*.045,"side");
  }else if(view==="front"){
-   // Vue avant: lalana hita mazava eo ambanin'ny Bajaj, fa tsy ao ambadiky ny cabine.
+   // Vue avant: ny tontolo sy ny lalana no mikoriana mankany amin'ny Bajaj.
    x.fillStyle="#78b56e";x.fillRect(0,0,w,h);
    x.fillStyle="#8ac7e4";x.fillRect(0,0,w,h*.30);
-   for(let i=0;i<16;i++){let xx=(i*97+31)%w,yy=h*.20+(i%4)*h*.055;x.fillStyle=i%2?"#286e40":"#438a4d";x.beginPath();x.arc(xx,yy,10+i%3*4,0,Math.PI*2);x.fill();x.fillStyle="#765438";x.fillRect(xx-2,yy+5,4,13)}
-   // Lalana malalaka manomboka ambanin'ny Bajaj ka hatrany amin'ny faran'ny efijery.
+   const travel=dist*115; // ny hafainganam-pandeha no mamaritra ny fivezivezen'ny tontolo
+   // Hazo eny amoron-dalana: mipoitra lavitra, manatona, dia mandalo any ambany.
+   for(let i=0;i<22;i++){
+     const side=i%2===0?-1:1, laneIndex=Math.floor(i/2);
+     const cycle=laneIndex*83;
+     const depth=((cycle+travel)%913)/913;
+     const yy=h*(.22+depth*.77);
+     const spread=.06+depth*.48;
+     const xx=w*(.5+side*spread);
+     const size=5+depth*24;
+     x.fillStyle=laneIndex%2?"#286e40":"#438a4d";
+     x.beginPath();x.arc(xx,yy-size*.35,size,0,Math.PI*2);x.fill();
+     x.fillStyle="#765438";x.fillRect(xx-size*.12,yy-size*.2,size*.24,size*.8);
+   }
+   // Sisiny sy lalana: miitatra mankany amin'ny fiara rehefa mandroso.
    x.fillStyle="#625d55";x.beginPath();x.moveTo(w*.40,h*.38);x.lineTo(w*.60,h*.38);x.lineTo(w*1.04,h);x.lineTo(-w*.04,h);x.closePath();x.fill();
    x.fillStyle="#928a7d";x.beginPath();x.moveTo(w*.425,h*.40);x.lineTo(w*.575,h*.40);x.lineTo(w*.94,h);x.lineTo(w*.06,h);x.closePath();x.fill();
-   x.strokeStyle="#f5e8c7";x.lineWidth=2;x.setLineDash([12,13]);x.lineDashOffset=-(dist*34)%25;x.beginPath();x.moveTo(w*.5,h*.48);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
-   // Afindra ambony sy ahena kely ny fiara mba tsy hanarona ny lalana manontolo.
+   // Tsipika afovoany mikisaka arakaraka ny hafainganam-pandeha.
+   const dashShift=travel%54;
+   x.strokeStyle="#f5e8c7";x.lineWidth=2;x.setLineDash([15,18]);x.lineDashOffset=-dashShift;x.beginPath();x.moveTo(w*.5,h*.44);x.lineTo(w*.5,h);x.stroke();x.setLineDash([]);x.lineDashOffset=0;
+   // Bajaj mijanona eo amin'ny toerana fakantsary; ny tontolo no mihetsika.
    bajaj(w*.5-lane*w*.1,h*.64,Math.min(w*.40,h*.64),lean*.025,"front");
 }else{
    x.fillStyle="#8b806d";x.beginPath();x.moveTo(w*.41,h*.42);x.lineTo(w*.59,h*.42);x.lineTo(w*.99,h);x.lineTo(w*.01,h);x.fill();
