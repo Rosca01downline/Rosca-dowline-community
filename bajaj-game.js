@@ -67,7 +67,7 @@ function draw(){
    x.fillStyle="#a89d87";x.beginPath();x.moveTo(0,h*.37);x.lineTo(w,h*.37);x.lineTo(w,h);x.lineTo(0,h);x.fill();
    x.fillStyle="#d9d1b9";x.fillRect(0,h*.43,w,h*.5);x.strokeStyle="#fff0c6";x.lineWidth=3;x.setLineDash([18,14]);x.beginPath();x.moveTo(0,h*.72);x.lineTo(w,h*.72);x.stroke();x.setLineDash([]);
    bajaj(w*.5+lane*w*.12,h*.67,Math.min(w*.55,h*.85),lean*.045,"side");
- }else if(view==="rear"){
+ }else if(view==="front"){
    // Vue avant: ny tontolo sy ny lalana no mikoriana mankany amin'ny Bajaj.
    x.fillStyle="#78b56e";x.fillRect(0,0,w,h);
    x.fillStyle="#8ac7e4";x.fillRect(0,0,w,h*.30);
@@ -102,7 +102,7 @@ function draw(){
  }
 }
 function start(){if(run)return;if(dist>=R[route].km)reset();if(!people.length)for(let i=0;i<14;i++)people.push({at:dist+.35+i*.5,side:Math.random()>.5?1:-1,taken:false});run=true;last=performance.now();msg("Mandeha! Sokafy ny porte eo akaikin'ny mpandeha.");if(!raf)raf=requestAnimationFrame(tick)}
-function tick(t){if(!run){raf=0;return}let dt=Math.min(.05,(t-last)/1000||0);last=t;spd=Math.max(0,Math.min(1.05,spd+(brake?-.95:reverse?.62:.38)*dt));if(reverse)dist=Math.max(0,dist-spd*dt*.11);else dist+=spd*dt*.09;steerSmooth+=(steer-steerSmooth)*Math.min(1,dt*5.5);if(Math.abs(steer)<.02)lane*=Math.exp(-dt*2.8);lane=Math.max(-.88,Math.min(.88,lane+steerSmooth*dt*.22));lean+=((-steerSmooth*.35)-lean)*Math.min(1,dt*6.5);wheelSpin+=(reverse?-1:1)*spd*dt*18;bus=Math.max(0,bus+dt*.13);if(door&&spd<.12){let p=people.find(p=>!p.taken&&Math.abs(p.at-dist)<.18);if(p){p.taken=true;pax++;money+=500;msg("Mpandeha tafiditra! +500 Ar")}}if(Math.random()<dt*.06&&people.filter(p=>!p.taken).length<8)people.push({at:dist+2+Math.random()*3,side:Math.random()>.5?1:-1,taken:false});if(dist>=R[route].km){dist=R[route].km;run=false;spd=0;msg("Tonga soa! Vola azo: "+money+" Ar")}hud();draw();raf=run?requestAnimationFrame(tick):0}
+function tick(t){if(!run){raf=0;return}last=t;spd=0;steerSmooth=0;lane=0;lean=0;wheelSpin=0;hud();draw();raf=run?requestAnimationFrame(tick):0}
 function reset(){run=false;dist=0;spd=0;lane=0;lean=0;steerSmooth=0;money=0;pax=0;people=[];bus=0;hud();draw();msg("Vonona. Tsindrio DÉMARRE.")}function hold(id,fn){let b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();b.classList.add("is-held");fn(true)});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove("is-held");fn(false)}))}
 hold("bajajLeftBtn",v=>{if(v)steer=-1;else if(steer===-1)steer=0});hold("bajajRightBtn",v=>{if(v)steer=1;else if(steer===1)steer=0});hold("bajajBrakeBtn",v=>brake=v);hold("bajajReverseBtn",v=>reverse=v);$("bajajDoorBtn").onclick=()=>{door=!door;$("bajajDoorBtn").textContent=door?"🚪 PORTE FERMÉE":"🚪 PORTE OUVERTE";msg(door?"Porte ouverte — mijanòna eo akaikin'ny mpandeha.":"Porte fermée.")};$("bajajStartBtn").onclick=start;$("bajajViewSelect").onchange=e=>{view=e.target.value;draw()};$("bajajGameRoute").onchange=e=>{route=e.target.value;reset()};$("bajajTerrainCard").onclick=()=>{panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth"});resize()};$("closeBajajTerrainBtn").onclick=()=>{panel.classList.add("hidden");run=false};window.addEventListener("resize",resize);// Gyroscope steering disabled: steering is controlled only by the on-screen buttons.
 hud();resize()})();
