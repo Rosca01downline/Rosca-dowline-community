@@ -613,5 +613,5 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 
 /* Fanorina photo background: correct image asset and visible overlay layer */
 .fanorina-board-wrap{position:relative;isolation:isolate;overflow:hidden;background:#f7f1df}
-.fanorina-board-wrap::before{content:"";position:absolute;inset:-8px;z-index:0;background:linear-gradient(rgba(255,255,255,.40),rgba(255,255,255,.40)),url("./images/rosca-splash-1.jpg") center/cover no-repeat;filter:blur(4px);transform:scale(1.03);pointer-events:none}
+.fanorina-board-wrap::before{content:"";position:absolute;inset:-8px;z-index:0;background:linear-gradient(rgba(255,255,255,.40),rgba(255,255,255,.40)),url("./images/ROSCA-SPLASH.JPG") center/cover no-repeat;filter:blur(4px);transform:scale(1.03);pointer-events:none}
 #fanorinaBoard{position:relative;z-index:1;background:transparent}
