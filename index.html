@@ -85,6 +85,20 @@
     <section id="communityChatPanel" class="panel community-chat-panel hidden">
       <div class="section-head"><div><span class="eyebrow">COMMUNAUTÉ</span><h2>💬 Boîte à messages</h2></div><div class="community-chat-actions"><button id="communityChatRefreshBtn" class="btn secondary small" type="button">Havaozy</button><button id="closeCommunityChatBtn" class="btn ghost small" type="button">Hidio</button></div></div>
       <p class="muted">Afaka mifandefa hafatra eto ny mpikambana rehetra. Hita avy hatrany ny hafatra vaovao.</p>
+      <div class="community-chat-routing">
+        <div class="community-chat-mode" role="group" aria-label="Safidio ny handefasana hafatra">
+          <button type="button" class="btn primary small active" data-chat-mode="member">👤 Vers membre</button>
+          <button type="button" class="btn secondary small" data-chat-mode="global">🌐 Vers global</button>
+          <button type="button" class="btn secondary small" data-chat-mode="service">🛎️ Vers service</button>
+        </div>
+        <div id="communityChatRecipient" class="community-chat-recipient">
+          <label for="communityChatSearch">Mitadiava membre amin’ny anarany</label>
+          <input id="communityChatSearch" type="search" placeholder="Soraty ny anarana..." autocomplete="off">
+          <label for="communityChatMemberSelect">Safidio ny membre</label>
+          <select id="communityChatMemberSelect"><option value="">Ampidirina ny lisitry ny membre...</option></select>
+        </div>
+        <p id="communityChatRouteNote" class="muted" role="status">Safidio ny olona handefasana hafatra.</p>
+      </div>
       <div id="communityChatFeed" class="community-chat-feed" aria-live="polite"><p class="muted">Ampidirina...</p></div>
       <form id="communityChatForm" class="community-chat-form"><label>Hafatrao<textarea id="communityChatInput" rows="2" maxlength="2000" required placeholder="Soraty eto ny hafatra..."></textarea></label><button class="btn primary" type="submit">Alefa</button></form>
       <p id="communityChatStatus" class="message" role="status"></p>

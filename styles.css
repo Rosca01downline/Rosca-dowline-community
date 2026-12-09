@@ -657,3 +657,13 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .community-chat-feed>.muted{background:rgba(255,255,255,.88);padding:10px 12px;border-radius:10px;align-self:center}
 .community-chat-message{background:rgba(255,255,255,.91)}
 .community-chat-message.mine{background:rgba(217,244,228,.94)}
+
+/* Chat recipient and destination selector */
+.community-chat-routing{margin:10px 0 12px;padding:12px;background:rgba(255,255,255,.92);border:1px solid #d8e2e9;border-radius:12px}
+.community-chat-mode{display:flex;gap:7px;flex-wrap:wrap}
+.community-chat-mode button.active{box-shadow:0 0 0 2px #0f766e inset}
+.community-chat-recipient{display:grid;gap:6px;margin-top:12px}
+.community-chat-recipient label{font-size:13px;font-weight:700;color:#243b53}
+.community-chat-recipient input,.community-chat-recipient select{width:100%;min-height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;font:inherit;background:#fff}
+#communityChatRouteNote{margin:9px 0 0;font-size:12px}
+@media(max-width:560px){.community-chat-mode{display:grid;grid-template-columns:1fr 1fr}.community-chat-mode button:last-child{grid-column:1/-1}}
