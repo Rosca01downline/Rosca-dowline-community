@@ -158,12 +158,27 @@ async function fanorinaCreateRoom(){
   }catch(error){status("Tsy nahomby ny famoronana room: "+(error.message||String(error)));}
   finally{button.disabled=false;}
 }
+function fanorinaShowBoard(playerCount,seat){
+  count=Number(playerCount)||2;
+  $("fanorinaPlayers").value=String(count);
+  begin();
+  turn=Math.max(0,Math.min(count-1,(Number(seat)||1)-1));
+  selected=null;chain=false;
+  render();
+  status("Room ONLINE · Toerana "+seat+" · Anjaran’ny Mpilalao "+(turn+1)+". Safidio ny vato.");
+  $("fanorinaBoard").scrollIntoView({behavior:"smooth",block:"center"});
+}
 async function fanorinaJoinRoom(roomId){
   try{
     const {data,error}=await db.rpc("join_fanorina_room",{p_room_id:roomId});
     if(error)throw error;
     fanorinaRoomId=data.room_id;fanorinaSeat=data.seat_number;
-    status("Tafiditra ao amin’ny room "+roomId.slice(0,8)+" · Toerana "+fanorinaSeat+". "+(data.status==="playing"?"Efa feno ny mpilalao.":"Miandry mpilalao hafa."));
+    if(data.status==="playing"){
+      fanorinaShowBoard(data.player_count,fanorinaSeat);
+      status("Room "+roomId.slice(0,8)+" feno · Toerana "+fanorinaSeat+". Miseho ny plateau Fanorina Fito.");
+    }else{
+      status("Tafiditra ao amin’ny room "+roomId.slice(0,8)+" · Toerana "+fanorinaSeat+". Miandry mpilalao hafa.");
+    }
     await fanorinaLoadRooms();
   }catch(error){status("Tsy afaka miditra: "+(error.message||String(error)));}
 }
