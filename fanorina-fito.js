@@ -199,6 +199,7 @@ document.addEventListener("click",e=>{
   if(!card)return;
   e.preventDefault();
   $("fanorinaPanel").classList.remove("hidden");
+  if(!started)begin();
   $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
