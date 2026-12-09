@@ -93,7 +93,7 @@ function clickNode(i){
  }
  const caps=capturesFrom(selected);
  const cap=caps.find(c=>c.to===i);
- if(cap){const victim=board[cap.over];board[i]=turn;board[cap.over]=null;alive[victim]--;capturedStones.push(victim);
+ if(cap){const victim=board[cap.over];const attacker=turn;board[selected]=null;board[cap.over]=null;board[i]=attacker;alive[victim]--;capturedStones.push(victim);
    render();
    const more=capturesFrom(i);selected=more.length?i:null;chain=more.length>0;
    if(chain){status("Voavono! Afaka manohy mamono amin’ny vato iray ihany ianao.");render();}
