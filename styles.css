@@ -610,3 +610,8 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .fanorina-grave-text{font-size:22px;font-weight:900;fill:#655944;text-anchor:middle}
 .fanorina-help{ text-align:center }
 @media(max-width:520px){.fanorina-board-wrap{padding:2px}.fanorina-status{font-size:14px}}
+
+/* Fanorina: keep the original playable board unchanged; add only the user's photo as a soft background */
+.fanorina-board-wrap{position:relative;isolation:isolate;overflow:hidden;background:#f7f1df}
+.fanorina-board-wrap::before{content:"";position:absolute;inset:-7px;z-index:-1;background:linear-gradient(rgba(255,255,255,.54),rgba(255,255,255,.54)),url("images/rosca-splash.jpg") center/cover no-repeat;filter:blur(3px);transform:scale(1.025)}
+#fanorinaBoard{position:relative;z-index:1}
