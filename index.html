@@ -70,6 +70,7 @@
       <div id="myPenalties" class="table-wrap"><p class="muted">Ampidirina...</p></div>
     </section>
     <div class="dashboard-feature-cards">
+      <button id="fanorinaCard" class="stat fanorina-card" type="button"><span>⚫ FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small></button>
       <button id="challengeCard" class="stat challenge-card" type="button">
         <span>🏆 CHALLENGE MENSUEL</span>
         <strong>Challenge</strong>
@@ -101,6 +102,20 @@
       <p class="muted">Ny bonus dia kajiana ho an’ny filleul ACTIVE ihany, ary mila averina alefa rehefa tapitra ny 24 ora.</p>
     </section>
 
+
+    <section id="fanorinaPanel" class="panel fanorina-panel hidden">
+  <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚫ FANORINA FITO</h2></div><button id="fanorinaClose" class="btn ghost small" type="button">Hidio</button></div>
+  <p class="muted">Lalao eo amin’ny fitaovana iray. Mifandimby ny mpilalao rehefa vita ny hetsika.</p>
+  <div class="fanorina-setup">
+    <label>Isan'ny mpilalao <select id="fanorinaPlayers"><option value="2">2 mpilalao</option><option value="3">3 mpilalao</option><option value="4">4 mpilalao</option></select></label>
+    <button id="fanorinaStart" class="btn primary" type="button">Hanomboka lalao vaovao</button>
+  </div>
+  <div class="fanorina-status" id="fanorinaStatus" role="status">Safidio ny isan'ny mpilalao ary atombohy ny lalao.</div>
+  <div class="fanorina-legend" id="fanorinaLegend"></div>
+  <div class="fanorina-board-wrap"><svg id="fanorinaBoard" viewBox="0 0 700 700" role="img" aria-label="Plateau Fanorina Fito"><g id="fanorinaLines"></g><g id="fanorinaGrave"></g><g id="fanorinaNodes"></g><g id="fanorinaPieces"></g></svg></div>
+  <p class="muted fanorina-help" id="fanorinaHelp">Tsindrio ny vatoo iray, avy eo ny intersection malalaka mifandray aminy.</p>
+  <div class="fanorina-actions"><button id="fanorinaPass" class="btn secondary" type="button">Tsy afaka mihetsika</button><button id="fanorinaReset" class="btn ghost" type="button">Avereno</button></div>
+</section>
 
     <section id="ludoSocialPanel" class="panel ludo-panel">
       <details class="ludo-accordion">
@@ -434,5 +449,6 @@
   trySource(0);
 })();
 </script>
+<script src="fanorina-fito.js?v=20261209-v1"></script>
 </body>
 </html>
