@@ -131,10 +131,30 @@
 
     <section id="fanorinaPanel" class="panel fanorina-panel hidden">
   <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚫ FANORINA FITO</h2></div><button id="fanorinaClose" class="btn ghost small" type="button">Hidio</button></div>
-  <p class="muted">Lalao eo amin’ny fitaovana iray. Mifandimby ny mpilalao rehefa vita ny hetsika.</p>
-  <div class="fanorina-setup">
-    <label>Isan'ny mpilalao <select id="fanorinaPlayers"><option value="2">2 mpilalao</option><option value="3">3 mpilalao</option><option value="4">4 mpilalao</option></select></label>
-    <button id="fanorinaStart" class="btn primary" type="button">Hanomboka lalao vaovao</button>
+  <p class="muted">Safidio eto ny fomba hidirana amin’ny lalao Fanorina Fito ONLINE.</p>
+  <div class="fanorina-room-menu">
+    <details class="fanorina-room-card" open>
+      <summary><span>＋ Mamorona room vaovao</span><span class="fanorina-room-arrow">＋</span></summary>
+      <div class="fanorina-room-content">
+        <label>Anaran’ny room (tsy voatery)<input id="fanorinaRoomName" type="text" maxlength="40" placeholder="Ohatra: Room Fanorina 01"></label>
+        <label>Isan’ny mpilalao<select id="fanorinaPlayers"><option value="2">2 mpilalao</option><option value="3">3 mpilalao</option><option value="4">4 mpilalao</option></select></label>
+        <p class="muted">Ianao no mamorona ny room ary lasa mpilalao voalohany.</p>
+        <button id="fanorinaCreateRoom" class="btn primary full" type="button" disabled>Hampifandraisina amin’ny base</button>
+      </div>
+    </details>
+    <details class="fanorina-room-card">
+      <summary><span>🌐 Room ONLINE misokatra</span><span class="fanorina-room-arrow">＋</span></summary>
+      <div class="fanorina-room-content">
+        <p id="fanorinaOpenRooms" class="muted">Hiseho eto ny room ONLINE mbola afaka idirana.</p>
+        <button id="fanorinaRefreshRooms" class="btn secondary full" type="button" disabled>Havaozy ny lisitra</button>
+      </div>
+    </details>
+    <details class="fanorina-room-card">
+      <summary><span>📂 Asehoy ny Room efa nidiranao</span><span class="fanorina-room-arrow">＋</span></summary>
+      <div class="fanorina-room-content">
+        <p id="fanorinaJoinedRooms" class="muted">Hiseho eto ny room efa nidiranao, na mbola miandry na efa mandeha ny lalao.</p>
+      </div>
+    </details>
   </div>
   <div class="fanorina-status" id="fanorinaStatus" role="status">Safidio ny isan'ny mpilalao ary atombohy ny lalao.</div>
   <div class="fanorina-legend" id="fanorinaLegend"></div>

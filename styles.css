@@ -677,3 +677,18 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 #fanorinaBoard .fanorina-piece,#fanorinaBoard .fanorina-node{pointer-events:all!important;touch-action:manipulation;cursor:pointer}
 #fanorinaBoard .fanorina-piece{stroke-width:4}
 #fanorinaBoard .fanorina-piece:active{filter:brightness(1.18)}
+
+
+/* Fanorina Fito online room lobby */
+.fanorina-room-menu{display:grid;gap:12px;margin:14px 0 18px}
+.fanorina-room-card{border:1px solid #d7c9a8;border-radius:14px;background:#fffdf7;overflow:hidden}
+.fanorina-room-card>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;font-weight:900;color:#302719;list-style:none}
+.fanorina-room-card>summary::-webkit-details-marker{display:none}
+.fanorina-room-card[open]>summary{background:#f3ead5;border-bottom:1px solid #e2d5b8}
+.fanorina-room-arrow{font-size:20px;color:#8b6b2e;transition:transform .2s}
+.fanorina-room-card[open] .fanorina-room-arrow{transform:rotate(45deg)}
+.fanorina-room-content{display:grid;gap:12px;padding:14px}
+.fanorina-room-content label{display:grid;gap:6px;font-weight:700}
+.fanorina-room-content input,.fanorina-room-content select{width:100%;min-height:44px;border:1px solid #cfc4ad;border-radius:9px;padding:9px 11px;background:#fff}
+.fanorina-room-content .muted{margin:0}
+.fanorina-room-content button:disabled{opacity:.65;cursor:not-allowed}
