@@ -671,3 +671,9 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 /* Fanorina Fito: legal adjacent intersections glow when a stone is selected. */
 .fanorina-node.legal-move{fill:#b8f2c7;stroke:#16834a;stroke-width:5}
 .fanorina-node.selected{fill:#ffe08a;stroke:#e39b16;stroke-width:8}
+
+/* Touch interaction fix for Fanorina Fito SVG board */
+#fanorinaBoard,#fanorinaBoard g{pointer-events:auto!important}
+#fanorinaBoard .fanorina-piece,#fanorinaBoard .fanorina-node{pointer-events:all!important;touch-action:manipulation;cursor:pointer}
+#fanorinaBoard .fanorina-piece{stroke-width:4}
+#fanorinaBoard .fanorina-piece:active{filter:brightness(1.18)}

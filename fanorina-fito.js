@@ -62,7 +62,14 @@ function render(){
  (capturedStones.length>21?'<text class="fanorina-grave-text" x="350" y="445" style="font-size:13px">+'+(capturedStones.length-21)+'</text>':'');
  const legal=selected===null?[]:(chain?capturesFrom(selected).map(x=>x.to):[...new Set([...movesFrom(selected),...capturesFrom(selected).map(x=>x.to)])]);
  ns.innerHTML=points.map((p,i)=>'<circle class="fanorina-node '+(selected===i?'selected ':'')+(legal.includes(i)?'legal-move':'')+'" cx="'+p.x+'" cy="'+p.y+'" r="9" data-node="'+i+'"/>').join("");
- ps.innerHTML=board.map((v,i)=>v===null?"":'<circle class="fanorina-piece '+(selected===i?'selected':'')+'" cx="'+points[i].x+'" cy="'+points[i].y+'" r="15" fill="'+colors[v]+'" data-piece="'+i+'"/>').join("");
+ ps.innerHTML=board.map((v,i)=>v===null?"":'<circle class="fanorina-piece '+(selected===i?'selected':'')+'" cx="'+points[i].x+'" cy="'+points[i].y+'" r="18" fill="'+colors[v]+'" data-piece="'+i+'" pointer-events="all"/>').join("");
+ // Bind touch-friendly click handlers directly to freshly rendered SVG targets.
+ ps.querySelectorAll("[data-piece]").forEach(el=>{
+   el.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();clickPiece(Number(el.getAttribute("data-piece")));});
+ });
+ ns.querySelectorAll("[data-node]").forEach(el=>{
+   el.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();clickNode(Number(el.getAttribute("data-node")));});
+ });
  $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
 }
 function begin(){
@@ -105,5 +112,5 @@ $("fanorinaCard").addEventListener("click",()=>{$("fanorinaPanel").classList.rem
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
 $("fanorinaReset").addEventListener("click",begin);
 $("fanorinaPass").addEventListener("click",()=>{if(started)finishTurn();});
-$("fanorinaBoard").addEventListener("click",e=>{const p=e.target.closest("[data-piece]"),n=e.target.closest("[data-node]");if(p)clickPiece(Number(p.dataset.piece));else if(n)clickNode(Number(n.dataset.node));});
+$("fanorinaBoard").addEventListener("click",e=>{const p=e.target.closest?.("[data-piece]"),n=e.target.closest?.("[data-node]");if(p)clickPiece(Number(p.getAttribute("data-piece")));else if(n)clickNode(Number(n.getAttribute("data-node")));});
 })();
