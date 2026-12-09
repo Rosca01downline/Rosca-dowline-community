@@ -622,3 +622,23 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .fanorina-card span,.fanorina-card strong,.fanorina-card small{grid-column:2}
 .fanorina-card span{font-weight:900;letter-spacing:.04em}
 @media(max-width:560px){.fanorina-card{grid-template-columns:84px 1fr}.fanorina-card .fanorina-card-logo{width:84px;height:72px}}
+
+/* Chat communautaire partagé */
+.dashboard-feature-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 0 20px}
+.community-chat-card{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid #0f766e;background:#0f766e;color:#fff;font:inherit}
+.community-chat-card span,.community-chat-card small{display:block;color:#d1fae5;font-size:12px}
+.community-chat-card strong{display:block;font-size:23px;margin:10px 0}
+.community-chat-card:hover{background:#115e59;transform:translateY(-1px)}
+.community-chat-unread{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ef4444;color:#fff!important;font-size:11px!important}
+.community-chat-actions{display:flex;gap:7px;align-items:center}
+.community-chat-feed{height:min(52vh,470px);min-height:230px;overflow:auto;background:#f8fafc;border:1px solid #dbe5ee;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.community-chat-message{align-self:flex-start;max-width:86%;background:#e7eef5;border:1px solid #d7e1eb;border-radius:13px 13px 13px 3px;padding:10px 12px}
+.community-chat-message.mine{align-self:flex-end;background:#d9f4e4;border-color:#b9e4ca;border-radius:13px 13px 3px 13px}
+.community-chat-meta{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:11px;color:#526578}
+.community-chat-meta time{font-size:10px;color:#8493a1}
+.community-chat-message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:14px;line-height:1.5;color:#183044}
+.community-chat-form{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
+.community-chat-form label{flex:1;margin:0}
+.community-chat-form textarea{display:block;width:100%;resize:vertical;margin-top:7px;border:1px solid #dbe3eb;border-radius:9px;padding:12px 13px;font:inherit;font-size:14px}
+.community-chat-form button{min-width:85px}
+@media(max-width:560px){.community-chat-form{align-items:stretch;flex-direction:column}.community-chat-form button{width:100%}.community-chat-message{max-width:94%}.community-chat-actions{gap:4px}}

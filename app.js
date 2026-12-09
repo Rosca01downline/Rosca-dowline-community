@@ -23,7 +23,7 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  ["penaltyPanel","challengePanel","holdingsWingsPanel"].forEach(id=>show(id,false));
+  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
     const details=panel?.querySelector(":scope > details");
@@ -73,7 +73,7 @@ function openMemberPage(targetId, innerId=null){
     $("appView").prepend(back);
     $("memberPageBackBtn").addEventListener("click",closeMemberPage);
   }
-  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS",communityListsPanel:"COMMUNAUTÉ"};
+  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",communityChatPanel:"CHAT COMMUNAUTAIRE",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS",communityListsPanel:"COMMUNAUTÉ"};
   $("memberPageTitle").textContent=titles[innerId||targetId]||"ESPACE MEMBRE";
   back.classList.remove("hidden");
   activeMemberPage=targetId;
@@ -86,6 +86,8 @@ const fmtMining = (n) => `${Number(n||0).toFixed(12)} USDT`;
 let currentUser = null, currentProfile = null, currentMember = null;
 let miningTicker = null;
 let communityRosterChannel = null;
+let communityChatChannel = null;
+let communityChatUnreadCount = 0;
 let miningDisplayState = null;
 
 let miningAudio = null;
@@ -213,7 +215,7 @@ $("signupForm").addEventListener("submit",async e=>{
     msg("authMsg","Jereo ny email-nao hanamafisana ny fisoratana anarana. Rehefa voamarina dia midira.");
   }
 });
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;show("appView",false);show("authView",true);show("logoutBtn",false);});
+$("logoutBtn").addEventListener("click",async()=>{if(communityChatChannel){await db.removeChannel(communityChatChannel);communityChatChannel=null;}await db.auth.signOut();currentUser=null;show("appView",false);show("authView",true);show("logoutBtn",false);});
 $("refreshBtn").addEventListener("click",loadMemberData);
 $("miningSoundBtn").addEventListener("click",toggleMiningSound);
 $("openPenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("penaltyPanel",true);$("penaltyPanel").scrollIntoView({behavior:"smooth",block:"start"});}else openMemberPage("penaltyPanel");});
@@ -1610,6 +1612,88 @@ $("rolePill").addEventListener("click",()=>{
 });
 
 
+
+function updateCommunityChatBadge(){
+  const badge=$("communityChatUnread");
+  if(!badge)return;
+  badge.textContent=communityChatUnreadCount>99?"99+":String(communityChatUnreadCount);
+  badge.hidden=communityChatUnreadCount===0;
+}
+async function loadCommunityChat(){
+  const feed=$("communityChatFeed");
+  if(!feed||!currentUser)return;
+  feed.innerHTML='<p class="muted">Ampidirina ny hafatra...</p>';
+  const {data:messages,error}=await db.from("community_chat_messages")
+    .select("id,sender_user_id,content,created_at")
+    .order("created_at",{ascending:true}).limit(100);
+  if(error){
+    feed.innerHTML='<p class="error">Tsy afaka mamaky chat: '+esc(error.message)+'</p>';
+    return;
+  }
+  const ids=[...new Set((messages||[]).map(row=>row.sender_user_id).filter(Boolean))];
+  let names={};
+  if(ids.length){
+    const {data:profiles}=await db.from("profiles").select("id,full_name").in("id",ids);
+    (profiles||[]).forEach(profile=>{names[profile.id]=profile.full_name||"Mpikambana";});
+  }
+  if(!messages?.length){
+    feed.innerHTML='<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
+    return;
+  }
+  feed.innerHTML=messages.map(row=>{
+    const mine=row.sender_user_id===currentUser.id;
+    const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
+    const time=row.created_at?new Date(row.created_at).toLocaleString():"";
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
+  }).join("");
+  feed.scrollTop=feed.scrollHeight;
+}
+function subscribeCommunityChat(){
+  if(communityChatChannel)db.removeChannel(communityChatChannel);
+  communityChatChannel=db.channel("community-chat-live")
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"community_chat_messages"},payload=>{
+      const incoming=payload?.new;
+      if(incoming?.sender_user_id&&incoming.sender_user_id!==currentUser?.id){
+        if($("communityChatPanel")?.classList.contains("hidden")){
+          communityChatUnreadCount++;
+          updateCommunityChatBadge();
+        }
+        if(typeof playLudoIncomingSound==="function")playLudoIncomingSound();
+      }
+      loadCommunityChat();
+    }).subscribe();
+}
+$("communityChatCard")?.addEventListener("click",async()=>{
+  communityChatUnreadCount=0;updateCommunityChatBadge();
+  if(currentProfile?.role==="admin")show("communityChatPanel",true);
+  else openMemberPage("communityChatPanel");
+  await loadCommunityChat();
+  $("communityChatPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("closeCommunityChatBtn")?.addEventListener("click",()=>{
+  if(currentProfile?.role==="admin")show("communityChatPanel",false);
+  else closeMemberPage();
+});
+$("communityChatRefreshBtn")?.addEventListener("click",loadCommunityChat);
+$("communityChatForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const input=$("communityChatInput");
+  const content=input.value.trim();
+  if(!content||!currentUser)return;
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
+  $("communityChatStatus").textContent="Alefa ny hafatra...";
+  try{
+    const {error}=await db.from("community_chat_messages").insert({sender_user_id:currentUser.id,content});
+    if(error)throw error;
+    input.value="";
+    $("communityChatStatus").textContent="Voaray ny hafatra.";
+    await loadCommunityChat();
+  }catch(error){
+    $("communityChatStatus").textContent="Tsy tafavoaka ny hafatra: "+(error?.message||String(error));
+  }finally{button.disabled=false;}
+});
+
 async function boot(){
   const {data:{user}}=await db.auth.getUser();
   if(!user){document.body.classList.remove("admin-mode");show("authView",true);show("appView",false);show("logoutBtn",false);return;}
@@ -1628,6 +1712,8 @@ async function boot(){
   await loadMemberData();
   await loadCommunityLists();
   subscribeCommunityRoster();
+  await loadCommunityChat();
+  subscribeCommunityChat();
   await loadLudoRooms();
   await loadLudoWithdrawalData();
   if(profile.role==="admin") await loadAdminData();

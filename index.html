@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261209-boxing7">
+  <link rel="stylesheet" href="styles.css?v=20261209-communitychat1">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash-1.jpg" alt="ROSCA de Mampikony"></div>
@@ -76,7 +76,19 @@
         <strong>Challenge</strong>
         <small>Classement sy mpandresy farany</small>
       </button>
+      <button id="communityChatCard" class="stat community-chat-card" type="button">
+        <span>💬 CHAT COMMUNAUTAIRE <b id="communityChatUnread" class="community-chat-unread" hidden>0</b></span>
+        <strong>Boîte à messages</strong>
+        <small>Mifandefa hafatra mivantana ny mpikambana rehetra</small>
+      </button>
     </div>
+    <section id="communityChatPanel" class="panel community-chat-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">COMMUNAUTÉ</span><h2>💬 Boîte à messages</h2></div><div class="community-chat-actions"><button id="communityChatRefreshBtn" class="btn secondary small" type="button">Havaozy</button><button id="closeCommunityChatBtn" class="btn ghost small" type="button">Hidio</button></div></div>
+      <p class="muted">Afaka mifandefa hafatra eto ny mpikambana rehetra. Hita avy hatrany ny hafatra vaovao.</p>
+      <div id="communityChatFeed" class="community-chat-feed" aria-live="polite"><p class="muted">Ampidirina...</p></div>
+      <form id="communityChatForm" class="community-chat-form"><label>Hafatrao<textarea id="communityChatInput" rows="2" maxlength="2000" required placeholder="Soraty eto ny hafatra..."></textarea></label><button class="btn primary" type="submit">Alefa</button></form>
+      <p id="communityChatStatus" class="message" role="status"></p>
+    </section>
     <section id="challengePanel" class="panel challenge-panel hidden">
       <div class="section-head"><h2>🏆 Challenge mensuel</h2><button id="closeChallengeBtn" class="btn ghost small" type="button">Hidio</button></div>
       <h3>Classement amin’ity volana ity</h3>
@@ -429,7 +441,7 @@
       return;
     }
     const app=document.createElement("script");
-    app.src="app.js?v=20261205-ludo-rooms-toggle-v5";
+    app.src="app.js?v=20261209-communitychat1";
     app.onload=hideAppSplash;
      app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
     document.body.appendChild(app);
