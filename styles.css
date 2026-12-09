@@ -642,3 +642,44 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .community-chat-form textarea{display:block;width:100%;resize:vertical;margin-top:7px;border:1px solid #dbe3eb;border-radius:9px;padding:12px 13px;font:inherit;font-size:14px}
 .community-chat-form button{min-width:85px}
 @media(max-width:560px){.community-chat-form{align-items:stretch;flex-direction:column}.community-chat-form button{width:100%}.community-chat-message{max-width:94%}.community-chat-actions{gap:4px}}
+
+
+/* Chat composer: use the same clear Fanorina Fito board artwork as its writing surface. */
+.community-chat-form{
+  padding:9px;
+  border:2px solid #b9a36b;
+  border-radius:16px;
+  background:
+    linear-gradient(rgba(255,249,232,.78),rgba(244,234,208,.82)),
+    url("./images/ROSCA-SPLASH.JPG") center/cover no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(85,74,57,.16),0 3px 10px rgba(53,43,24,.10);
+}
+.community-chat-form label{
+  display:block;
+  padding:8px;
+  border:1px solid rgba(85,74,57,.45);
+  border-radius:11px;
+  background:rgba(255,253,246,.72);
+  color:#352b18;
+  font-weight:800;
+}
+.community-chat-form textarea{
+  background:rgba(255,253,246,.88);
+  color:#183044;
+  border:1px solid #a99a78;
+  border-radius:9px;
+  box-shadow:inset 0 1px 3px rgba(53,43,24,.10);
+}
+.community-chat-form textarea:focus{
+  outline:2px solid #b88724;
+  outline-offset:1px;
+}
+.community-chat-form button{
+  min-height:44px;
+  border:1px solid #6e5726;
+  box-shadow:0 2px 5px rgba(53,43,24,.18);
+}
+@media(max-width:560px){
+  .community-chat-form{padding:7px}
+  .community-chat-form label{padding:7px}
+}
