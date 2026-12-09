@@ -589,3 +589,24 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 /* Collapsible list of rooms already joined */
 .ludo-joined-rooms-toggle{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;padding:13px 16px;border:1px solid var(--border-color,#d8e1ea);border-radius:12px;background:var(--panel-bg,#fff);color:var(--text-color,inherit);font-weight:800;font-size:15px;cursor:pointer}
 .ludo-joined-rooms-toggle:active{transform:scale(.99)}
+
+
+/* FANORINA FITO */
+.fanorina-card{border:1px solid #b9a36b;background:linear-gradient(135deg,#fff9e8,#f4ead0);color:#352b18}
+.fanorina-setup,.fanorina-actions{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.fanorina-setup label{display:grid;gap:6px;min-width:145px;font-weight:700}
+.fanorina-status{padding:12px;border-radius:12px;background:#f2f6f2;font-weight:800;margin:12px 0}
+.fanorina-legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fanorina-player-tag{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.fanorina-dot{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid #333}
+.fanorina-board-wrap{width:100%;max-width:620px;margin:10px auto;background:#f7f1df;border:1px solid #d4c7a4;border-radius:16px;padding:8px;touch-action:manipulation}
+#fanorinaBoard{display:block;width:100%;height:auto}
+.fanorina-line{stroke:#554a39;stroke-width:4;stroke-linecap:round;fill:none}
+.fanorina-node{fill:#fffdf6;stroke:#4a4033;stroke-width:3;cursor:pointer}
+.fanorina-node.selected{stroke:#e39b16;stroke-width:8}
+.fanorina-piece{stroke:#27231d;stroke-width:3;cursor:pointer}
+.fanorina-piece.selected{stroke:#ffbd36;stroke-width:8}
+.fanorina-grave{fill:#ded4c0;stroke:#554a39;stroke-width:4}
+.fanorina-grave-text{font-size:22px;font-weight:900;fill:#655944;text-anchor:middle}
+.fanorina-help{ text-align:center }
+@media(max-width:520px){.fanorina-board-wrap{padding:2px}.fanorina-status{font-size:14px}}
