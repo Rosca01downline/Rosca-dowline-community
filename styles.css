@@ -631,7 +631,7 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .community-chat-card:hover{background:#115e59;transform:translateY(-1px)}
 .community-chat-unread{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ef4444;color:#fff!important;font-size:11px!important}
 .community-chat-actions{display:flex;gap:7px;align-items:center}
-.community-chat-feed{height:min(52vh,470px);min-height:230px;overflow:auto;background:linear-gradient(rgba(255,250,239,.58),rgba(255,250,239,.58)),url("./images/fanorina-fito-board.svg") center/cover no-repeat;border:3px solid #765331;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.community-chat-feed{height:min(52vh,470px);min-height:230px;overflow:auto;background:linear-gradient(rgba(255,250,239,.58),rgba(255,250,239,.58)),url("./images/rosca-chat-bg.jpg") center/cover no-repeat;border:3px solid #765331;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
 .community-chat-feed>.muted{background:rgba(255,255,255,.88);padding:10px 12px;border-radius:10px;align-self:center}
 .community-chat-message{background:rgba(255,255,255,.91);backdrop-filter:blur(2px)}
 .community-chat-message.mine{background:rgba(217,244,228,.94)}
@@ -650,7 +650,7 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 
 /* Fanorina Fito artwork belongs to the message history area (red-marked rectangle), not the composer. */
 .community-chat-feed{
-  background:linear-gradient(rgba(255,250,239,.58),rgba(255,250,239,.58)),url("./images/fanorina-fito-board.svg") center/cover no-repeat;
+  background:linear-gradient(rgba(255,250,239,.58),rgba(255,250,239,.58)),url("./images/rosca-chat-bg.jpg") center/cover no-repeat;
   border:3px solid #765331;
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);
 }
