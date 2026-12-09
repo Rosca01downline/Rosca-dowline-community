@@ -78,7 +78,8 @@ function render(){
 }
 function begin(){
  count=Number($("fanorinaPlayers").value);board=Array(points.length).fill(null);alive=Array(count).fill(7);turn=0;selected=null;chain=false;started=true;
- for(let p=0;p<count;p++)for(const node of starts[p]){if(board[node]===null)board[node]=p;}
+ const armOrder=count===2?[0,2]:count===3?[0,1,2]:[0,1,2,3];
+ for(let p=0;p<count;p++)for(const node of starts[armOrder[p]]){if(board[node]===null)board[node]=p;}
  // Keep seven starting marbles per player, even where the drawing's arm points meet.
  render();status("Anjaran’ny Mpilalao 1 ("+names[0]+"). Safidio ny vato.");
 }
@@ -93,11 +94,7 @@ function clickNode(i){
  if(board[i]===turn){selected=i;render();return}
  const caps=capturesFrom(selected);
  const cap=caps.find(c=>c.to===i);
- if(cap){board[i]=turn;board[cap.over]=null;alive[turn]--; // decrement is corrected below; this is the capturing player's count, not victim.
-   const victim=board[cap.over]; // empty after capture
-   alive[turn]++; // keep attacker's count unchanged
-   const victimPlayer=Number($("fanorinaLegend").dataset.lastVictim||-1);
-   // recover victim from saved value captured before removal
+ if(cap){const victim=board[cap.over];board[i]=turn;board[cap.over]=null;alive[victim]--;
    render();
    const more=capturesFrom(i);selected=more.length?i:null;chain=more.length>0;
    if(chain){status("Voavono! Afaka manohy mamono amin’ny vato iray ihany ianao.");render();}
