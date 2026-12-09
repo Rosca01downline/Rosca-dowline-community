@@ -107,7 +107,8 @@ function clickPiece(i){
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
-$("fanorinaStart").addEventListener("click",begin);
+const fanorinaStartButton=$("fanorinaStart");
+if(fanorinaStartButton)fanorinaStartButton.addEventListener("click",begin);
 // Delegate the dashboard card click so it still works after app view rendering.
 document.addEventListener("click",e=>{
   const card=e.target.closest?.("#fanorinaCard");
