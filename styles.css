@@ -631,7 +631,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .community-chat-card:hover{background:#115e59;transform:translateY(-1px)}
 .community-chat-unread{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ef4444;color:#fff!important;font-size:11px!important}
 .community-chat-actions{display:flex;gap:7px;align-items:center}
-.community-chat-feed{height:min(52vh,470px);min-height:230px;overflow:auto;background:#f8fafc;border:1px solid #dbe5ee;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.community-chat-feed{height:min(52vh,470px);min-height:230px;overflow:auto;background:linear-gradient(rgba(255,250,239,.58),rgba(255,250,239,.58)),url("./images/fanorina-fito-board.svg") center/cover no-repeat;border:3px solid #765331;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.community-chat-feed>.muted{background:rgba(255,255,255,.88);padding:10px 12px;border-radius:10px;align-self:center}
+.community-chat-message{background:rgba(255,255,255,.91);backdrop-filter:blur(2px)}
+.community-chat-message.mine{background:rgba(217,244,228,.94)}
 .community-chat-message{align-self:flex-start;max-width:86%;background:#e7eef5;border:1px solid #d7e1eb;border-radius:13px 13px 13px 3px;padding:10px 12px}
 .community-chat-message.mine{align-self:flex-end;background:#d9f4e4;border-color:#b9e4ca;border-radius:13px 13px 3px 13px}
 .community-chat-meta{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:11px;color:#526578}
@@ -644,42 +647,3 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 @media(max-width:560px){.community-chat-form{align-items:stretch;flex-direction:column}.community-chat-form button{width:100%}.community-chat-message{max-width:94%}.community-chat-actions{gap:4px}}
 
 
-/* Chat composer: use the same clear Fanorina Fito board artwork as its writing surface. */
-.community-chat-form{
-  padding:9px;
-  border:2px solid #b9a36b;
-  border-radius:16px;
-  background:
-    linear-gradient(rgba(255,249,232,.78),rgba(244,234,208,.82)),
-    url("./images/ROSCA-SPLASH.JPG") center/cover no-repeat;
-  box-shadow:inset 0 0 0 1px rgba(85,74,57,.16),0 3px 10px rgba(53,43,24,.10);
-}
-.community-chat-form label{
-  display:block;
-  padding:8px;
-  border:1px solid rgba(85,74,57,.45);
-  border-radius:11px;
-  background:rgba(255,253,246,.72);
-  color:#352b18;
-  font-weight:800;
-}
-.community-chat-form textarea{
-  background:rgba(255,253,246,.88);
-  color:#183044;
-  border:1px solid #a99a78;
-  border-radius:9px;
-  box-shadow:inset 0 1px 3px rgba(53,43,24,.10);
-}
-.community-chat-form textarea:focus{
-  outline:2px solid #b88724;
-  outline-offset:1px;
-}
-.community-chat-form button{
-  min-height:44px;
-  border:1px solid #6e5726;
-  box-shadow:0 2px 5px rgba(53,43,24,.18);
-}
-@media(max-width:560px){
-  .community-chat-form{padding:7px}
-  .community-chat-form label{padding:7px}
-}
