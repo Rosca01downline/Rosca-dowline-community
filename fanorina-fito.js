@@ -44,7 +44,29 @@ function capturesFrom(from){
  }
  return out;
 }
-function movesFrom(from){return neighbors(from).filter(n=>board[n]===null)}
+function movesFrom(from){
+ const A=points[from],out=[];
+ for(let to=0;to<points.length;to++){
+  if(to===from||board[to]!==null)continue;
+  const B=points[to],dx=B.x-A.x,dy=B.y-A.y;
+  const aligned=Math.abs(dx)<1||Math.abs(dy)<1||Math.abs(Math.abs(dx)-Math.abs(dy))<1;
+  if(!aligned)continue;
+  const mids=points.map((p,i)=>({p,i})).filter(o=>o.i!==from&&o.i!==to&&Math.abs(dx*(o.p.y-A.y)-dy*(o.p.x-A.x))<1&&
+    (o.p.x-A.x)*dx+(o.p.y-A.y)*dy>0&&(o.p.x-A.x)*dx+(o.p.y-A.y)*dy<dx*dx+dy*dy);
+  if(mids.some(o=>board[o.i]!==null))continue;
+  const steps=mids.length+1;
+  const unitX=dx/steps,unitY=dy/steps;
+  let valid=true,prev=from;
+  for(let k=1;k<=steps;k++){
+   const x=A.x+unitX*k,y=A.y+unitY*k;
+   const next=points.findIndex(p=>Math.abs(p.x-x)<1&&Math.abs(p.y-y)<1);
+   if(next<0||!edges.has(edgeKey(prev,next))){valid=false;break}
+   prev=next;
+  }
+  if(valid)out.push(to);
+ }
+ return out;
+}
 function status(s){$("fanorinaStatus").textContent=s}
 function render(){
  const ns=$("fanorinaNodes"),ps=$("fanorinaPieces"),ls=$("fanorinaLines"),gr=$("fanorinaGrave");
