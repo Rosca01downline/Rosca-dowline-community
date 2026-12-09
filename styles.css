@@ -692,3 +692,7 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .fanorina-room-content input,.fanorina-room-content select{width:100%;min-height:44px;border:1px solid #cfc4ad;border-radius:9px;padding:9px 11px;background:#fff}
 .fanorina-room-content .muted{margin:0}
 .fanorina-room-content button:disabled{opacity:.65;cursor:not-allowed}
+
+/* Fanorina card click target fix */
+.dashboard-feature-cards .fanorina-card{position:relative;z-index:1;pointer-events:auto;cursor:pointer}
+.dashboard-feature-cards .fanorina-card>*{pointer-events:none}

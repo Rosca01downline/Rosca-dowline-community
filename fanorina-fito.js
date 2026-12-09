@@ -108,7 +108,14 @@ function clickPiece(i){
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
 $("fanorinaStart").addEventListener("click",begin);
-$("fanorinaCard").addEventListener("click",()=>{$("fanorinaPanel").classList.remove("hidden");$("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});if(!started)begin();});
+// Delegate the dashboard card click so it still works after app view rendering.
+document.addEventListener("click",e=>{
+  const card=e.target.closest?.("#fanorinaCard");
+  if(!card)return;
+  e.preventDefault();
+  $("fanorinaPanel").classList.remove("hidden");
+  $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
 $("fanorinaReset").addEventListener("click",begin);
 $("fanorinaPass").addEventListener("click",()=>{if(started)finishTurn();});
