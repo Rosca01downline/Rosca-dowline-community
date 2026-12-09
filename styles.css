@@ -615,3 +615,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 .fanorina-board-wrap{position:relative;isolation:isolate;overflow:hidden;background:#f7f1df}
 .fanorina-board-wrap::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url("./images/ROSCA-SPLASH.JPG") center/cover no-repeat;filter:none;transform:none;pointer-events:none}
 #fanorinaBoard{position:relative;z-index:1;background:transparent}
+
+/* Fanorina Fito boxing-seven emblem */
+.fanorina-card{display:grid;grid-template-columns:92px 1fr;grid-template-rows:auto auto auto;column-gap:13px;align-items:center}
+.fanorina-card .fanorina-card-logo{grid-column:1;grid-row:1/4;width:92px;height:76px;object-fit:contain;border-radius:10px;background:#081b16}
+.fanorina-card span,.fanorina-card strong,.fanorina-card small{grid-column:2}
+.fanorina-card span{font-weight:900;letter-spacing:.04em}
+@media(max-width:560px){.fanorina-card{grid-template-columns:84px 1fr}.fanorina-card .fanorina-card-logo{width:84px;height:72px}}
