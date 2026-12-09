@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700">
+<defs><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#f1dfb7"/><stop offset="1" stop-color="#c9a875"/></linearGradient></defs>
+<rect width="700" height="700" fill="url(#wood)"/>
+<g fill="none" stroke="#4b3525" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+<rect x="50" y="50" width="300" height="300"/><rect x="350" y="50" width="300" height="300"/>
+<rect x="50" y="350" width="300" height="300"/><rect x="350" y="350" width="300" height="300"/>
+<path d="M50 50L350 350M350 50L50 350M350 50L650 350M650 50L350 350M50 350L350 650M350 350L50 650M350 350L650 650M650 350L350 650"/>
+<path d="M200 50V350M50 200H350M500 50V350M350 200H650M200 350V650M50 500H350M500 350V650M350 500H650"/>
+<rect x="250" y="250" width="200" height="200" rx="5" fill="#77543b" stroke="#392719" stroke-width="9"/>
+</g>
+<g fill="#392719" opacity=".85"><circle cx="50" cy="50" r="9"/><circle cx="200" cy="50" r="9"/><circle cx="350" cy="50" r="9"/><circle cx="500" cy="50" r="9"/><circle cx="650" cy="50" r="9"/>
+<circle cx="50" cy="200" r="9"/><circle cx="200" cy="200" r="9"/><circle cx="350" cy="200" r="9"/><circle cx="500" cy="200" r="9"/><circle cx="650" cy="200" r="9"/>
+<circle cx="50" cy="350" r="9"/><circle cx="200" cy="350" r="9"/><circle cx="500" cy="350" r="9"/><circle cx="650" cy="350" r="9"/>
+<circle cx="50" cy="500" r="9"/><circle cx="200" cy="500" r="9"/><circle cx="350" cy="500" r="9"/><circle cx="500" cy="500" r="9"/><circle cx="650" cy="500" r="9"/>
+<circle cx="50" cy="650" r="9"/><circle cx="200" cy="650" r="9"/><circle cx="350" cy="650" r="9"/><circle cx="500" cy="650" r="9"/><circle cx="650" cy="650" r="9"/></g>
+<text x="350" y="335" fill="#fff4dc" font-family="Arial,sans-serif" font-size="28" font-weight="900" text-anchor="middle">TOMBEAU</text>
+<text x="350" y="385" fill="#fff4dc" font-family="Arial,sans-serif" font-size="32" text-anchor="middle">⚰</text>
+</svg>
