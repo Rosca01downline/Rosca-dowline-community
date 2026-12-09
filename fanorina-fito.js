@@ -18,9 +18,14 @@ function buildBoard(){
   arms.forEach((r,pi)=>{
     const g=[];
     for(let row=0;row<3;row++){g[row]=[];for(let col=0;col<3;col++)g[row][col]=point(r.x+col*r.w/2,r.y+row*r.h/2)}
-    for(let k=0;k<3;k++){edge(g[0][k],g[2][k]);edge(g[k][0],g[k][2]);}
-    edge(g[0][0],g[2][2]);edge(g[0][2],g[2][0]);
-    for(let k=0;k<3;k++){edge(g[1][1],g[0][k]);edge(g[1][1],g[2][k]);edge(g[1][1],g[k][0]);edge(g[1][1],g[k][2]);}
+    // Connect only neighboring intersections on each horizontal and vertical line.
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      if(col<2)edge(g[row][col],g[row][col+1]);
+      if(row<2)edge(g[row][col],g[row+1][col]);
+    }
+    // Diagonal paths pass through the center intersection.
+    edge(g[0][0],g[1][1]);edge(g[1][1],g[2][2]);
+    edge(g[0][2],g[1][1]);edge(g[1][1],g[2][0]);
     starts[pi]=pi===0?[g[0][0],g[0][1],g[0][2],g[1][0],g[1][1],g[1][2],g[2][1]]:pi===1?[g[0][1],g[0][2],g[1][1],g[1][2],g[2][1],g[2][2],g[1][0]]:pi===2?[g[1][0],g[1][1],g[1][2],g[2][0],g[2][1],g[2][2],g[0][1]]:[g[0][0],g[0][1],g[1][0],g[1][1],g[1][2],g[2][0],g[2][1]];
   });
   // Cross-links connect the four arms around the central tomb.
@@ -29,7 +34,7 @@ function buildBoard(){
   // Adjacent square edges already meet at the four corners of the central tomb.
 }
 buildBoard();
-let count=2, board=[],alive=[],turn=0,selected=null,chain=false,started=false;
+let count=2, board=[],alive=[],turn=0,selected=null,chain=false,started=false,capturedStones=[];
 const edgeKey=(a,b)=>a<b?a+"-"+b:b+"-"+a;
 function neighbors(i){return [...edges].filter(e=>e.split("-").map(Number).includes(i)).map(e=>e.split("-").map(Number).find(n=>n!==i))}
 function lineTriple(a,b,c){
@@ -45,39 +50,23 @@ function capturesFrom(from){
  return out;
 }
 function movesFrom(from){
- const A=points[from],out=[];
- for(let to=0;to<points.length;to++){
-  if(to===from||board[to]!==null)continue;
-  const B=points[to],dx=B.x-A.x,dy=B.y-A.y;
-  const aligned=Math.abs(dx)<1||Math.abs(dy)<1||Math.abs(Math.abs(dx)-Math.abs(dy))<1;
-  if(!aligned)continue;
-  const mids=points.map((p,i)=>({p,i})).filter(o=>o.i!==from&&o.i!==to&&Math.abs(dx*(o.p.y-A.y)-dy*(o.p.x-A.x))<1&&
-    (o.p.x-A.x)*dx+(o.p.y-A.y)*dy>0&&(o.p.x-A.x)*dx+(o.p.y-A.y)*dy<dx*dx+dy*dy);
-  if(mids.some(o=>board[o.i]!==null))continue;
-  const steps=mids.length+1;
-  const unitX=dx/steps,unitY=dy/steps;
-  let valid=true,prev=from;
-  for(let k=1;k<=steps;k++){
-   const x=A.x+unitX*k,y=A.y+unitY*k;
-   const next=points.findIndex(p=>Math.abs(p.x-x)<1&&Math.abs(p.y-y)<1);
-   if(next<0||!edges.has(edgeKey(prev,next))){valid=false;break}
-   prev=next;
-  }
-  if(valid)out.push(to);
- }
- return out;
+ // A stone advances one connected intersection at a time; it cannot pass through another stone.
+ return neighbors(from).filter(to=>board[to]===null);
 }
 function status(s){$("fanorinaStatus").textContent=s}
 function render(){
  const ns=$("fanorinaNodes"),ps=$("fanorinaPieces"),ls=$("fanorinaLines"),gr=$("fanorinaGrave");
  ls.innerHTML=[...edges].map(e=>{const [a,b]=e.split("-").map(Number);return '<line class="fanorina-line" x1="'+points[a].x+'" y1="'+points[a].y+'" x2="'+points[b].x+'" y2="'+points[b].y+'"/>'}).join("");
- gr.innerHTML='<rect class="fanorina-grave" x="250" y="250" width="200" height="200" rx="8"/><text class="fanorina-grave-text" x="350" y="340">TOMBEAU</text><text class="fanorina-grave-text" x="350" y="370" style="font-size:15px">⚰</text>';
- ns.innerHTML=points.map((p,i)=>'<circle class="fanorina-node '+(selected===i?'selected':'')+'" cx="'+p.x+'" cy="'+p.y+'" r="9" data-node="'+i+'"/>').join("");
+ gr.innerHTML='<rect class="fanorina-grave" x="250" y="250" width="200" height="200" rx="8"/><text class="fanorina-grave-text" x="350" y="315">TOMBEAU</text><text class="fanorina-grave-text" x="350" y="342" style="font-size:15px">⚰</text>'+
+ capturedStones.slice(0,21).map((v,i)=>'<circle cx="'+(284+(i%7)*22)+'" cy="'+(385+Math.floor(i/7)*22)+'" r="8" fill="'+colors[v]+'" stroke="#27231d" stroke-width="2"/>').join("")+
+ (capturedStones.length>21?'<text class="fanorina-grave-text" x="350" y="445" style="font-size:13px">+'+(capturedStones.length-21)+'</text>':'');
+ const legal=selected===null?[]:(chain?capturesFrom(selected).map(x=>x.to):[...new Set([...movesFrom(selected),...capturesFrom(selected).map(x=>x.to)])]);
+ ns.innerHTML=points.map((p,i)=>'<circle class="fanorina-node '+(selected===i?'selected ':'')+(legal.includes(i)?'legal-move':'')+'" cx="'+p.x+'" cy="'+p.y+'" r="9" data-node="'+i+'"/>').join("");
  ps.innerHTML=board.map((v,i)=>v===null?"":'<circle class="fanorina-piece '+(selected===i?'selected':'')+'" cx="'+points[i].x+'" cy="'+points[i].y+'" r="15" fill="'+colors[v]+'" data-piece="'+i+'"/>').join("");
  $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
 }
 function begin(){
- count=Number($("fanorinaPlayers").value);board=Array(points.length).fill(null);alive=Array(count).fill(7);turn=0;selected=null;chain=false;started=true;
+ count=Number($("fanorinaPlayers").value);board=Array(points.length).fill(null);alive=Array(count).fill(7);capturedStones=[];turn=0;selected=null;chain=false;started=true;
  const armOrder=count===2?[0,2]:count===3?[0,1,2]:[0,1,2,3];
  for(let p=0;p<count;p++)for(const node of starts[armOrder[p]]){if(board[node]===null)board[node]=p;}
  // Keep seven starting marbles per player, even where the drawing's arm points meet.
@@ -91,10 +80,13 @@ function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)
 function clickNode(i){
  if(!started)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
- if(board[i]===turn){selected=i;render();return}
+ if(board[i]===turn){
+   if(chain){status("Tohizo ilay vato vao namono; mbola misy famonoana azo atao.");return;}
+   selected=i;render();return;
+ }
  const caps=capturesFrom(selected);
  const cap=caps.find(c=>c.to===i);
- if(cap){const victim=board[cap.over];board[i]=turn;board[cap.over]=null;alive[victim]--;
+ if(cap){const victim=board[cap.over];board[i]=turn;board[cap.over]=null;alive[victim]--;capturedStones.push(victim);
    render();
    const more=capturesFrom(i);selected=more.length?i:null;chain=more.length>0;
    if(chain){status("Voavono! Afaka manohy mamono amin’ny vato iray ihany ianao.");render();}
@@ -106,7 +98,7 @@ function clickNode(i){
 }
 function clickPiece(i){
  if(!started)return;
- if(board[i]===turn){selected=i;render();status("Safidio ny intersection haleha.");}
+ if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
 $("fanorinaStart").addEventListener("click",begin);
 $("fanorinaCard").addEventListener("click",()=>{$("fanorinaPanel").classList.remove("hidden");$("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});if(!started)begin();});
