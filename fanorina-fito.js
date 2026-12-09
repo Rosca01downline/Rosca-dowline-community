@@ -8,10 +8,10 @@ function addPoint(x,y){const id=points.length;points.push({x,y});return id}
 function edge(a,b){if(a===b)return;edges.add(a<b?a+"-"+b:b+"-"+a)}
 function buildBoard(){
   const arms=[
-    {x:250,y:40,w:200,h:200,side:"top"},
-    {x:460,y:250,w:200,h:200,side:"right"},
-    {x:250,y:460,w:200,h:200,side:"bottom"},
-    {x:40,y:250,w:200,h:200,side:"left"}
+    {x:250,y:50,w:200,h:200,side:"top"},
+    {x:450,y:250,w:200,h:200,side:"right"},
+    {x:250,y:450,w:200,h:200,side:"bottom"},
+    {x:50,y:250,w:200,h:200,side:"left"}
   ];
   const map=new Map();
   function point(x,y){const k=x+","+y;if(!map.has(k))map.set(k,addPoint(x,y));return map.get(k)}
@@ -21,7 +21,7 @@ function buildBoard(){
     for(let k=0;k<3;k++){edge(g[0][k],g[2][k]);edge(g[k][0],g[k][2]);}
     edge(g[0][0],g[2][2]);edge(g[0][2],g[2][0]);
     for(let k=0;k<3;k++){edge(g[1][1],g[0][k]);edge(g[1][1],g[2][k]);edge(g[1][1],g[k][0]);edge(g[1][1],g[k][2]);}
-    starts[pi]=[g[0][0],g[0][2],g[2][0],g[2][2],g[1][1],g[0][1],g[2][1]];
+    starts[pi]=pi===0?[g[0][0],g[0][1],g[0][2],g[1][0],g[1][1],g[1][2],g[2][1]]:pi===1?[g[0][2],g[1][0],g[1][1],g[1][2],g[2][0],g[2][1],g[2][2]]:pi===2?[g[0][1],g[1][0],g[1][1],g[1][2],g[2][0],g[2][1],g[2][2]]:[g[0][0],g[0][1],g[0][2],g[1][0],g[1][1],g[1][2],g[2][0]];
   });
   // Cross-links connect the four arms around the central tomb.
   const get=(x,y)=>map.get(x+","+y);
@@ -37,9 +37,6 @@ function lineTriple(a,b,c){
  return Math.abs((B.x-A.x)*(C.y-B.y)-(B.y-A.y)*(C.x-B.x))<1 && 
    Math.abs(Math.hypot(C.x-A.x,C.y-A.y)-2*Math.hypot(B.x-A.x,B.y-A.y))<2;
 }
-function canCapture(from,over,to){
- return lineTriple(from,over,to)&&edges.has(edgeKey(from,over))&&edges.has(edgeKey(over,to))&&board[from]!==null&&board[over]!==null&&board[to]===null&&board[from]===board[over] ? false : lineTriple(from,over,to)&&edges.has(edgeKey(from,over))&&edges.has(edgeKey(over,to))&&board[over]!==null&&board[to]===null&&board[from]===board[over] ? false : false;
-}
 function capturesFrom(from){
  const out=[];
  for(let over=0;over<points.length;over++)if(board[over]!==null&&board[over]!==turn){
@@ -52,7 +49,7 @@ function status(s){$("fanorinaStatus").textContent=s}
 function render(){
  const ns=$("fanorinaNodes"),ps=$("fanorinaPieces"),ls=$("fanorinaLines"),gr=$("fanorinaGrave");
  ls.innerHTML=[...edges].map(e=>{const [a,b]=e.split("-").map(Number);return '<line class="fanorina-line" x1="'+points[a].x+'" y1="'+points[a].y+'" x2="'+points[b].x+'" y2="'+points[b].y+'"/>'}).join("");
- gr.innerHTML='<rect class="fanorina-grave" x="260" y="260" width="180" height="180" rx="8"/><text class="fanorina-grave-text" x="350" y="340">TOMBEAU</text><text class="fanorina-grave-text" x="350" y="370" style="font-size:15px">⚰</text>';
+ gr.innerHTML='<rect class="fanorina-grave" x="250" y="250" width="200" height="200" rx="8"/><text class="fanorina-grave-text" x="350" y="340">TOMBEAU</text><text class="fanorina-grave-text" x="350" y="370" style="font-size:15px">⚰</text>';
  ns.innerHTML=points.map((p,i)=>'<circle class="fanorina-node '+(selected===i?'selected':'')+'" cx="'+p.x+'" cy="'+p.y+'" r="9" data-node="'+i+'"/>').join("");
  ps.innerHTML=board.map((v,i)=>v===null?"":'<circle class="fanorina-piece '+(selected===i?'selected':'')+'" cx="'+points[i].x+'" cy="'+points[i].y+'" r="15" fill="'+colors[v]+'" data-piece="'+i+'"/>').join("");
  $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
