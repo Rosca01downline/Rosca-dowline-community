@@ -107,6 +107,75 @@ function clickPiece(i){
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
+
+let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null;
+async function fanorinaMember(){
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user)throw new Error("Midira amin’ny kaontinao aloha.");
+  const {data:member,error:memberError}=await db.from("members").select("id,full_name,status").eq("auth_user_id",user.id).maybeSingle();
+  if(memberError)throw memberError;
+  if(!member||member.status!=="active")throw new Error("Mpikambana ACTIVE ihany no afaka milalao.");
+  return member;
+}
+function fanorinaRoomCard(room,players,joined){
+  const names=players.map(p=>p.members?.full_name||"Mpilalao").join(", ");
+  const action=joined?"Tohizo / Midira":"Midira";
+  return '<div class="fanorina-room-entry" style="border:1px solid var(--border,#ccc);border-radius:10px;padding:10px;margin:8px 0">'+
+    '<strong>Room '+room.id.slice(0,8)+'</strong><br><small>'+players.length+'/'+room.player_count+' mpilalao · '+(room.status==="playing"?"Efa mandeha":"Miandry")+'</small>'+
+    (names?'<p class="muted">'+names.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</p>':"")+
+    (room.status==="waiting"||joined?'<button type="button" class="btn secondary full fanorina-join-room" data-room="'+room.id+'">'+action+'</button>':"")+
+    '</div>';
+}
+async function fanorinaLoadRooms(){
+  try{
+    const member=await fanorinaMember();
+    const {data:rooms,error}=await db.from("fanorina_rooms").select("id,player_count,status,created_at").eq("status","waiting").order("created_at",{ascending:false}).limit(30);
+    if(error)throw error;
+    const ids=(rooms||[]).map(r=>r.id);
+    let players=[];
+    if(ids.length){const q=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,members(full_name)").in("room_id",ids);if(q.error)throw q.error;players=q.data||[];}
+    $("fanorinaOpenRooms").innerHTML=rooms?.length?rooms.map(room=>fanorinaRoomCard(room,players.filter(p=>p.room_id===room.id),false)).join(""):"Tsy mbola misy room misokatra.";
+    const {data:mine,error:mineError}=await db.from("fanorina_room_players").select("room_id,seat_number").eq("member_id",member.id);
+    if(mineError)throw mineError;
+    const myIds=(mine||[]).map(p=>p.room_id);
+    if(!myIds.length){$("fanorinaJoinedRooms").textContent="Mbola tsy niditra room ianao.";return;}
+    const {data:myRooms,error:roomsError}=await db.from("fanorina_rooms").select("id,player_count,status,created_at").in("id",myIds).order("created_at",{ascending:false});
+    if(roomsError)throw roomsError;
+    const {data:myPlayers,error:playersError}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,members(full_name)").in("room_id",myIds);
+    if(playersError)throw playersError;
+    $("fanorinaJoinedRooms").innerHTML=myRooms?.length?myRooms.map(room=>fanorinaRoomCard(room,myPlayers.filter(p=>p.room_id===room.id),true)).join(""):"Tsy mbola misy room.";
+  }catch(error){status("Olana amin’ny room: "+(error.message||String(error)));}
+}
+async function fanorinaCreateRoom(){
+  const button=$("fanorinaCreateRoom");button.disabled=true;
+  try{
+    await fanorinaMember();
+    const {data,error}=await db.rpc("create_fanorina_room",{p_player_count:Number($("fanorinaPlayers").value)});
+    if(error)throw error;
+    fanorinaRoomId=data.room_id;fanorinaSeat=data.seat_number;
+    status("Room noforonina: "+fanorinaRoomId.slice(0,8)+". Miandry mpilalao hafa.");
+    await fanorinaLoadRooms();
+  }catch(error){status("Tsy nahomby ny famoronana room: "+(error.message||String(error)));}
+  finally{button.disabled=false;}
+}
+async function fanorinaJoinRoom(roomId){
+  try{
+    const {data,error}=await db.rpc("join_fanorina_room",{p_room_id:roomId});
+    if(error)throw error;
+    fanorinaRoomId=data.room_id;fanorinaSeat=data.seat_number;
+    status("Tafiditra ao amin’ny room "+roomId.slice(0,8)+" · Toerana "+fanorinaSeat+". "+(data.status==="playing"?"Efa feno ny mpilalao.":"Miandry mpilalao hafa."));
+    await fanorinaLoadRooms();
+  }catch(error){status("Tsy afaka miditra: "+(error.message||String(error)));}
+}
+$("fanorinaCreateRoom").disabled=false;
+$("fanorinaRefreshRooms").disabled=false;
+$("fanorinaCreateRoom").addEventListener("click",fanorinaCreateRoom);
+$("fanorinaRefreshRooms").addEventListener("click",fanorinaLoadRooms);
+document.addEventListener("click",e=>{
+  const btn=e.target.closest?.(".fanorina-join-room");
+  if(btn)fanorinaJoinRoom(btn.dataset.room);
+});
+
 const fanorinaStartButton=$("fanorinaStart");
 if(fanorinaStartButton)fanorinaStartButton.addEventListener("click",begin);
 // Delegate the dashboard card click so it still works after app view rendering.
