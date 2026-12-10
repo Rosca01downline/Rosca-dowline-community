@@ -296,6 +296,7 @@ async function fanorinaShowBoard(playerCount,seat){
   begin();
   fanorinaStartingOnline=false;
   $("fanorinaBoard").closest(".fanorina-board-wrap")?.removeAttribute("hidden");
+  $("fanorinaLegend").hidden=false;
   turn=0;selected=null;chain=false;render();
   try{
     const {error:initError}=await db.rpc("fanorina_initialize_state",{
@@ -352,6 +353,7 @@ $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add
 $("fanorinaReset").hidden=true;
 $("fanorinaPass").hidden=true;
 $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
+$("fanorinaLegend").hidden=true;
 fanorinaOnline=false;fanorinaRoomStatus="none";started=false;board=[];alive=[];render();
 $("fanorinaBoard").addEventListener("click",e=>{const p=e.target.closest?.("[data-piece]"),n=e.target.closest?.("[data-node]");if(p)clickPiece(Number(p.getAttribute("data-piece")));else if(n)clickNode(Number(n.getAttribute("data-node")));});
 })();
