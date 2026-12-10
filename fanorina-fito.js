@@ -81,9 +81,10 @@ function begin(){
  render();status("Anjaran’ny Mpilalao 1 ("+names[0]+"). Safidio ny vato.");
 }
 function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)=>n>0?i:-1).filter(i=>i>=0);
- if(alivePlayers.length===1){status("🏆 Mpilalao "+(alivePlayers[0]+1)+" no nandresy!");started=false;render();return}
+ if(alivePlayers.length===1){status("🏆 Mpilalao "+(alivePlayers[0]+1)+" no nandresy!");started=false;render();return alivePlayers[0]+1}
  for(let step=0;step<count;step++){turn=(turn+1)%count;if(alive[turn]>0)break;}
  status("Anjaran’ny Mpilalao "+(turn+1)+". Safidio ny vato.");
+ return null;
 }
 function clickNode(i){
  if(!started||fanorinaSaving||fanorinaLoading)return;
@@ -98,11 +99,11 @@ function clickNode(i){
    render();
    const more=capturesFrom(i);selected=more.length?i:null;chain=more.length>0;
    if(chain){status("Voavono! Afaka manohy mamono amin’ny vato iray ihany ianao.");render();}
-   else finishTurn();
-   fanorinaPersistMove(attacker+1,chain?attacker+1:turn+1,chain?i:null,"capture",{from,to:i,captured_position:cap.over,captured_player:victim,chain_capture:chain});
+   const winnerSeat=chain?null:finishTurn();
+   fanorinaPersistMove(attacker+1,chain?attacker+1:turn+1,chain?i:null,"capture",{from,to:i,captured_position:cap.over,captured_player:victim,chain_capture:chain},winnerSeat);
    return;
  }
- if(movesFrom(selected).includes(i)&&!chain){const from=selected,actor=turn;board[i]=turn;board[from]=null;finishTurn();render();fanorinaPersistMove(actor+1,turn+1,null,"move",{from,to:i});return;}
+ if(movesFrom(selected).includes(i)&&!chain){const from=selected,actor=turn;board[i]=turn;board[from]=null;const winnerSeat=finishTurn();render();fanorinaPersistMove(actor+1,turn+1,null,"move",{from,to:i},winnerSeat);return;}
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
@@ -119,14 +120,40 @@ async function fanorinaMember(){
   if(!member||member.status!=="active")throw new Error("Mpikambana ACTIVE ihany no afaka milalao.");
   return member;
 }
+function fanorinaEscape(value){return String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));}
 function fanorinaRoomCard(room,players,joined){
   const names=players.map(p=>p.members?.full_name||"Mpilalao").join(", ");
+  const winner=players.find(p=>p.member_id===room.winner_member_id);
+  const state=room.status==="finished"?"VITA":room.status==="playing"?"Efa mandeha":"Miandry";
   const action=joined?"Tohizo / Midira":"Midira";
   return '<div class="fanorina-room-entry" style="border:1px solid var(--border,#ccc);border-radius:10px;padding:10px;margin:8px 0">'+
-    '<strong>Room '+room.id.slice(0,8)+'</strong><br><small>'+players.length+'/'+room.player_count+' mpilalao · '+(room.status==="playing"?"Efa mandeha":"Miandry")+'</small>'+
-    (names?'<p class="muted">'+names.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</p>':"")+
-    (room.status==="waiting"||joined?'<button type="button" class="btn secondary full fanorina-join-room" data-room="'+room.id+'">'+action+'</button>':"")+
+    '<strong>Room '+room.id.slice(0,8)+'</strong><br><small>'+players.length+'/'+room.player_count+' mpilalao · '+state+'</small>'+
+    (names?'<p class="muted">'+fanorinaEscape(names)+'</p>':"")+
+    (room.status==="finished"&&winner?'<p><strong>🏆 Mpandresy: '+fanorinaEscape(winner.members?.full_name||"Mpilalao")+'</strong></p>':"")+
+    (room.status==="waiting"||room.status==="playing"&&joined?'<button type="button" class="btn secondary full fanorina-join-room" data-room="'+room.id+'">'+action+'</button>':"")+
     '</div>';
+}
+async function fanorinaCheckWinnerNotice(){
+  const elId="fanorinaWinnerNotice";
+  let notice=document.getElementById(elId);
+  if(!notice){
+    notice=document.createElement("div");notice.id=elId;
+    notice.style.cssText="display:none;margin:12px 0;padding:12px;border:1px solid #d6a82e;border-radius:12px;background:rgba(214,168,46,.12)";
+    const welcome=document.querySelector(".welcome");
+    if(welcome)welcome.insertAdjacentElement("afterend",notice);
+  }
+  try{
+    const member=await fanorinaMember();
+    const {data:won,error}=await db.from("fanorina_rooms")
+      .select("id,finished_at,winner_seat")
+      .eq("status","finished").eq("winner_member_id",member.id)
+      .order("finished_at",{ascending:false}).limit(5);
+    if(error)throw error;
+    if(!notice)return;
+    if(!won?.length){notice.style.display="none";return;}
+    notice.innerHTML='<strong>🏆 Arahabaina! Nandresy tamin’ny Fanorina Fito ianao.</strong><br><small>'+won.length+' fandresena voatahiry. Hita ao amin’ny lisitry ny room ny valiny.</small>';
+    notice.style.display="block";
+  }catch(error){console.warn("Fanorina winner notice:",error.message||error);}
 }
 async function fanorinaLoadRooms(){
   try{
@@ -141,7 +168,7 @@ async function fanorinaLoadRooms(){
     if(mineError)throw mineError;
     const myIds=(mine||[]).map(p=>p.room_id);
     if(!myIds.length){$("fanorinaJoinedRooms").textContent="Mbola tsy niditra room ianao.";return;}
-    const {data:myRooms,error:roomsError}=await db.from("fanorina_rooms").select("id,player_count,status,created_at").in("id",myIds).order("created_at",{ascending:false});
+    const {data:myRooms,error:roomsError}=await db.from("fanorina_rooms").select("id,player_count,status,created_at,finished_at,winner_member_id,winner_seat").in("id",myIds).order("created_at",{ascending:false});
     if(roomsError)throw roomsError;
     const {data:myPlayers,error:playersError}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,members(full_name)").in("room_id",myIds);
     if(playersError)throw playersError;
@@ -186,7 +213,7 @@ async function fanorinaSubscribe(){
       try{await fanorinaLoadState();}catch(error){status("Tsy afaka mamaky ny fiovana: "+(error.message||String(error)));}
     }).subscribe();
 }
-async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,moveData){
+async async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,moveData,winnerSeat){
   if(!fanorinaOnline||!fanorinaRoomId)return;
   fanorinaSaving=true;
   try{
@@ -197,8 +224,16 @@ async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,
       p_move_type:moveType,p_move_data:moveData||{}
     });
     if(error)throw error;
+    if(winnerSeat){
+      const {error:finishError}=await db.rpc("fanorina_finish_room",{
+        p_room_id:fanorinaRoomId,p_winner_seat:winnerSeat
+      });
+      if(finishError)throw finishError;
+      status("🏆 Vita ny lalao! Mpilalao "+winnerSeat+" no nandresy. Voatahiry ny vokatra.");
+      await fanorinaLoadRooms();
+    }
   }catch(error){
-    status("Tsy voatahiry ny hetsika: "+(error.message||String(error)));
+    status("Tsy voatahiry ny hetsika/vokatra: "+(error.message||String(error)));
     try{await fanorinaLoadState();}catch(_){}
   }finally{fanorinaSaving=false;}
 }
