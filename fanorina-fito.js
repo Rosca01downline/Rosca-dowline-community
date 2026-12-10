@@ -73,6 +73,7 @@ function render(){
  $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
 }
 function begin(){
+ fanorinaOnline=false;
  count=Number($("fanorinaPlayers").value);board=Array(points.length).fill(null);alive=Array(count).fill(7);capturedStones=[];turn=0;selected=null;chain=false;started=true;
  const armOrder=count===2?[0,2]:count===3?[0,1,2]:[0,1,2,3];
  for(let p=0;p<count;p++)for(const node of starts[armOrder[p]]){if(board[node]===null)board[node]=p;}
@@ -204,8 +205,8 @@ async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,
 async function fanorinaShowBoard(playerCount,seat){
   count=Number(playerCount)||2;
   $("fanorinaPlayers").value=String(count);
-  fanorinaOnline=true;
   begin();
+  fanorinaOnline=true;
   turn=0;selected=null;chain=false;render();
   try{
     const {error:initError}=await db.rpc("fanorina_initialize_state",{
