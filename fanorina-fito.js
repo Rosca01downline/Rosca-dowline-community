@@ -88,7 +88,8 @@ function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)
  return null;
 }
 function clickNode(i){
- if(!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
+ const boardWrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
+ if(!boardWrap?.classList.contains("fanorina-online-active")||!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
  if(!started||fanorinaSaving||fanorinaLoading)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
  if(board[i]===turn){
@@ -109,7 +110,8 @@ function clickNode(i){
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
- if(!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
+ const boardWrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
+ if(!boardWrap?.classList.contains("fanorina-online-active")||!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
@@ -269,6 +271,8 @@ async function fanorinaSetParticipationStatus(next){
  try{
   const {data,error}=await db.rpc("fanorina_set_player_status",{p_room_id:fanorinaRoomId,p_status:next});if(error)throw error;if(data?.error)throw new Error(data.message||data.error);
   await fanorinaLoadPlayerStatuses();await fanorinaLoadRooms();
+  const boardWrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
+  if(next==="active"&&fanorinaRoomStatus==="playing")boardWrap?.classList.add("fanorina-online-active");else boardWrap?.classList.remove("fanorina-online-active");
   status(next==="paused"?"Nanao PAUSE ianao.":next==="off"?"Niala tamin’ny room ianao (OFF).":"Niverina PLAY ianao.");
  }catch(error){status("Tsy nahomby ny fanovana status: "+(error.message||String(error)));}
  finally{fanorinaStatusBusy=false;["fanorinaPauseBtn","fanorinaPlayBtn","fanorinaOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=false;});}
@@ -284,10 +288,12 @@ async function fanorinaShowBoard(playerCount,seat){
   const own=players.find(p=>p.member_id===fm.id);
   if(room.status!=="playing"||players.length!==Number(room.player_count)||!own||own.participation_status!=="active"||Number(own.seat_number)!==Number(seat)){
     fanorinaOnline=false;fanorinaRoomStatus=room.status||"waiting";started=false;
+    $("fanorinaBoard").closest(".fanorina-board-wrap")?.classList.remove("fanorina-online-active");
     $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
     status("Miandry mpilalao hafa ny room. Tsy mbola afaka milalao.");return;
   }
   fanorinaRoomStatus="playing";
+  $("fanorinaBoard").closest(".fanorina-board-wrap")?.classList.add("fanorina-online-active");
   count=Number(playerCount)||2;
   $("fanorinaPlayers").value=String(count);
   fanorinaStartingOnline=true;
@@ -320,6 +326,7 @@ async function fanorinaJoinRoom(roomId){
       status("Room "+roomId.slice(0,8)+" feno · Toerana "+fanorinaSeat+". Miseho ny plateau Fanorina Fito.");
     }else{
       fanorinaOnline=false;fanorinaRoomStatus="waiting";started=false;
+      $("fanorinaBoard").closest(".fanorina-board-wrap")?.classList.remove("fanorina-online-active");
       $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
       status("Tafiditra ao amin’ny room "+roomId.slice(0,8)+" · Toerana "+fanorinaSeat+". Miandry mpilalao hafa.");
     }
@@ -352,6 +359,7 @@ document.addEventListener("click",e=>{
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
 $("fanorinaReset").hidden=true;
 $("fanorinaPass").hidden=true;
+$("fanorinaBoard").closest(".fanorina-board-wrap")?.classList.remove("fanorina-online-active");
 $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
 $("fanorinaLegend").hidden=true;
 fanorinaOnline=false;fanorinaRoomStatus="none";started=false;board=[];alive=[];render();
