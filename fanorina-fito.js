@@ -133,6 +133,7 @@ async function fanorinaCloseChatChannel(){
 async function fanorinaLoadChat(){
   const feed=$("fanorinaChatFeed"),input=$("fanorinaChatInput"),send=$("fanorinaChatForm")?.querySelector('button[type="submit"]');
   if(!feed)return;
+  const accordion=$("fanorinaChatAccordion");if(fanorinaRoomId&&accordion)accordion.open=true;
   if(!fanorinaRoomId||!["waiting","playing"].includes(fanorinaRoomStatus)){
     await fanorinaCloseChatChannel();
     feed.innerHTML='<p class="muted">Midira room aloha vao afaka mi-chat.</p>';
