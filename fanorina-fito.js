@@ -88,8 +88,7 @@ function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)
  return null;
 }
 function clickNode(i){
- const boardWrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
- if(!boardWrap?.classList.contains("fanorina-online-active")||!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
+ if(!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
  if(!started||fanorinaSaving||fanorinaLoading)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
  if(board[i]===turn){
@@ -110,8 +109,7 @@ function clickNode(i){
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
- const boardWrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
- if(!boardWrap?.classList.contains("fanorina-online-active")||!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
+ if(!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
