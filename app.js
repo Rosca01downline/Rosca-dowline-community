@@ -1761,6 +1761,7 @@ async function boot(){
   $("rolePill").textContent=profile.role==="admin"?"ADMIN":"MEMBRE";
   show("adminView",profile.role==="admin");
   await loadMemberData();
+  if(typeof window.fanorinaCheckWinnerNotice==="function") await window.fanorinaCheckWinnerNotice();
   await loadCommunityLists();
   subscribeCommunityRoster();
   await loadCommunityChat();
