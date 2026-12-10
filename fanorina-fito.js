@@ -74,8 +74,7 @@ function render(){
  $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
 }
 function begin(){
- if(!fanorinaOnline&&!fanorinaStartingOnline){status("Tsy afaka milalao samirery. Mamoròna room na midira room, dia miandrasa mpilalao hafa.");return;}
- fanorinaOnline=false;
+ if(!fanorinaStartingOnline||!fanorinaRoomId||fanorinaRoomStatus!=="playing"){status("Tsy afaka milalao raha tsy misy room ONLINE feno.");return;}
  count=Number($("fanorinaPlayers").value);board=Array(points.length).fill(null);alive=Array(count).fill(7);capturedStones=[];turn=0;selected=null;chain=false;started=true;
  const armOrder=count===2?[0,2]:count===3?[0,1,2]:[0,1,2,3];
  for(let p=0;p<count;p++)for(const node of starts[armOrder[p]]){if(board[node]===null)board[node]=p;}
@@ -89,7 +88,7 @@ function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)
  return null;
 }
 function clickNode(i){
- if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
+ if(!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
  if(!started||fanorinaSaving||fanorinaLoading)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
  if(board[i]===turn){
@@ -110,12 +109,12 @@ function clickNode(i){
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
- if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
+ if(!fanorinaOnline||fanorinaRoomStatus!=="playing"||!fanorinaRoomId||!fanorinaSeat||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
 
-let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaStartingOnline=false,fanorinaSaving=false,fanorinaLoading=false,fanorinaStatusBusy=false;
+let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaStartingOnline=false,fanorinaRoomStatus="none",fanorinaSaving=false,fanorinaLoading=false,fanorinaStatusBusy=false;
 async function fanorinaMember(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user)throw new Error("Midira amin’ny kaontinao aloha.");
@@ -276,13 +275,27 @@ async function fanorinaSetParticipationStatus(next){
 }
 let currentFanorinaMemberId=null;
 async function fanorinaShowBoard(playerCount,seat){
+  if(!fanorinaRoomId)throw new Error("Tsy misy room voafidy.");
+  const {data:room,error:roomError}=await db.from("fanorina_rooms").select("id,status,player_count").eq("id",fanorinaRoomId).single();
+  if(roomError)throw roomError;
+  const {data:players,error:playersError}=await db.from("fanorina_room_players").select("member_id,seat_number,participation_status").eq("room_id",fanorinaRoomId);
+  if(playersError)throw playersError;
+  const fm=await fanorinaMember();
+  const own=players.find(p=>p.member_id===fm.id);
+  if(room.status!=="playing"||players.length!==Number(room.player_count)||!own||own.participation_status!=="active"||Number(own.seat_number)!==Number(seat)){
+    fanorinaOnline=false;fanorinaRoomStatus=room.status||"waiting";started=false;
+    $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
+    status("Miandry mpilalao hafa ny room. Tsy mbola afaka milalao.");return;
+  }
+  fanorinaRoomStatus="playing";
   count=Number(playerCount)||2;
   $("fanorinaPlayers").value=String(count);
   fanorinaStartingOnline=true;
+  fanorinaOnline=true;
+  currentFanorinaMemberId=fm.id;fanorinaOwnStatus=own.participation_status||"active";
   begin();
   fanorinaStartingOnline=false;
-  fanorinaOnline=true;
-  const fm=await fanorinaMember();currentFanorinaMemberId=fm.id;fanorinaOwnStatus="active";
+  $("fanorinaBoard").closest(".fanorina-board-wrap")?.removeAttribute("hidden");
   turn=0;selected=null;chain=false;render();
   try{
     const {error:initError}=await db.rpc("fanorina_initialize_state",{
@@ -302,9 +315,11 @@ async function fanorinaJoinRoom(roomId){
     if(error)throw error;
     fanorinaRoomId=data.room_id;fanorinaSeat=data.seat_number;
     if(data.status==="playing"){
-      fanorinaShowBoard(data.player_count,fanorinaSeat);
+      await fanorinaShowBoard(data.player_count,fanorinaSeat);
       status("Room "+roomId.slice(0,8)+" feno · Toerana "+fanorinaSeat+". Miseho ny plateau Fanorina Fito.");
     }else{
+      fanorinaOnline=false;fanorinaRoomStatus="waiting";started=false;
+      $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
       status("Tafiditra ao amin’ny room "+roomId.slice(0,8)+" · Toerana "+fanorinaSeat+". Miandry mpilalao hafa.");
     }
     await fanorinaLoadRooms();
@@ -336,5 +351,7 @@ document.addEventListener("click",e=>{
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
 $("fanorinaReset").hidden=true;
 $("fanorinaPass").hidden=true;
+$("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
+fanorinaOnline=false;fanorinaRoomStatus="none";started=false;board=[];alive=[];render();
 $("fanorinaBoard").addEventListener("click",e=>{const p=e.target.closest?.("[data-piece]"),n=e.target.closest?.("[data-node]");if(p)clickPiece(Number(p.getAttribute("data-piece")));else if(n)clickNode(Number(n.getAttribute("data-node")));});
 })();
