@@ -134,7 +134,8 @@ function fanorinaRoomCard(room,players,joined){
     (names?'<p class="muted">'+fanorinaEscape(names)+'</p>':"")+
     (room.status==="finished"&&winner?'<p><strong>🏆 Mpandresy: '+fanorinaEscape(winner.members?.full_name||"Mpilalao")+'</strong></p>':"")+
     (room.status==="waiting"||room.status==="playing"&&joined?'<button type="button" class="btn secondary full fanorina-join-room" data-room="'+room.id+'">'+action+'</button>':"")+
-    '</div>';
+    (joined?'<button type="button" class="fanorina-room-trash" data-room-off="'+room.id+'" aria-label="Esory amin’ny lisitra" title="Ataovy OFF ary esory amin’ny lisitra" style="float:right;border:0;border-radius:8px;padding:7px 10px;margin-top:6px;background:#fee2e2;color:#991b1b;font-size:18px">🗑</button>':"")+
+    '<div style="clear:both"></div></div>';
 }
 async function fanorinaCheckWinnerNotice(){
   const elId="fanorinaWinnerNotice";
@@ -338,7 +339,26 @@ $("fanorinaPlayBtn")?.addEventListener("click",()=>fanorinaSetParticipationStatu
 $("fanorinaOffBtn")?.addEventListener("click",()=>fanorinaSetParticipationStatus("off"));
 $("fanorinaCreateRoom").addEventListener("click",fanorinaCreateRoom);
 $("fanorinaRefreshRooms").addEventListener("click",fanorinaLoadRooms);
+async function fanorinaHideJoinedRoom(roomId){
+  if(!roomId||!confirm("Esorina amin’ny lisitry ny room nidiranao ve ity room ity? Hatao OFF ianao, fa tsy hofafana ny room na ny tantaran’ny lalao."))return;
+  try{
+    const {data,error}=await db.rpc("fanorina_set_player_status",{p_room_id:roomId,p_status:"off"});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.message||data.error);
+    if(fanorinaRoomId===roomId){
+      fanorinaRoomId=null;fanorinaSeat=null;fanorinaOnline=false;fanorinaRoomStatus="none";fanorinaOwnStatus="off";started=false;
+      const wrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
+      wrap?.classList.remove("fanorina-online-active");wrap?.setAttribute("hidden","hidden");
+      $("fanorinaLegend").hidden=true;
+      fanorinaRenderStatusControls();
+    }
+    await fanorinaLoadRooms();
+    status("Nesorina tamin’ny lisitry ny room nidiranao. Tsy voafafa ny room na ny tantara.");
+  }catch(error){status("Tsy nahomby ny fanesorana room: "+(error.message||String(error)));}
+}
 document.addEventListener("click",e=>{
+  const trash=e.target.closest?.(".fanorina-room-trash");
+  if(trash){e.preventDefault();e.stopPropagation();fanorinaHideJoinedRoom(trash.dataset.roomOff);return;}
   const btn=e.target.closest?.(".fanorina-join-room");
   if(btn)fanorinaJoinRoom(btn.dataset.room);
 });
