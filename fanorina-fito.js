@@ -85,7 +85,7 @@ function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)
  status("Anjaran’ny Mpilalao "+(turn+1)+". Safidio ny vato.");
 }
 function clickNode(i){
- if(!started)return;
+ if(!started||fanorinaSaving||fanorinaLoading)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
  if(board[i]===turn){
    if(chain){status("Tohizo ilay vato vao namono; mbola misy famonoana azo atao.");return;}
@@ -93,14 +93,15 @@ function clickNode(i){
  }
  const caps=capturesFrom(selected);
  const cap=caps.find(c=>c.to===i);
- if(cap){const victim=board[cap.over];const attacker=turn;board[selected]=null;board[cap.over]=null;board[i]=attacker;alive[victim]--;capturedStones.push(victim);
+ if(cap){const from=selected,victim=board[cap.over],attacker=turn;board[from]=null;board[cap.over]=null;board[i]=attacker;alive[victim]--;capturedStones.push(victim);
    render();
    const more=capturesFrom(i);selected=more.length?i:null;chain=more.length>0;
    if(chain){status("Voavono! Afaka manohy mamono amin’ny vato iray ihany ianao.");render();}
    else finishTurn();
+   fanorinaPersistMove(attacker+1,chain?attacker+1:turn+1,chain?i:null,"capture",{from,to:i,captured_position:cap.over,captured_player:victim,chain_capture:chain});
    return;
  }
- if(movesFrom(selected).includes(i)&&!chain){board[i]=turn;board[selected]=null;finishTurn();render();return}
+ if(movesFrom(selected).includes(i)&&!chain){const from=selected,actor=turn;board[i]=turn;board[from]=null;finishTurn();render();fanorinaPersistMove(actor+1,turn+1,null,"move",{from,to:i});return;}
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
@@ -108,7 +109,7 @@ function clickPiece(i){
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
 
-let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null;
+let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaSaving=false,fanorinaLoading=false;
 async function fanorinaMember(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user)throw new Error("Midira amin’ny kaontinao aloha.");
@@ -158,14 +159,63 @@ async function fanorinaCreateRoom(){
   }catch(error){status("Tsy nahomby ny famoronana room: "+(error.message||String(error)));}
   finally{button.disabled=false;}
 }
-function fanorinaShowBoard(playerCount,seat){
+function fanorinaApplyState(state){
+  if(!state)return;
+  board=Array.isArray(state.board)?state.board:[];
+  alive=Array.isArray(state.alive)?state.alive:[];
+  capturedStones=Array.isArray(state.captured_stones)?state.captured_stones:[];
+  turn=Math.max(0,(Number(state.current_turn_seat)||1)-1);
+  selected=state.selected_position===null||state.selected_position===undefined?null:Number(state.selected_position);
+  chain=!!state.chain_capture;
+  started=true;render();
+  status("Room ONLINE · Anjaran’ny Mpilalao "+(turn+1)+(chain?" · Tohizo ny famonoana.":" · Safidio ny vato."));
+}
+async function fanorinaLoadState(){
+  if(!fanorinaRoomId)return;
+  const {data,error}=await db.from("fanorina_game_states").select("*").eq("room_id",fanorinaRoomId).single();
+  if(error)throw error;
+  if(data&&Array.isArray(data.board))fanorinaApplyState(data);
+}
+async function fanorinaSubscribe(){
+  if(!fanorinaRoomId)return;
+  if(fanorinaRealtime){await db.removeChannel(fanorinaRealtime);fanorinaRealtime=null;}
+  fanorinaRealtime=db.channel("fanorina-room-"+fanorinaRoomId)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"fanorina_game_states",filter:"room_id=eq."+fanorinaRoomId},async payload=>{
+      if(fanorinaSaving||fanorinaLoading)return;
+      try{await fanorinaLoadState();}catch(error){status("Tsy afaka mamaky ny fiovana: "+(error.message||String(error)));}
+    }).subscribe();
+}
+async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,moveData){
+  if(!fanorinaOnline||!fanorinaRoomId)return;
+  fanorinaSaving=true;
+  try{
+    const {error}=await db.rpc("fanorina_save_move",{
+      p_room_id:fanorinaRoomId,p_actor_seat:actorSeat,p_board:board,p_alive:alive,
+      p_captured_stones:capturedStones,p_next_turn_seat:nextSeat,
+      p_selected_position:selectedPosition,p_chain_capture:chain,
+      p_move_type:moveType,p_move_data:moveData||{}
+    });
+    if(error)throw error;
+  }catch(error){
+    status("Tsy voatahiry ny hetsika: "+(error.message||String(error)));
+    try{await fanorinaLoadState();}catch(_){}
+  }finally{fanorinaSaving=false;}
+}
+async function fanorinaShowBoard(playerCount,seat){
   count=Number(playerCount)||2;
   $("fanorinaPlayers").value=String(count);
+  fanorinaOnline=true;
   begin();
-  turn=Math.max(0,Math.min(count-1,(Number(seat)||1)-1));
-  selected=null;chain=false;
-  render();
-  status("Room ONLINE · Toerana "+seat+" · Anjaran’ny Mpilalao "+(turn+1)+". Safidio ny vato.");
+  turn=0;selected=null;chain=false;render();
+  try{
+    const {error:initError}=await db.rpc("fanorina_initialize_state",{
+      p_room_id:fanorinaRoomId,p_board:board,p_alive:alive,p_captured_stones:capturedStones
+    });
+    if(initError)throw initError;
+    await fanorinaLoadState();
+    await fanorinaSubscribe();
+    status("Room ONLINE · Toerana "+seat+" · Anjaran’ny Mpilalao "+(turn+1)+".");
+  }catch(error){status("Olana amin’ny fampidirana plateau: "+(error.message||String(error)));}
   $("fanorinaBoard").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function fanorinaJoinRoom(roomId){
