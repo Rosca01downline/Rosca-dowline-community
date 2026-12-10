@@ -696,3 +696,6 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 /* Fanorina card click target fix */
 .dashboard-feature-cards .fanorina-card{position:relative;z-index:1;pointer-events:auto;cursor:pointer}
 .dashboard-feature-cards .fanorina-card>*{pointer-events:none}
+
+/* Fanorina: conceal the board until a complete online room is active. */
+.fanorina-board-wrap[hidden],#fanorinaLegend[hidden],.fanorina-help[hidden]{display:none!important}
