@@ -699,3 +699,9 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 
 /* Fanorina: conceal the board until a complete online room is active. */
 .fanorina-board-wrap[hidden],#fanorinaLegend[hidden],.fanorina-help[hidden]{display:none!important}
+
+/* Hard lock: Fanorina stones and intersections cannot receive taps offline or while paused. */
+.fanorina-board-wrap:not(.fanorina-online-active) svg,
+.fanorina-board-wrap:not(.fanorina-online-active) svg * { pointer-events:none !important; }
+.fanorina-board-wrap.fanorina-online-active svg,
+.fanorina-board-wrap.fanorina-online-active svg * { pointer-events:auto; }
