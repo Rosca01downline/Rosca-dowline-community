@@ -258,6 +258,7 @@ async function fanorinaLoadPlayerStatuses(){
   const legend=$("fanorinaLegend");if(legend)legend.innerHTML=fanorinaPlayerCache.sort((a,b)=>a.seat_number-b.seat_number).map(p=>{const s=p.participation_status||"active";return '<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[p.seat_number-1]+'"></i> '+fanorinaEscape(p.members?.full_name||("Mpilalao "+p.seat_number))+' · '+(s==="paused"?"PAUSE":s==="off"?"OFF":"ACTIVE")+'</span>';}).join("");
 }
 function fanorinaRenderStatusControls(){
+ const wrap=$("fanorinaParticipationControls");if(wrap)wrap.hidden=!fanorinaOnline;
  const pause=$("fanorinaPauseBtn"),play=$("fanorinaPlayBtn"),off=$("fanorinaOffBtn"),label=$("fanorinaParticipationStatus");
  if(label)label.textContent=fanorinaOwnStatus==="paused"?"⏸ PAUSE — Miandry PLAY ianao.":fanorinaOwnStatus==="off"?"⛔ OFF — Niala tamin’ity room ity ianao.":"ACTIVE — Afaka milalao ianao.";
  if(pause)pause.hidden=fanorinaOwnStatus!=="active";if(play)play.hidden=fanorinaOwnStatus!=="paused";if(off)off.hidden=fanorinaOwnStatus==="off";
