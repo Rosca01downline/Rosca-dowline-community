@@ -124,6 +124,78 @@ async function fanorinaMember(){
   return member;
 }
 function fanorinaEscape(value){return String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));}
+
+let fanorinaChatChannel=null,fanorinaChatChannelRoomId=null;
+async function fanorinaCloseChatChannel(){
+  if(fanorinaChatChannel){await db.removeChannel(fanorinaChatChannel);fanorinaChatChannel=null;}
+  fanorinaChatChannelRoomId=null;
+}
+async function fanorinaLoadChat(){
+  const feed=$("fanorinaChatFeed"),input=$("fanorinaChatInput"),send=$("fanorinaChatForm")?.querySelector('button[type="submit"]');
+  if(!feed)return;
+  if(!fanorinaRoomId||!["waiting","playing"].includes(fanorinaRoomStatus)){
+    await fanorinaCloseChatChannel();
+    feed.innerHTML='<p class="muted">Midira room aloha vao afaka mi-chat.</p>';
+    if(input)input.disabled=true;if(send)send.disabled=true;
+    return;
+  }
+  try{
+    const roomId=fanorinaRoomId;
+    const member=await fanorinaMember();
+    const [{data:players,error:playersError},{data:messages,error:messagesError}]=await Promise.all([
+      db.from("fanorina_room_players").select("member_id,participation_status,members(full_name)").eq("room_id",roomId),
+      db.from("fanorina_chat_messages").select("id,sender_member_id,content,created_at").eq("room_id",roomId).order("created_at",{ascending:true}).limit(100)
+    ]);
+    if(playersError)throw playersError;if(messagesError)throw messagesError;
+    if(fanorinaRoomId!==roomId)return;
+    const own=players.find(p=>p.member_id===member.id);
+    if(own)fanorinaOwnStatus=own.participation_status||"active";
+    const canSend=!!own&&fanorinaOwnStatus==="active";
+    if(input)input.disabled=!canSend;if(send)send.disabled=!canSend;
+    const names=new Map((players||[]).map(p=>[p.member_id,p.members?.full_name||"Membre"]));
+    feed.innerHTML=(messages||[]).length?(messages||[]).map(m=>{
+      const date=m.created_at?new Date(m.created_at).toLocaleString():"";
+      return '<article class="ludo-chat-item"><strong>'+fanorinaEscape(names.get(m.sender_member_id)||"Membre")+'</strong><p>'+fanorinaEscape(m.content)+'</p><small>'+fanorinaEscape(date)+'</small></article>';
+    }).join(""):'<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
+    feed.scrollTop=feed.scrollHeight;
+    if(fanorinaChatChannelRoomId!==roomId){
+      await fanorinaCloseChatChannel();
+      fanorinaChatChannel=db.channel("fanorina-chat-"+roomId)
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"fanorina_chat_messages",filter:"room_id=eq."+roomId},payload=>{
+          if(fanorinaRoomId===roomId)fanorinaLoadChat();
+        }).subscribe();
+      fanorinaChatChannelRoomId=roomId;
+    }
+  }catch(error){
+    feed.innerHTML='<p class="muted">Tsy afaka nampiditra ny chat: '+fanorinaEscape(error.message||String(error))+'</p>';
+  }
+}
+$("fanorinaChatForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const content=$("fanorinaChatInput").value.trim();
+  if(!fanorinaRoomId||!content)return;
+  const button=e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
+  const statusEl=$("fanorinaChatMsg");
+  if(statusEl)statusEl.textContent="Alefa ny hafatra...";
+  try{
+    const {error}=await db.rpc("send_fanorina_chat_message",{
+      p_room_id:fanorinaRoomId,
+      p_content:content,
+      p_recipient_member_id:null
+    });
+    if(error)throw error;
+    $("fanorinaChatInput").value="";
+    if(statusEl)statusEl.textContent="Voaray ny hafatra.";
+    await fanorinaLoadChat();
+  }catch(error){
+    if(statusEl)statusEl.textContent="Tsy tafavoaka ny hafatra: "+(error.message||String(error));
+  }finally{
+    button.disabled=false;
+    await fanorinaLoadChat();
+  }
+});
+
 function fanorinaRoomCard(room,players,joined){
   const names=players.map(p=>p.members?.full_name||"Mpilalao").join(", ");
   const winner=players.find(p=>p.member_id===room.winner_member_id);
@@ -186,7 +258,8 @@ async function fanorinaCreateRoom(){
     await fanorinaMember();
     const {data,error}=await db.rpc("create_fanorina_room",{p_player_count:Number($("fanorinaPlayers").value)});
     if(error)throw error;
-    fanorinaRoomId=data.room_id;fanorinaSeat=data.seat_number;
+    fanorinaRoomId=data.room_id;fanorinaSeat=data.seat_number;fanorinaRoomStatus="waiting";fanorinaOwnStatus="active";
+    await fanorinaLoadChat();
     status("Room noforonina: "+fanorinaRoomId.slice(0,8)+". Miandry mpilalao hafa.");
     await fanorinaLoadRooms();
   }catch(error){status("Tsy nahomby ny famoronana room: "+(error.message||String(error)));}
@@ -269,7 +342,7 @@ async function fanorinaSetParticipationStatus(next){
  fanorinaStatusBusy=true;["fanorinaPauseBtn","fanorinaPlayBtn","fanorinaOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=true;});
  try{
   const {data,error}=await db.rpc("fanorina_set_player_status",{p_room_id:fanorinaRoomId,p_status:next});if(error)throw error;if(data?.error)throw new Error(data.message||data.error);
-  await fanorinaLoadPlayerStatuses();await fanorinaLoadRooms();
+  await fanorinaLoadPlayerStatuses();await fanorinaLoadRooms();await fanorinaLoadChat();
   const boardWrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
   if(next==="active"&&fanorinaRoomStatus==="playing")boardWrap?.classList.add("fanorina-online-active");else boardWrap?.classList.remove("fanorina-online-active");
   status(next==="paused"?"Nanao PAUSE ianao.":next==="off"?"Niala tamin’ny room ianao (OFF).":"Niverina PLAY ianao.");
@@ -311,6 +384,7 @@ async function fanorinaShowBoard(playerCount,seat){
     await fanorinaLoadState();
     await fanorinaLoadPlayerStatuses();
     await fanorinaSubscribe();
+    await fanorinaLoadChat();
     status("Room ONLINE · Toerana "+seat+" · Anjaran’ny Mpilalao "+(turn+1)+".");
   }catch(error){status("Olana amin’ny fampidirana plateau: "+(error.message||String(error)));}
   $("fanorinaBoard").scrollIntoView({behavior:"smooth",block:"center"});
@@ -329,6 +403,7 @@ async function fanorinaJoinRoom(roomId){
       $("fanorinaBoard").closest(".fanorina-board-wrap")?.setAttribute("hidden","hidden");
       status("Tafiditra ao amin’ny room "+roomId.slice(0,8)+" · Toerana "+fanorinaSeat+". Miandry mpilalao hafa.");
     }
+    await fanorinaLoadChat();
     await fanorinaLoadRooms();
   }catch(error){status("Tsy afaka miditra: "+(error.message||String(error)));}
 }
@@ -346,6 +421,7 @@ async function fanorinaHideJoinedRoom(roomId){
     if(error)throw error;
     if(data?.error)throw new Error(data.message||data.error);
     if(fanorinaRoomId===roomId){
+      await fanorinaCloseChatChannel();
       fanorinaRoomId=null;fanorinaSeat=null;fanorinaOnline=false;fanorinaRoomStatus="none";fanorinaOwnStatus="off";started=false;
       const wrap=$("fanorinaBoard").closest(".fanorina-board-wrap");
       wrap?.classList.remove("fanorina-online-active");wrap?.setAttribute("hidden","hidden");
