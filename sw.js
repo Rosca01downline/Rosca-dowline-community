@@ -1,5 +1,5 @@
-const CACHE="rosca-pwa-v121-bajaj-canopy-front-rear";
-const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icons/rosca-logo.svg","./images/rosca-splash-1.jpg","./icons/ludo-icon.svg","./bajaj-terrain.js","./bajaj-game.js"];
+const CACHE="rosca-pwa-v122-fanorina-online-gate";
+const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icons/rosca-logo.svg","./images/rosca-splash-1.jpg","./icons/ludo-icon.svg","./bajaj-terrain.js","./bajaj-game.js","./fanorina-fito.js"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
