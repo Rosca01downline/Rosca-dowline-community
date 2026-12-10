@@ -35,6 +35,7 @@ function buildBoard(){
 }
 buildBoard();
 let count=2, board=[],alive=[],turn=0,selected=null,chain=false,started=false,capturedStones=[];
+let fanorinaPlayerStatuses=[],fanorinaOwnStatus="active";
 const edgeKey=(a,b)=>a<b?a+"-"+b:b+"-"+a;
 function neighbors(i){return [...edges].filter(e=>e.split("-").map(Number).includes(i)).map(e=>e.split("-").map(Number).find(n=>n!==i))}
 function lineTriple(a,b,c){
@@ -83,12 +84,12 @@ function begin(){
 }
 function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)=>n>0?i:-1).filter(i=>i>=0);
  if(alivePlayers.length===1){status("🏆 Mpilalao "+(alivePlayers[0]+1)+" no nandresy!");started=false;render();return alivePlayers[0]+1}
- for(let step=0;step<count;step++){turn=(turn+1)%count;if(alive[turn]>0)break;}
+ for(let step=0;step<count;step++){turn=(turn+1)%count;if(alive[turn]>0&&fanorinaPlayerStatuses[turn]!=="paused"&&fanorinaPlayerStatuses[turn]!=="off")break;}
  status("Anjaran’ny Mpilalao "+(turn+1)+". Safidio ny vato.");
  return null;
 }
 function clickNode(i){
- if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1){if(fanorinaOnline)status("Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
+ if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka milalao izao.":"Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
  if(!started||fanorinaSaving||fanorinaLoading)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
  if(board[i]===turn){
@@ -109,12 +110,12 @@ function clickNode(i){
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
- if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1){if(fanorinaOnline)status("Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
+ if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1||fanorinaOwnStatus!=="active"){if(fanorinaOnline)status(fanorinaOwnStatus!=="active"?"PAUSE/OFF ianao. Tsy afaka mikitika vato izao.":"Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
 
-let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaStartingOnline=false,fanorinaSaving=false,fanorinaLoading=false;
+let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaStartingOnline=false,fanorinaSaving=false,fanorinaLoading=false,fanorinaStatusBusy=false;
 async function fanorinaMember(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user)throw new Error("Midira amin’ny kaontinao aloha.");
@@ -168,13 +169,13 @@ async function fanorinaLoadRooms(){
     let players=[];
     if(ids.length){const q=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,members(full_name)").in("room_id",ids);if(q.error)throw q.error;players=q.data||[];}
     $("fanorinaOpenRooms").innerHTML=rooms?.length?rooms.map(room=>fanorinaRoomCard(room,players.filter(p=>p.room_id===room.id),false)).join(""):"Tsy mbola misy room misokatra.";
-    const {data:mine,error:mineError}=await db.from("fanorina_room_players").select("room_id,seat_number").eq("member_id",member.id);
+    const {data:mine,error:mineError}=await db.from("fanorina_room_players").select("room_id,seat_number,participation_status").eq("member_id",member.id).neq("participation_status","off");
     if(mineError)throw mineError;
     const myIds=(mine||[]).map(p=>p.room_id);
     if(!myIds.length){$("fanorinaJoinedRooms").textContent="Mbola tsy niditra room ianao.";return;}
     const {data:myRooms,error:roomsError}=await db.from("fanorina_rooms").select("id,player_count,status,created_at,finished_at,winner_member_id,winner_seat").in("id",myIds).order("created_at",{ascending:false});
     if(roomsError)throw roomsError;
-    const {data:myPlayers,error:playersError}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,members(full_name)").in("room_id",myIds);
+    const {data:myPlayers,error:playersError}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,participation_status,members(full_name)").in("room_id",myIds);
     if(playersError)throw playersError;
     $("fanorinaJoinedRooms").innerHTML=myRooms?.length?myRooms.map(room=>fanorinaRoomCard(room,myPlayers.filter(p=>p.room_id===room.id),true)).join(""):"Tsy mbola misy room.";
   }catch(error){status("Olana amin’ny room: "+(error.message||String(error)));}
@@ -215,6 +216,10 @@ async function fanorinaSubscribe(){
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"fanorina_game_states",filter:"room_id=eq."+fanorinaRoomId},async payload=>{
       if(fanorinaSaving||fanorinaLoading)return;
       try{await fanorinaLoadState();}catch(error){status("Tsy afaka mamaky ny fiovana: "+(error.message||String(error)));}
+    })
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"fanorina_room_players",filter:"room_id=eq."+fanorinaRoomId},async payload=>{
+      const changed=payload.new||{};
+      try{await fanorinaLoadPlayerStatuses();const p=fanorinaPlayerCache.find(x=>x.member_id===changed.member_id);if(p){const n=p.members?.full_name||"Mpilalao";const s=changed.participation_status;status(s==="paused"?n+" nanao PAUSE tao amin'ny room.":s==="off"?n+" niala tamin'ny room (OFF).":n+" niverina PLAY tao amin'ny room.");}}catch(error){console.warn("Fanorina status update:",error.message||error);}
     }).subscribe();
 }
 async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,moveData,winnerSeat){
@@ -241,6 +246,34 @@ async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,
     try{await fanorinaLoadState();}catch(_){}
   }finally{fanorinaSaving=false;}
 }
+let fanorinaPlayerCache=[];
+async function fanorinaLoadPlayerStatuses(){
+  if(!fanorinaRoomId)return;
+  const {data,error}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,participation_status,members(full_name)").eq("room_id",fanorinaRoomId);
+  if(error)throw error;
+  fanorinaPlayerCache=data||[];
+  fanorinaPlayerStatuses=Array(count).fill("active");
+  fanorinaPlayerCache.forEach(p=>{const i=Number(p.seat_number)-1;if(i>=0&&i<count)fanorinaPlayerStatuses[i]=p.participation_status||"active";if(p.member_id===currentFanorinaMemberId)fanorinaOwnStatus=p.participation_status||"active";});
+  fanorinaRenderStatusControls();
+  const legend=$("fanorinaLegend");if(legend)legend.innerHTML=fanorinaPlayerCache.sort((a,b)=>a.seat_number-b.seat_number).map(p=>{const s=p.participation_status||"active";return '<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[p.seat_number-1]+'"></i> '+fanorinaEscape(p.members?.full_name||("Mpilalao "+p.seat_number))+' · '+(s==="paused"?"PAUSE":s==="off"?"OFF":"ACTIVE")+'</span>';}).join("");
+}
+function fanorinaRenderStatusControls(){
+ const pause=$("fanorinaPauseBtn"),play=$("fanorinaPlayBtn"),off=$("fanorinaOffBtn"),label=$("fanorinaParticipationStatus");
+ if(label)label.textContent=fanorinaOwnStatus==="paused"?"⏸ PAUSE — Miandry PLAY ianao.":fanorinaOwnStatus==="off"?"⛔ OFF — Niala tamin’ity room ity ianao.":"ACTIVE — Afaka milalao ianao.";
+ if(pause)pause.hidden=fanorinaOwnStatus!=="active";if(play)play.hidden=fanorinaOwnStatus!=="paused";if(off)off.hidden=fanorinaOwnStatus==="off";
+}
+async function fanorinaSetParticipationStatus(next){
+ if(!fanorinaRoomId||fanorinaStatusBusy||!["paused","active","off"].includes(next))return;
+ if(next==="off"&&!confirm("Hiala tanteraka amin’ity room ity ve ianao? Tsy afaka miverina amin’ity partie ity intsony ianao."))return;
+ fanorinaStatusBusy=true;["fanorinaPauseBtn","fanorinaPlayBtn","fanorinaOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=true;});
+ try{
+  const {data,error}=await db.rpc("fanorina_set_player_status",{p_room_id:fanorinaRoomId,p_status:next});if(error)throw error;if(data?.error)throw new Error(data.message||data.error);
+  await fanorinaLoadPlayerStatuses();await fanorinaLoadRooms();
+  status(next==="paused"?"Nanao PAUSE ianao.":next==="off"?"Niala tamin’ny room ianao (OFF).":"Niverina PLAY ianao.");
+ }catch(error){status("Tsy nahomby ny fanovana status: "+(error.message||String(error)));}
+ finally{fanorinaStatusBusy=false;["fanorinaPauseBtn","fanorinaPlayBtn","fanorinaOffBtn"].forEach(id=>{const b=$(id);if(b)b.disabled=false;});}
+}
+let currentFanorinaMemberId=null;
 async function fanorinaShowBoard(playerCount,seat){
   count=Number(playerCount)||2;
   $("fanorinaPlayers").value=String(count);
@@ -248,6 +281,7 @@ async function fanorinaShowBoard(playerCount,seat){
   begin();
   fanorinaStartingOnline=false;
   fanorinaOnline=true;
+  const fm=await fanorinaMember();currentFanorinaMemberId=fm.id;fanorinaOwnStatus="active";
   turn=0;selected=null;chain=false;render();
   try{
     const {error:initError}=await db.rpc("fanorina_initialize_state",{
@@ -255,6 +289,7 @@ async function fanorinaShowBoard(playerCount,seat){
     });
     if(initError)throw initError;
     await fanorinaLoadState();
+    await fanorinaLoadPlayerStatuses();
     await fanorinaSubscribe();
     status("Room ONLINE · Toerana "+seat+" · Anjaran’ny Mpilalao "+(turn+1)+".");
   }catch(error){status("Olana amin’ny fampidirana plateau: "+(error.message||String(error)));}
@@ -276,6 +311,9 @@ async function fanorinaJoinRoom(roomId){
 }
 $("fanorinaCreateRoom").disabled=false;
 $("fanorinaRefreshRooms").disabled=false;
+$("fanorinaPauseBtn")?.addEventListener("click",()=>fanorinaSetParticipationStatus("paused"));
+$("fanorinaPlayBtn")?.addEventListener("click",()=>fanorinaSetParticipationStatus("active"));
+$("fanorinaOffBtn")?.addEventListener("click",()=>fanorinaSetParticipationStatus("off"));
 $("fanorinaCreateRoom").addEventListener("click",fanorinaCreateRoom);
 $("fanorinaRefreshRooms").addEventListener("click",fanorinaLoadRooms);
 document.addEventListener("click",e=>{
