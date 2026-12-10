@@ -73,6 +73,7 @@ function render(){
  $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
 }
 function begin(){
+ if(!fanorinaOnline&&!fanorinaStartingOnline){status("Tsy afaka milalao samirery. Mamoròna room na midira room, dia miandrasa mpilalao hafa.");return;}
  fanorinaOnline=false;
  count=Number($("fanorinaPlayers").value);board=Array(points.length).fill(null);alive=Array(count).fill(7);capturedStones=[];turn=0;selected=null;chain=false;started=true;
  const armOrder=count===2?[0,2]:count===3?[0,1,2]:[0,1,2,3];
@@ -87,6 +88,7 @@ function finishTurn(){selected=null;chain=false;let alivePlayers=alive.map((n,i)
  return null;
 }
 function clickNode(i){
+ if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1){if(fanorinaOnline)status("Tsy anjaranao izao. Miandrasa ny anjaranao.");return;}
  if(!started||fanorinaSaving||fanorinaLoading)return;
  if(selected===null){if(board[i]===turn){selected=i;render();status("Safidio ny toerana haleha.");}return}
  if(board[i]===turn){
@@ -107,11 +109,12 @@ function clickNode(i){
  status("Tsy azo atao io hetsika io. Misafidiana intersection malalaka mifandray amin’ny tsipika.");
 }
 function clickPiece(i){
+ if(!fanorinaOnline||!fanorinaSeat||fanorinaSeat!==turn+1){if(fanorinaOnline)status("Tsy anjaranao izao. Tsy afaka mikitika vato an’ny mpilalao hafa ianao.");return;}
  if(!started)return;
  if(board[i]===turn){if(chain&&i!==selected){status("Tohizo ilay vato vao namono; aza mifidy vato hafa.");return;}selected=i;render();status("Safidio ny intersection haleha.");}
 }
 
-let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaSaving=false,fanorinaLoading=false;
+let fanorinaRoomId=null,fanorinaSeat=null,fanorinaRealtime=null,fanorinaOnline=false,fanorinaStartingOnline=false,fanorinaSaving=false,fanorinaLoading=false;
 async function fanorinaMember(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user)throw new Error("Midira amin’ny kaontinao aloha.");
@@ -214,7 +217,7 @@ async function fanorinaSubscribe(){
       try{await fanorinaLoadState();}catch(error){status("Tsy afaka mamaky ny fiovana: "+(error.message||String(error)));}
     }).subscribe();
 }
-async async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,moveData,winnerSeat){
+async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,moveData,winnerSeat){
   if(!fanorinaOnline||!fanorinaRoomId)return;
   fanorinaSaving=true;
   try{
@@ -241,7 +244,9 @@ async async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,mov
 async function fanorinaShowBoard(playerCount,seat){
   count=Number(playerCount)||2;
   $("fanorinaPlayers").value=String(count);
+  fanorinaStartingOnline=true;
   begin();
+  fanorinaStartingOnline=false;
   fanorinaOnline=true;
   turn=0;selected=null;chain=false;render();
   try{
@@ -279,18 +284,18 @@ document.addEventListener("click",e=>{
 });
 
 const fanorinaStartButton=$("fanorinaStart");
-if(fanorinaStartButton)fanorinaStartButton.addEventListener("click",begin);
+if(fanorinaStartButton){fanorinaStartButton.disabled=true;fanorinaStartButton.hidden=true;}
 // Delegate the dashboard card click so it still works after app view rendering.
 document.addEventListener("click",e=>{
   const card=e.target.closest?.("#fanorinaCard");
   if(!card)return;
   e.preventDefault();
   $("fanorinaPanel").classList.remove("hidden");
-  if(!started)begin();
+  if(!fanorinaOnline)status("Mba hilalaovana dia mamoròna room na midira room. Miandrasa mpilalao hafa.");
   $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
-$("fanorinaReset").addEventListener("click",begin);
-$("fanorinaPass").addEventListener("click",()=>{if(started)finishTurn();});
+$("fanorinaReset").hidden=true;
+$("fanorinaPass").hidden=true;
 $("fanorinaBoard").addEventListener("click",e=>{const p=e.target.closest?.("[data-piece]"),n=e.target.closest?.("[data-node]");if(p)clickPiece(Number(p.getAttribute("data-piece")));else if(n)clickNode(Number(n.getAttribute("data-node")));});
 })();
