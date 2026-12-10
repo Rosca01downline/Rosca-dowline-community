@@ -158,6 +158,7 @@ async function fanorinaCheckWinnerNotice(){
 async function fanorinaLoadRooms(){
   try{
     const member=await fanorinaMember();
+    await fanorinaCheckWinnerNotice();
     const {data:rooms,error}=await db.from("fanorina_rooms").select("id,player_count,status,created_at").eq("status","waiting").order("created_at",{ascending:false}).limit(30);
     if(error)throw error;
     const ids=(rooms||[]).map(r=>r.id);
