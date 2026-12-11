@@ -1680,6 +1680,8 @@ function setCommunityChatMode(mode){
   else note.textContent=isAdmin?"Safidio ny mpikambana handraisana sy hamaliana ny hafany.":"Alefaso eto ny hafatrao; ny Admin ihany no afaka mamaky sy mamaly azy.";
   const send=$("communityChatForm")?.querySelector('button[type="submit"]');
   if(send)send.disabled=mode==="member";
+  const imageLabel=$("communityChatImageLabel");
+  if(imageLabel)imageLabel.classList.toggle("hidden",mode!=="service");
   if($("communityChatStatus"))$("communityChatStatus").textContent=mode==="member"?"Mbola tsy mandeha ny Vers membre.":"";
 }
 document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener("click",async()=>{
@@ -1734,7 +1736,7 @@ async function loadCommunityServiceChat(){
   }
   feed.innerHTML='<p class="muted">Ampidirina ny resaka service...</p>';
   let query=db.from("community_service_messages")
-    .select("id,member_user_id,sender_user_id,content,created_at")
+    .select("id,member_user_id,sender_user_id,content,image_path,created_at")
     .order("created_at",{ascending:true}).limit(300);
   query=query.eq("member_user_id",isAdmin?memberId:currentUser.id);
   const {data:messages,error}=await query;
@@ -1747,12 +1749,20 @@ async function loadCommunityServiceChat(){
     return;
   }
   const memberName=communityChatRoster.find(x=>x.member_user_id===memberId)?.full_name||"Mpikambana";
-  feed.innerHTML=messages.map(row=>{
+  const rendered=await Promise.all(messages.map(async row=>{
+    let imageHtml="";
+    if(row.image_path){
+      const {data:signed,error:signedError}=await db.storage.from("community-service-images").createSignedUrl(row.image_path,3600);
+      if(signed?.signedUrl)imageHtml='<a class="community-service-image-link" href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener"><img class="community-service-image" src="'+esc(signed.signedUrl)+'" alt="Sary nalefa tao amin’ny service" loading="lazy"></a>';
+      else console.warn("Service image URL:",signedError?.message||"Tsy afaka namorona URL");
+    }
     const mine=row.sender_user_id===currentUser.id;
-    const name=mine?(isAdmin?"Service":"Ianao"):(isAdmin?memberName:"Service / Admin");
+    const name=mine?(isAdmin?"Admin":"Ianao"):(isAdmin?memberName:"Service / Admin");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
-  }).join("");
+    const body=row.content&&row.content!=="📷 Sary"?'<p>'+esc(row.content)+'</p>':"";
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+'</article>';
+  }));
+  feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
 }
 function subscribeCommunityChat(){
@@ -1803,28 +1813,56 @@ $("communityChatRefreshBtn")?.addEventListener("click",()=>{
   else if(communityChatMode==="global")loadCommunityChat();
   else loadCommunityChatRecipients();
 });
+$("communityChatImage")?.addEventListener("change",()=>{
+  const file=$("communityChatImage").files?.[0];
+  const preview=$("communityChatImagePreview");
+  if(preview)preview.textContent=file?("Sary voafidy: "+file.name):"";
+});
 $("communityChatForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const input=$("communityChatInput");
   const content=input.value.trim();
-  if(!content||!currentUser)return;
+  const imageFile=$("communityChatImage")?.files?.[0]||null;
+  if(!content&&!imageFile||!currentUser)return;
   if(communityChatMode==="member"){
     $("communityChatStatus").textContent="Mbola tsy mandeha ny Vers membre.";
     return;
   }
+  if(imageFile){
+    if(!["image/jpeg","image/png","image/webp","image/gif"].includes(imageFile.type)){
+      $("communityChatStatus").textContent="JPG, PNG, WEBP na GIF ihany no azo alefa.";
+      return;
+    }
+    if(imageFile.size>5*1024*1024){
+      $("communityChatStatus").textContent="Mihoatra ny 5 MB ny sary. Ahena aloha ny habeny.";
+      return;
+    }
+    if(communityChatMode!=="service"){
+      $("communityChatStatus").textContent="Ao amin’ny Vers service ihany no azo andefasana sary.";
+      return;
+    }
+  }
   const button=event.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;
-  $("communityChatStatus").textContent="Alefa ny hafatra...";
+  $("communityChatStatus").textContent=imageFile?"Alefa ny sary sy hafatra...":"Alefa ny hafatra...";
   try{
     let error=null;
     if(communityChatMode==="service"){
       const isAdmin=currentProfile?.role==="admin";
       const memberId=isAdmin?$("communityChatMemberSelect")?.value:currentUser.id;
       if(!memberId)throw new Error("Safidio aloha ny mpikambana hamaliana.");
+      let imagePath=null;
+      if(imageFile){
+        const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif" })[imageFile.type];
+        imagePath=memberId+"/"+currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await db.storage.from("community-service-images").upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
+        if(uploadError)throw uploadError;
+      }
       const result=await db.from("community_service_messages").insert({
         member_user_id:memberId,
         sender_user_id:currentUser.id,
-        content
+        content:content||"📷 Sary",
+        image_path:imagePath
       });
       error=result.error;
     }else{
@@ -1833,7 +1871,9 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
     }
     if(error)throw error;
     input.value="";
-    $("communityChatStatus").textContent="Voaray ny hafatra.";
+    if($("communityChatImage"))$("communityChatImage").value="";
+    if($("communityChatImagePreview"))$("communityChatImagePreview").textContent="";
+    $("communityChatStatus").textContent=imageFile?"Voaray ny sary.":"Voaray ny hafatra.";
     if(communityChatMode==="service")await loadCommunityServiceChat();
     else await loadCommunityChat();
   }catch(error){
