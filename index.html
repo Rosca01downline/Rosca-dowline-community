@@ -166,6 +166,16 @@
         <label>Hafatra<input id="fanorinaChatInput" maxlength="2000" placeholder="Soraty eto ny hafatra..." autocomplete="off"></label>
         <button class="btn primary" type="submit">Alefa</button>
       </form>
+      <div class="fanorina-gift-controls">
+        <label>Handefa cadeau amin’iza?
+          <select id="fanorinaGiftRecipient"><option value="">Safidio ny mpilalao...</option></select>
+        </label>
+        <label>Cadeau
+          <select id="fanorinaGiftCode"><option value="">Ampidirina ny cadeau...</option></select>
+        </label>
+        <button id="fanorinaSendGiftBtn" class="btn secondary full" type="button" disabled>🎁 Alefa ny cadeau</button>
+      </div>
+      <p id="fanorinaGiftMsg" class="message" role="status"></p>
       <p id="fanorinaChatMsg" class="message" role="status"></p>
     </div>
   </details>
