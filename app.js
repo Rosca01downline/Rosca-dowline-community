@@ -1660,7 +1660,7 @@ function renderCommunityChatRecipients(){
   if(!select)return;
   const previous=select.value;
   const term=String(search?.value||"").trim().toLowerCase();
-  const filtered=communityChatRoster.filter(x=>String(x.full_name||"").toLowerCase().includes(term));
+  const filtered=communityChatRoster.filter(x=>x.member_user_id!==currentUser?.id&&String(x.full_name||"").toLowerCase().includes(term));
   select.innerHTML='<option value="">-- Misafidiana membre --</option>'+filtered.map(x=>'<option value="'+esc(x.member_user_id)+'">'+esc(x.full_name||"Membre")+'</option>').join("");
   if(filtered.some(x=>x.member_user_id===previous))select.value=previous;
 }
