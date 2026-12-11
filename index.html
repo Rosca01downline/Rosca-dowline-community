@@ -100,7 +100,7 @@
         <p id="communityChatRouteNote" class="muted" role="status">Safidio ny olona handefasana hafatra.</p>
       </div>
       <div id="communityChatFeed" class="community-chat-feed" aria-live="polite"><p class="muted">Ampidirina...</p></div>
-      <form id="communityChatForm" class="community-chat-form"><label>Hafatrao<textarea id="communityChatInput" rows="2" maxlength="2000" required placeholder="Soraty eto ny hafatra..."></textarea></label><button class="btn primary" type="submit">Alefa</button></form>
+      <form id="communityChatForm" class="community-chat-form"><label>Hafatrao<textarea id="communityChatInput" rows="2" maxlength="2000" placeholder="Soraty eto ny hafatra..."></textarea></label><label id="communityChatImageLabel" class="community-chat-image-label hidden">📷 Misafidiana sary<input id="communityChatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><small id="communityChatImagePreview" class="muted" aria-live="polite"></small><button class="btn primary" type="submit">Alefa</button></form>
       <p id="communityChatStatus" class="message" role="status"></p>
     </section>
     <section id="challengePanel" class="panel challenge-panel hidden">
@@ -501,7 +501,7 @@
       return;
     }
     const app=document.createElement("script");
-    app.src="app.js?v=20261211-admin-service-inbox1";
+    app.src="app.js?v=20261212-service-images1";
     app.onload=hideAppSplash;
      app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
     document.body.appendChild(app);
