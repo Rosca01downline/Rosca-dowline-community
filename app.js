@@ -1764,6 +1764,13 @@ function subscribeCommunityChat(){
       }
     }).subscribe();
 }
+$("adminServiceInboxBtn")?.addEventListener("click",async()=>{
+  show("communityChatPanel",true);
+  await loadCommunityChatRecipients();
+  setCommunityChatMode("service");
+  await loadCommunityServiceChat();
+  $("communityChatPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("communityChatCard")?.addEventListener("click",async()=>{
   communityChatUnreadCount=0;updateCommunityChatBadge();
   if(currentProfile?.role==="admin")show("communityChatPanel",true);
