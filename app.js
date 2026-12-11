@@ -1625,22 +1625,24 @@ async function loadCommunityChatRecipients(){
   const select=$("communityChatMemberSelect");
   if(!select)return;
   select.innerHTML='<option value="">Ampidirina...</option>';
-  const {data,error}=await db.rpc("get_member_roster");
+  const {data,error}=await db.rpc("get_community_service_members");
   if(error){
     select.innerHTML='<option value="">Tsy afaka maka ny lisitra</option>';
     $("communityChatRouteNote").textContent="Tsy afaka maka ny lisitry ny membre: "+error.message;
     return;
   }
-  communityChatRoster=(data||[]).filter(x=>String(x.member_status||"").toLowerCase()==="active")
+  communityChatRoster=(data||[]).filter(x=>x.member_user_id)
     .sort((a,b)=>String(a.full_name||"").localeCompare(String(b.full_name||""),"fr"));
   renderCommunityChatRecipients();
 }
 function renderCommunityChatRecipients(){
   const select=$("communityChatMemberSelect"),search=$("communityChatSearch");
   if(!select)return;
+  const previous=select.value;
   const term=String(search?.value||"").trim().toLowerCase();
   const filtered=communityChatRoster.filter(x=>String(x.full_name||"").toLowerCase().includes(term));
-  select.innerHTML='<option value="">-- Misafidiana membre --</option>'+filtered.map(x=>'<option>'+esc(x.full_name||"Membre")+'</option>').join("");
+  select.innerHTML='<option value="">-- Misafidiana membre --</option>'+filtered.map(x=>'<option value="'+esc(x.member_user_id)+'">'+esc(x.full_name||"Membre")+'</option>').join("");
+  if(filtered.some(x=>x.member_user_id===previous))select.value=previous;
 }
 function setCommunityChatMode(mode){
   communityChatMode=mode;
@@ -1651,19 +1653,26 @@ function setCommunityChatMode(mode){
     btn.classList.toggle("secondary",!active);
   });
   const recipient=$("communityChatRecipient"),note=$("communityChatRouteNote");
-  if(recipient)recipient.classList.toggle("hidden",mode!=="member");
+  const isAdmin=currentProfile?.role==="admin";
+  if(recipient)recipient.classList.toggle("hidden",!(mode==="member"||(mode==="service"&&isAdmin)));
   if(mode==="member")note.textContent="Misafidiana membre ao amin’ny lisitra, na tadiavo amin’ny anarany.";
   else if(mode==="global")note.textContent="Hita sy azon’ny mpikambana rehetra vakina ny hafatra.";
-  else note.textContent="Service client: ny Admin no handray ny hafatra.";
+  else note.textContent=isAdmin?"Safidio ny mpikambana handraisana sy hamaliana ny hafany.":"Alefaso eto ny hafatrao; ny Admin ihany no afaka mamaky sy mamaly azy.";
   const send=$("communityChatForm")?.querySelector('button[type="submit"]');
-  if(send)send.disabled=mode!=="global";
-  if(mode!=="global")$("communityChatStatus").textContent="Mbola amboarina ny fandefasana hafatra manokana. Ny Vers global ihany no afaka mandefa amin’izao.";
+  if(send)send.disabled=mode==="member";
+  if($("communityChatStatus"))$("communityChatStatus").textContent=mode==="member"?"Mbola tsy mandeha ny Vers membre.":"";
 }
-document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener("click",()=>{
-  setCommunityChatMode(btn.dataset.chatMode);
-  if(btn.dataset.chatMode==="member")loadCommunityChatRecipients();
+document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const mode=btn.dataset.chatMode;
+  setCommunityChatMode(mode);
+  if(mode==="member"||(mode==="service"&&currentProfile?.role==="admin"))await loadCommunityChatRecipients();
+  if(mode==="service")await loadCommunityServiceChat();
+  else if(mode==="global")await loadCommunityChat();
 }));
 $("communityChatSearch")?.addEventListener("input",renderCommunityChatRecipients);
+$("communityChatMemberSelect")?.addEventListener("change",()=>{
+  if(communityChatMode==="service")loadCommunityServiceChat();
+});
 async function loadCommunityChat(){
   const feed=$("communityChatFeed");
   if(!feed||!currentUser)return;
@@ -1694,6 +1703,38 @@ async function loadCommunityChat(){
   }).join("");
   feed.scrollTop=feed.scrollHeight;
 }
+async function loadCommunityServiceChat(){
+  const feed=$("communityChatFeed");
+  if(!feed||!currentUser)return;
+  const isAdmin=currentProfile?.role==="admin";
+  const memberId=isAdmin?$("communityChatMemberSelect")?.value:currentUser.id;
+  if(isAdmin&&!memberId){
+    feed.innerHTML='<p class="muted">Safidio aloha ny mpikambana iray hijerena ny resany.</p>';
+    return;
+  }
+  feed.innerHTML='<p class="muted">Ampidirina ny resaka service...</p>';
+  let query=db.from("community_service_messages")
+    .select("id,member_user_id,sender_user_id,content,created_at")
+    .order("created_at",{ascending:true}).limit(300);
+  query=query.eq("member_user_id",isAdmin?memberId:currentUser.id);
+  const {data:messages,error}=await query;
+  if(error){
+    feed.innerHTML='<p class="error">Tsy afaka mamaky ny hafatra service: '+esc(error.message)+'</p>';
+    return;
+  }
+  if(!messages?.length){
+    feed.innerHTML='<p class="muted">'+(isAdmin?"Mbola tsy nandefa hafatra tamin’ny service ity mpikambana ity.":"Mbola tsy misy hafatra. Azonao alefa eto ny hafatrao amin’ny Admin.")+'</p>';
+    return;
+  }
+  const memberName=communityChatRoster.find(x=>x.member_user_id===memberId)?.full_name||"Mpikambana";
+  feed.innerHTML=messages.map(row=>{
+    const mine=row.sender_user_id===currentUser.id;
+    const name=mine?(isAdmin?"Service":"Ianao"):(isAdmin?memberName:"Service / Admin");
+    const time=row.created_at?new Date(row.created_at).toLocaleString():"";
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
+  }).join("");
+  feed.scrollTop=feed.scrollHeight;
+}
 function subscribeCommunityChat(){
   if(communityChatChannel)db.removeChannel(communityChatChannel);
   communityChatChannel=db.channel("community-chat-live")
@@ -1706,7 +1747,21 @@ function subscribeCommunityChat(){
         }
         if(typeof playLudoIncomingSound==="function")playLudoIncomingSound();
       }
-      loadCommunityChat();
+      if(communityChatMode==="global")loadCommunityChat();
+    })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"community_service_messages"},payload=>{
+      const incoming=payload?.new;
+      if(incoming?.sender_user_id&&incoming.sender_user_id!==currentUser?.id){
+        if($("communityChatPanel")?.classList.contains("hidden")){
+          communityChatUnreadCount++;
+          updateCommunityChatBadge();
+        }
+        if(typeof playLudoIncomingSound==="function")playLudoIncomingSound();
+      }
+      if(communityChatMode==="service"){
+        const selected=currentProfile?.role==="admin"?$("communityChatMemberSelect")?.value:currentUser?.id;
+        if(incoming?.member_user_id===selected)loadCommunityServiceChat();
+      }
     }).subscribe();
 }
 $("communityChatCard")?.addEventListener("click",async()=>{
@@ -1722,30 +1777,48 @@ $("closeCommunityChatBtn")?.addEventListener("click",()=>{
   if(currentProfile?.role==="admin")show("communityChatPanel",false);
   else closeMemberPage();
 });
-$("communityChatRefreshBtn")?.addEventListener("click",loadCommunityChat);
+$("communityChatRefreshBtn")?.addEventListener("click",()=>{
+  if(communityChatMode==="service")loadCommunityServiceChat();
+  else if(communityChatMode==="global")loadCommunityChat();
+  else loadCommunityChatRecipients();
+});
 $("communityChatForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const input=$("communityChatInput");
   const content=input.value.trim();
   if(!content||!currentUser)return;
-  if(communityChatMode!=="global"){
-    $("communityChatStatus").textContent="Tsy mbola mandeha ny fandefasana manokana. Alefaso amin’ny Vers global aloha, na andraso ny fanamboarana Supabase.";
+  if(communityChatMode==="member"){
+    $("communityChatStatus").textContent="Mbola tsy mandeha ny Vers membre.";
     return;
   }
   const button=event.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;
   $("communityChatStatus").textContent="Alefa ny hafatra...";
   try{
-    const {error}=await db.from("community_chat_messages").insert({sender_user_id:currentUser.id,content});
+    let error=null;
+    if(communityChatMode==="service"){
+      const isAdmin=currentProfile?.role==="admin";
+      const memberId=isAdmin?$("communityChatMemberSelect")?.value:currentUser.id;
+      if(!memberId)throw new Error("Safidio aloha ny mpikambana hamaliana.");
+      const result=await db.from("community_service_messages").insert({
+        member_user_id:memberId,
+        sender_user_id:currentUser.id,
+        content
+      });
+      error=result.error;
+    }else{
+      const result=await db.from("community_chat_messages").insert({sender_user_id:currentUser.id,content});
+      error=result.error;
+    }
     if(error)throw error;
     input.value="";
     $("communityChatStatus").textContent="Voaray ny hafatra.";
-    await loadCommunityChat();
+    if(communityChatMode==="service")await loadCommunityServiceChat();
+    else await loadCommunityChat();
   }catch(error){
     $("communityChatStatus").textContent="Tsy tafavoaka ny hafatra: "+(error?.message||String(error));
   }finally{button.disabled=false;}
 });
-
 async function boot(){
   const {data:{user}}=await db.auth.getUser();
   if(!user){document.body.classList.remove("admin-mode");show("authView",true);show("appView",false);show("logoutBtn",false);return;}
