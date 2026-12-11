@@ -1681,7 +1681,7 @@ function setCommunityChatMode(mode){
   const send=$("communityChatForm")?.querySelector('button[type="submit"]');
   if(send)send.disabled=false;
   const imageLabel=$("communityChatImageLabel");
-  if(imageLabel)imageLabel.classList.toggle("hidden",mode!=="service");
+  if(imageLabel)imageLabel.classList.toggle("hidden",mode!=="service"&&mode!=="member");
   if($("communityChatStatus"))$("communityChatStatus").textContent="";
   if(mode==="member"&&$("communityChatFeed"))$("communityChatFeed").innerHTML='<p class="muted">Misafidiana membre iray hanombohana resaka manokana.</p>';
 }
@@ -1707,7 +1707,7 @@ async function loadCommunityMemberChat(){
   }
   feed.innerHTML='<p class="muted">Ampidirina ny resaka manokana...</p>';
   const {data:messages,error}=await db.from("community_chat_messages")
-    .select("id,sender_user_id,recipient_user_id,content,created_at")
+    .select("id,sender_user_id,recipient_user_id,content,image_path,created_at")
     .or("and(sender_user_id.eq."+currentUser.id+",recipient_user_id.eq."+peerId+"),and(sender_user_id.eq."+peerId+",recipient_user_id.eq."+currentUser.id+")")
     .order("created_at",{ascending:true}).limit(100);
   if(error){
@@ -1723,12 +1723,20 @@ async function loadCommunityMemberChat(){
   if(senderError)console.error("Community chat sender names:",senderError.message);
   const names={};
   (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
-  feed.innerHTML=messages.map(row=>{
+  const rendered=await Promise.all(messages.map(async row=>{
+    let imageHtml="";
+    if(row.image_path){
+      const {data:signed,error:signedError}=await db.storage.from("community-service-images").createSignedUrl(row.image_path,3600);
+      if(signed?.signedUrl)imageHtml='<a class="community-service-image-link" href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener"><img class="community-service-image" src="'+esc(signed.signedUrl)+'" alt="Sary nalefa tao amin’ny resaka manokana" loading="lazy"></a>';
+      else console.warn("Member chat image URL:",signedError?.message||"Tsy afaka namorona URL");
+    }
     const mine=row.sender_user_id===currentUser.id;
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
-  }).join("");
+    const body=row.content&&row.content!=="📷 Sary"?'<p>'+esc(row.content)+'</p>':"";
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+'</article>';
+  }));
+  feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
 }
 async function loadCommunityChat(){
@@ -1814,6 +1822,14 @@ function subscribeCommunityChat(){
         if(typeof playLudoIncomingSound==="function")playLudoIncomingSound();
       }
       if(communityChatMode==="global")loadCommunityChat();
+      else if(communityChatMode==="member"){
+        const peerId=$("communityChatMemberSelect")?.value;
+        if(peerId&&incoming&&
+          ((incoming.sender_user_id===currentUser?.id&&incoming.recipient_user_id===peerId)||
+           (incoming.sender_user_id===peerId&&incoming.recipient_user_id===currentUser?.id))){
+          loadCommunityMemberChat();
+        }
+      }
     })
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"community_service_messages"},payload=>{
       const incoming=payload?.new;
@@ -1874,8 +1890,8 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
       $("communityChatStatus").textContent="Mihoatra ny 5 MB ny sary. Ahena aloha ny habeny.";
       return;
     }
-    if(communityChatMode!=="service"){
-      $("communityChatStatus").textContent="Ao amin’ny Vers service ihany no azo andefasana sary.";
+    if(communityChatMode!=="service"&&communityChatMode!=="member"){
+      $("communityChatStatus").textContent="Ao amin’ny Vers membre na Vers service ihany no azo andefasana sary.";
       return;
     }
   }
@@ -1904,10 +1920,18 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
       error=result.error;
     }else{
       const recipientId=communityChatMode==="member"?$("communityChatMemberSelect")?.value:null;
+      let imagePath=null;
+      if(communityChatMode==="member"&&imageFile){
+        const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif" })[imageFile.type];
+        imagePath="member-chat/"+currentUser.id+"/"+recipientId+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await db.storage.from("community-service-images").upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
+        if(uploadError)throw uploadError;
+      }
       const result=await db.from("community_chat_messages").insert({
         sender_user_id:currentUser.id,
         recipient_user_id:recipientId,
-        content
+        content:content||(imagePath?"📷 Sary":""),
+        image_path:imagePath
       });
       error=result.error;
     }
