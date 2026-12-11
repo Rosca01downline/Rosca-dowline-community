@@ -416,7 +416,7 @@
 
 
 /* Admin accounts: keep the dashboard focused on member management only. */
-body.admin-mode #appView > :not(.welcome):not(#adminView) {
+body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPanel) {
   display: none !important;
 }
 
