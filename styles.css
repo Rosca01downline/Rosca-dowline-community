@@ -704,3 +704,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 
 /* Soratra SC mainty eo amin'ny bokotra Fanorina */
 .fanorina-card .ludo-header-balance{color:#000!important;}
+
+
+/* Images in private community service messages */
+.community-chat-image-label{display:grid;gap:6px;padding:10px;border:1px dashed #9aa7b8;border-radius:10px;font-weight:700;cursor:pointer}
+.community-chat-image-label input{max-width:100%;margin-top:5px}
+.community-service-image-link{display:block;margin-top:8px;max-width:min(100%,360px)}
+.community-service-image{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:12px;border:1px solid #d8dee8}
