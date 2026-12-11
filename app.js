@@ -1679,10 +1679,11 @@ function setCommunityChatMode(mode){
   else if(mode==="global")note.textContent="Hita sy azon’ny mpikambana rehetra vakina ny hafatra.";
   else note.textContent=isAdmin?"Safidio ny mpikambana handraisana sy hamaliana ny hafany.":"Alefaso eto ny hafatrao; ny Admin ihany no afaka mamaky sy mamaly azy.";
   const send=$("communityChatForm")?.querySelector('button[type="submit"]');
-  if(send)send.disabled=mode==="member";
+  if(send)send.disabled=false;
   const imageLabel=$("communityChatImageLabel");
   if(imageLabel)imageLabel.classList.toggle("hidden",mode!=="service");
-  if($("communityChatStatus"))$("communityChatStatus").textContent=mode==="member"?"Mbola tsy mandeha ny Vers membre.":"";
+  if($("communityChatStatus"))$("communityChatStatus").textContent="";
+  if(mode==="member"&&$("communityChatFeed"))$("communityChatFeed").innerHTML='<p class="muted">Misafidiana membre iray hanombohana resaka manokana.</p>';
 }
 document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener("click",async()=>{
   const mode=btn.dataset.chatMode;
@@ -1694,7 +1695,42 @@ document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener(
 $("communityChatSearch")?.addEventListener("input",renderCommunityChatRecipients);
 $("communityChatMemberSelect")?.addEventListener("change",()=>{
   if(communityChatMode==="service")loadCommunityServiceChat();
+  else if(communityChatMode==="member")loadCommunityMemberChat();
 });
+async function loadCommunityMemberChat(){
+  const feed=$("communityChatFeed");
+  const peerId=$("communityChatMemberSelect")?.value;
+  if(!feed||!currentUser)return;
+  if(!peerId){
+    feed.innerHTML='<p class="muted">Safidio aloha ny membre hiresahana.</p>';
+    return;
+  }
+  feed.innerHTML='<p class="muted">Ampidirina ny resaka manokana...</p>';
+  const {data:messages,error}=await db.from("community_chat_messages")
+    .select("id,sender_user_id,recipient_user_id,content,created_at")
+    .or("and(sender_user_id.eq."+currentUser.id+",recipient_user_id.eq."+peerId+"),and(sender_user_id.eq."+peerId+",recipient_user_id.eq."+currentUser.id+")")
+    .order("created_at",{ascending:true}).limit(100);
+  if(error){
+    feed.innerHTML='<p class="error">Tsy afaka mamaky ny resaka: '+esc(error.message)+'</p>';
+    return;
+  }
+  if(!messages?.length){
+    feed.innerHTML='<p class="muted">Mbola tsy misy hafatra amin’ity membre ity. Atombohy ny resaka!</p>';
+    return;
+  }
+  const ids=[...new Set(messages.map(row=>row.sender_user_id).filter(Boolean))];
+  const {data:senders,error:senderError}=await db.rpc("community_chat_sender_names",{p_sender_user_ids:ids});
+  if(senderError)console.error("Community chat sender names:",senderError.message);
+  const names={};
+  (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
+  feed.innerHTML=messages.map(row=>{
+    const mine=row.sender_user_id===currentUser.id;
+    const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
+    const time=row.created_at?new Date(row.created_at).toLocaleString():"";
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
+  }).join("");
+  feed.scrollTop=feed.scrollHeight;
+}
 async function loadCommunityChat(){
   const feed=$("communityChatFeed");
   if(!feed||!currentUser)return;
@@ -1811,6 +1847,7 @@ $("closeCommunityChatBtn")?.addEventListener("click",()=>{
 $("communityChatRefreshBtn")?.addEventListener("click",()=>{
   if(communityChatMode==="service")loadCommunityServiceChat();
   else if(communityChatMode==="global")loadCommunityChat();
+  else if(communityChatMode==="member")loadCommunityMemberChat();
   else loadCommunityChatRecipients();
 });
 $("communityChatImage")?.addEventListener("change",()=>{
@@ -1824,8 +1861,8 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
   const content=input.value.trim();
   const imageFile=$("communityChatImage")?.files?.[0]||null;
   if(!content&&!imageFile||!currentUser)return;
-  if(communityChatMode==="member"){
-    $("communityChatStatus").textContent="Mbola tsy mandeha ny Vers membre.";
+  if(communityChatMode==="member"&&!$("communityChatMemberSelect")?.value){
+    $("communityChatStatus").textContent="Safidio aloha ny membre handefasana hafatra.";
     return;
   }
   if(imageFile){
@@ -1866,7 +1903,12 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
       });
       error=result.error;
     }else{
-      const result=await db.from("community_chat_messages").insert({sender_user_id:currentUser.id,content});
+      const recipientId=communityChatMode==="member"?$("communityChatMemberSelect")?.value:null;
+      const result=await db.from("community_chat_messages").insert({
+        sender_user_id:currentUser.id,
+        recipient_user_id:recipientId,
+        content
+      });
       error=result.error;
     }
     if(error)throw error;
@@ -1875,6 +1917,7 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
     if($("communityChatImagePreview"))$("communityChatImagePreview").textContent="";
     $("communityChatStatus").textContent=imageFile?"Voaray ny sary.":"Voaray ny hafatra.";
     if(communityChatMode==="service")await loadCommunityServiceChat();
+    else if(communityChatMode==="member")await loadCommunityMemberChat();
     else await loadCommunityChat();
   }catch(error){
     $("communityChatStatus").textContent="Tsy tafavoaka ny hafatra: "+(error?.message||String(error));
