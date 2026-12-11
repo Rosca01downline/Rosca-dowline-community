@@ -170,8 +170,8 @@ async function fanorinaLoadChat(){
       giftCode.disabled=!canSend||!(catalog||[]).length;
     }
     if(giftButton)giftButton.disabled=!canSend||!giftRecipient?.value||!giftCode?.value;
-    if(giftRecipient&&!giftRecipient.dataset.bound){giftRecipient.addEventListener("change",()=>{if(giftButton)giftButton.disabled=!giftRecipient.value||!giftCode?.value||!canSend;});giftRecipient.dataset.bound="1";}
-    if(giftCode&&!giftCode.dataset.bound){giftCode.addEventListener("change",()=>{if(giftButton)giftButton.disabled=!giftRecipient?.value||!giftCode.value||!canSend;});giftCode.dataset.bound="1";}
+    if(giftRecipient&&!giftRecipient.dataset.bound){giftRecipient.addEventListener("change",()=>{if(giftButton)giftButton.disabled=giftRecipient.disabled||giftCode?.disabled||!giftRecipient.value||!giftCode?.value;});giftRecipient.dataset.bound="1";}
+    if(giftCode&&!giftCode.dataset.bound){giftCode.addEventListener("change",()=>{if(giftButton)giftButton.disabled=giftRecipient?.disabled||giftCode.disabled||!giftRecipient?.value||!giftCode.value;});giftCode.dataset.bound="1";}
     const names=new Map((players||[]).map(p=>[p.member_id,p.members?.full_name||"Membre"]));
     const giftNames=new Map((catalog||[]).map(g=>[g.gift_code,g]));
     const timeline=[
