@@ -1678,8 +1678,9 @@ async function loadCommunityChat(){
   const ids=[...new Set((messages||[]).map(row=>row.sender_user_id).filter(Boolean))];
   let names={};
   if(ids.length){
-    const {data:profiles}=await db.from("profiles").select("id,full_name").in("id",ids);
-    (profiles||[]).forEach(profile=>{names[profile.id]=profile.full_name||"Mpikambana";});
+    const {data:senders,error:senderError}=await db.rpc("community_chat_sender_names",{p_sender_user_ids:ids});
+    if(senderError)console.error("Community chat sender names:",senderError.message);
+    (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
   }
   if(!messages?.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
