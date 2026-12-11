@@ -700,3 +700,7 @@ body.admin-mode #appView > :not(.welcome):not(#adminView) {
 /* Fanorina: conceal the board until a complete online room is active. */
 .fanorina-board-wrap[hidden],#fanorinaLegend[hidden],.fanorina-help[hidden]{display:none!important}
 
+
+
+/* Soratra SC mainty eo amin'ny bokotra Fanorina */
+.fanorina-card .ludo-header-balance{color:#000!important;}
