@@ -7,6 +7,26 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
 const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
 const msg = (id, text, error=false) => { $(id).textContent=text; $(id).classList.toggle("error",error); };
+// Admin Service inbox: delegated handler so it remains active if the dashboard is rendered later.
+document.addEventListener("click",async(event)=>{
+  const button=event.target.closest("#adminServiceInboxBtn");
+  if(!button)return;
+  event.preventDefault();
+  const panel=$("communityChatPanel");
+  if(!panel){console.error("communityChatPanel tsy hita ao amin'ny HTML.");return;}
+  panel.classList.remove("hidden");
+  button.disabled=true;
+  try{
+    await loadCommunityChatRecipients();
+    setCommunityChatMode("service");
+    await loadCommunityServiceChat();
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){
+    const status=$("communityChatStatus");
+    if(status)status.textContent="Tsy afaka manokatra ny Boîte de réception Service: "+(error?.message||error);
+    console.error("Admin Service inbox:",error);
+  }finally{button.disabled=false;}
+});
 
 const memberPageAwayClass = "member-page-away";
 let activeMemberPage = null;
@@ -1764,13 +1784,7 @@ function subscribeCommunityChat(){
       }
     }).subscribe();
 }
-$("adminServiceInboxBtn")?.addEventListener("click",async()=>{
-  show("communityChatPanel",true);
-  await loadCommunityChatRecipients();
-  setCommunityChatMode("service");
-  await loadCommunityServiceChat();
-  $("communityChatPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
-});
+
 $("communityChatCard")?.addEventListener("click",async()=>{
   communityChatUnreadCount=0;updateCommunityChatBadge();
   if(currentProfile?.role==="admin")show("communityChatPanel",true);
