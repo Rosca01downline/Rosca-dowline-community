@@ -390,17 +390,10 @@ function fanorinaRenderPlayerLegend(){
 }
 async function fanorinaLoadPlayerStatuses(){
   if(!fanorinaRoomId)return;
-  const {data,error}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,participation_status,members(full_name)").eq("room_id",fanorinaRoomId);
+  const {data,error}=await db.rpc("fanorina_get_room_players",{p_room_id:fanorinaRoomId});
   if(error)throw error;
-  fanorinaPlayerCache=data||[];
+  fanorinaPlayerCache=(data||[]).map(p=>({...p,members:{full_name:p.full_name||null}}));
   const ids=fanorinaPlayerCache.map(p=>p.member_id).filter(Boolean);
-  // Maka mivantana ny anaran'ny mpikambana amin'ny member_id, raha tsy tafaverina ny nested relation.
-  const {data:memberRows,error:memberRowsError}=ids.length?await db.from("members").select("id,full_name").in("id",ids):{data:[],error:null};
-  if(memberRowsError)console.warn("Fanorina player names:",memberRowsError.message);
-  else{
-    const memberNames=new Map((memberRows||[]).map(m=>[m.id,m.full_name]));
-    fanorinaPlayerCache=fanorinaPlayerCache.map(p=>({...p,members:{...(p.members||{}),full_name:memberNames.get(p.member_id)||p.members?.full_name||null}}));
-  }
   const {data:wallets,error:walletError}=ids.length?await db.from("ludo_virtual_balances").select("member_id,balance_sc").in("member_id",ids):{data:[],error:null};
   if(walletError)console.warn("Fanorina player balances:",walletError.message);
   fanorinaPlayerBalances={};(wallets||[]).forEach(w=>{fanorinaPlayerBalances[w.member_id]=Number(w.balance_sc||0);});
