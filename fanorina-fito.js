@@ -71,7 +71,7 @@ function render(){
  ns.querySelectorAll("[data-node]").forEach(el=>{
    el.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();clickNode(Number(el.getAttribute("data-node")));});
  });
- $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
+ if(typeof fanorinaRenderPlayerLegend==="function"&&fanorinaPlayerCache.length)fanorinaRenderPlayerLegend();else $("fanorinaLegend").innerHTML=Array.from({length:count},(_,i)=>'<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[i]+'"></i> Mpilalao '+(i+1)+' · '+alive[i]+' vato</span>').join("");
 }
 function begin(){
  if(!fanorinaStartingOnline||!fanorinaRoomId||fanorinaRoomStatus!=="playing"){status("Tsy afaka milalao raha tsy misy room ONLINE feno.");return;}
@@ -219,6 +219,8 @@ $("fanorinaSendGiftBtn")?.addEventListener("click",async()=>{
     if(msg)msg.textContent="Voaray ny cadeau! "+Number(transfer?.charged_sc||0).toLocaleString()+" SC no nalaina · "+Number(transfer?.recipient_sc||0).toLocaleString()+" SC azon’ny mpandray.";
     $("fanorinaGiftCode").value="";
     await fanorinaLoadChat();
+    await fanorinaLoadPlayerStatuses();
+    await fanorinaRefreshDashboardBalance();
   }catch(error){
     if(msg)msg.textContent="Tsy tafavoaka ny cadeau: "+(error.message||String(error));
   }finally{
@@ -376,15 +378,29 @@ async function fanorinaPersistMove(actorSeat,nextSeat,selectedPosition,moveType,
   }finally{fanorinaSaving=false;}
 }
 let fanorinaPlayerCache=[];
+let fanorinaPlayerBalances={};
+function fanorinaFormatSC(value){return Number(value||0).toLocaleString("fr-FR")+" SC";}
+function fanorinaRenderPlayerLegend(){
+ const legend=$("fanorinaLegend");if(!legend)return;
+ const sorted=[...fanorinaPlayerCache].sort((a,b)=>a.seat_number-b.seat_number);
+ legend.innerHTML=sorted.map(p=>{
+  const s=p.participation_status||"active",seat=Number(p.seat_number),balance=fanorinaPlayerBalances[p.member_id];
+  return '<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[seat-1]+'"></i> <strong>'+fanorinaEscape(p.members?.full_name||("Mpilalao "+seat))+'</strong> · '+(s==="paused"?"PAUSE":s==="off"?"OFF":"ACTIVE")+'<br><small>🪙 '+(balance==null?"—":fanorinaFormatSC(balance))+'</small></span>';
+ }).join("");
+}
 async function fanorinaLoadPlayerStatuses(){
   if(!fanorinaRoomId)return;
   const {data,error}=await db.from("fanorina_room_players").select("room_id,member_id,seat_number,participation_status,members(full_name)").eq("room_id",fanorinaRoomId);
   if(error)throw error;
   fanorinaPlayerCache=data||[];
+  const ids=fanorinaPlayerCache.map(p=>p.member_id).filter(Boolean);
+  const {data:wallets,error:walletError}=ids.length?await db.from("ludo_virtual_balances").select("member_id,balance_sc").in("member_id",ids):{data:[],error:null};
+  if(walletError)console.warn("Fanorina player balances:",walletError.message);
+  fanorinaPlayerBalances={};(wallets||[]).forEach(w=>{fanorinaPlayerBalances[w.member_id]=Number(w.balance_sc||0);});
   fanorinaPlayerStatuses=Array(count).fill("active");
   fanorinaPlayerCache.forEach(p=>{const i=Number(p.seat_number)-1;if(i>=0&&i<count)fanorinaPlayerStatuses[i]=p.participation_status||"active";if(p.member_id===currentFanorinaMemberId)fanorinaOwnStatus=p.participation_status||"active";});
   fanorinaRenderStatusControls();
-  const legend=$("fanorinaLegend");if(legend)legend.innerHTML=fanorinaPlayerCache.sort((a,b)=>a.seat_number-b.seat_number).map(p=>{const s=p.participation_status||"active";return '<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[p.seat_number-1]+'"></i> '+fanorinaEscape(p.members?.full_name||("Mpilalao "+p.seat_number))+' · '+(s==="paused"?"PAUSE":s==="off"?"OFF":"ACTIVE")+'</span>';}).join("");
+  fanorinaRenderPlayerLegend();
 }
 function fanorinaRenderStatusControls(){
  const wrap=$("fanorinaParticipationControls");if(wrap)wrap.hidden=!fanorinaOnline;
@@ -497,12 +513,27 @@ document.addEventListener("click",e=>{
 
 const fanorinaStartButton=$("fanorinaStart");
 if(fanorinaStartButton){fanorinaStartButton.disabled=true;fanorinaStartButton.hidden=true;}
+async function fanorinaRefreshDashboardBalance(){
+ const host=$("fanorinaCardBalance");if(!host)return;
+ try{
+  const {data:{user},error}=await db.auth.getUser();if(error)throw error;
+  if(!user){host.textContent="Solde SC : —";return;}
+  const {data:member,error:memberError}=await db.from("members").select("id").eq("auth_user_id",user.id).maybeSingle();
+  if(memberError)throw memberError;
+  if(!member){host.textContent="Solde SC : —";return;}
+  const {data:wallet,error:walletError}=await db.from("ludo_virtual_balances").select("balance_sc").eq("member_id",member.id).maybeSingle();
+  if(walletError)throw walletError;
+  host.textContent="🪙 Solde : "+fanorinaFormatSC(wallet?.balance_sc||0);
+ }catch(error){host.textContent="Solde SC : —";console.warn("Fanorina dashboard balance:",error.message||error);}
+}
+fanorinaRefreshDashboardBalance();
 // Delegate the dashboard card click so it still works after app view rendering.
 document.addEventListener("click",e=>{
   const card=e.target.closest?.("#fanorinaCard");
   if(!card)return;
   e.preventDefault();
   $("fanorinaPanel").classList.remove("hidden");
+  fanorinaRefreshDashboardBalance();
   if(!fanorinaOnline)status("Mba hilalaovana dia mamoròna room na midira room. Miandrasa mpilalao hafa.");
   $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
