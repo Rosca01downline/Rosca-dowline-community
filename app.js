@@ -1713,7 +1713,7 @@ $("communityChatCard")?.addEventListener("click",async()=>{
   if(currentProfile?.role==="admin")show("communityChatPanel",true);
   else openMemberPage("communityChatPanel");
   await loadCommunityChatRecipients();
-  setCommunityChatMode("member");
+  setCommunityChatMode("global");
   await loadCommunityChat();
   $("communityChatPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
 });
