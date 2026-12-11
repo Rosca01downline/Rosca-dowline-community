@@ -132,45 +132,100 @@ async function fanorinaCloseChatChannel(){
 }
 async function fanorinaLoadChat(){
   const feed=$("fanorinaChatFeed"),input=$("fanorinaChatInput"),send=$("fanorinaChatForm")?.querySelector('button[type="submit"]');
+  const giftRecipient=$("fanorinaGiftRecipient"),giftCode=$("fanorinaGiftCode"),giftButton=$("fanorinaSendGiftBtn");
   if(!feed)return;
   const accordion=$("fanorinaChatAccordion");if(fanorinaRoomId&&accordion)accordion.open=true;
   if(!fanorinaRoomId||!["waiting","playing"].includes(fanorinaRoomStatus)){
     await fanorinaCloseChatChannel();
     feed.innerHTML='<p class="muted">Midira room aloha vao afaka mi-chat.</p>';
     if(input)input.disabled=true;if(send)send.disabled=true;
+    if(giftRecipient)giftRecipient.disabled=true;if(giftCode)giftCode.disabled=true;if(giftButton)giftButton.disabled=true;
     return;
   }
   try{
     const roomId=fanorinaRoomId;
     const member=await fanorinaMember();
-    const [{data:players,error:playersError},{data:messages,error:messagesError}]=await Promise.all([
+    const [{data:players,error:playersError},{data:messages,error:messagesError},{data:gifts,error:giftsError},{data:catalog,error:catalogError}]=await Promise.all([
       db.from("fanorina_room_players").select("member_id,participation_status,members(full_name)").eq("room_id",roomId),
-      db.from("fanorina_chat_messages").select("id,sender_member_id,content,created_at").eq("room_id",roomId).order("created_at",{ascending:true}).limit(100)
+      db.from("fanorina_chat_messages").select("id,sender_member_id,content,created_at").eq("room_id",roomId).order("created_at",{ascending:true}).limit(100),
+      db.from("fanorina_chat_gift_events").select("id,sender_member_id,recipient_member_id,gift_code,created_at").eq("room_id",roomId).order("created_at",{ascending:true}).limit(100),
+      db.from("ludo_gift_catalog").select("gift_code,gift_name,price_sc").eq("active",true).order("price_sc",{ascending:true})
     ]);
-    if(playersError)throw playersError;if(messagesError)throw messagesError;
+    if(playersError)throw playersError;if(messagesError)throw messagesError;if(giftsError)throw giftsError;if(catalogError)throw catalogError;
     if(fanorinaRoomId!==roomId)return;
     const own=players.find(p=>p.member_id===member.id);
     if(own)fanorinaOwnStatus=own.participation_status||"active";
     const canSend=!!own&&fanorinaOwnStatus==="active";
     if(input)input.disabled=!canSend;if(send)send.disabled=!canSend;
+    if(giftRecipient){
+      const selected=giftRecipient.value;
+      giftRecipient.innerHTML='<option value="">Safidio ny mpilalao...</option>'+(players||[]).filter(p=>p.member_id!==member.id&&p.participation_status!=="off").map(p=>'<option value="'+p.member_id+'">'+fanorinaEscape(p.members?.full_name||"Mpilalao")+'</option>').join("");
+      if(selected&&[...giftRecipient.options].some(o=>o.value===selected))giftRecipient.value=selected;
+      giftRecipient.disabled=!canSend||!(players||[]).some(p=>p.member_id!==member.id&&p.participation_status!=="off");
+    }
+    if(giftCode){
+      const selected=giftCode.value;
+      giftCode.innerHTML='<option value="">Safidio ny cadeau...</option>'+(catalog||[]).map(g=>'<option value="'+fanorinaEscape(g.gift_code)+'">'+fanorinaEscape(g.gift_name)+' · '+Number(g.price_sc).toLocaleString()+' SC</option>').join("");
+      if(selected&&[...giftCode.options].some(o=>o.value===selected))giftCode.value=selected;
+      giftCode.disabled=!canSend||!(catalog||[]).length;
+    }
+    if(giftButton)giftButton.disabled=!canSend||!giftRecipient?.value||!giftCode?.value;
+    if(giftRecipient&&!giftRecipient.dataset.bound){giftRecipient.addEventListener("change",()=>{if(giftButton)giftButton.disabled=!giftRecipient.value||!giftCode?.value||!canSend;});giftRecipient.dataset.bound="1";}
+    if(giftCode&&!giftCode.dataset.bound){giftCode.addEventListener("change",()=>{if(giftButton)giftButton.disabled=!giftRecipient?.value||!giftCode.value||!canSend;});giftCode.dataset.bound="1";}
     const names=new Map((players||[]).map(p=>[p.member_id,p.members?.full_name||"Membre"]));
-    feed.innerHTML=(messages||[]).length?(messages||[]).map(m=>{
-      const date=m.created_at?new Date(m.created_at).toLocaleString():"";
-      return '<article class="ludo-chat-item"><strong>'+fanorinaEscape(names.get(m.sender_member_id)||"Membre")+'</strong><p>'+fanorinaEscape(m.content)+'</p><small>'+fanorinaEscape(date)+'</small></article>';
-    }).join(""):'<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
+    const giftNames=new Map((catalog||[]).map(g=>[g.gift_code,g]));
+    const timeline=[
+      ...(messages||[]).map(m=>({...m,_kind:"message"})),
+      ...(gifts||[]).map(g=>({...g,_kind:"gift"}))
+    ].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
+    feed.innerHTML=timeline.length?timeline.map(item=>{
+      const date=item.created_at?new Date(item.created_at).toLocaleString():"";
+      if(item._kind==="gift"){
+        const gift=giftNames.get(item.gift_code);
+        const giftName=gift?.gift_name||item.gift_code;
+        const price=gift?Number(gift.price_sc).toLocaleString()+" SC":"";
+        return '<article class="ludo-chat-item fanorina-chat-gift"><strong>🎁 '+fanorinaEscape(names.get(item.sender_member_id)||"Membre")+'</strong><p>nandefa <strong>'+fanorinaEscape(giftName)+'</strong> ho an’i <strong>'+fanorinaEscape(names.get(item.recipient_member_id)||"Membre")+'</strong> '+(price?'· '+price:'')+'</p><small>'+fanorinaEscape(date)+'</small></article>';
+      }
+      return '<article class="ludo-chat-item"><strong>'+fanorinaEscape(names.get(item.sender_member_id)||"Membre")+'</strong><p>'+fanorinaEscape(item.content)+'</p><small>'+fanorinaEscape(date)+'</small></article>';
+    }).join(""):'<p class="muted">Mbola tsy misy hafatra na cadeau. Atombohy ny resaka!</p>';
     feed.scrollTop=feed.scrollHeight;
     if(fanorinaChatChannelRoomId!==roomId){
       await fanorinaCloseChatChannel();
       fanorinaChatChannel=db.channel("fanorina-chat-"+roomId)
-        .on("postgres_changes",{event:"INSERT",schema:"public",table:"fanorina_chat_messages",filter:"room_id=eq."+roomId},payload=>{
-          if(fanorinaRoomId===roomId)fanorinaLoadChat();
-        }).subscribe();
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"fanorina_chat_messages",filter:"room_id=eq."+roomId},()=>{if(fanorinaRoomId===roomId)fanorinaLoadChat();})
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"fanorina_chat_gift_events",filter:"room_id=eq."+roomId},()=>{if(fanorinaRoomId===roomId)fanorinaLoadChat();})
+        .subscribe();
       fanorinaChatChannelRoomId=roomId;
     }
   }catch(error){
     feed.innerHTML='<p class="muted">Tsy afaka nampiditra ny chat: '+fanorinaEscape(error.message||String(error))+'</p>';
   }
 }
+$("fanorinaSendGiftBtn")?.addEventListener("click",async()=>{
+  const recipient=$("fanorinaGiftRecipient")?.value;
+  const gift=$("fanorinaGiftCode")?.value;
+  const button=$("fanorinaSendGiftBtn"),msg=$("fanorinaGiftMsg");
+  if(!fanorinaRoomId||!recipient||!gift)return;
+  button.disabled=true;
+  if(msg)msg.textContent="Alefa ny cadeau...";
+  try{
+    const {data,error}=await db.rpc("send_fanorina_virtual_gift",{
+      p_room_id:fanorinaRoomId,
+      p_recipient_member_id:recipient,
+      p_gift_code:gift
+    });
+    if(error)throw error;
+    const transfer=Array.isArray(data)?data[0]:data;
+    if(msg)msg.textContent="Voaray ny cadeau! "+Number(transfer?.charged_sc||0).toLocaleString()+" SC no nalaina · "+Number(transfer?.recipient_sc||0).toLocaleString()+" SC azon’ny mpandray.";
+    $("fanorinaGiftCode").value="";
+    await fanorinaLoadChat();
+  }catch(error){
+    if(msg)msg.textContent="Tsy tafavoaka ny cadeau: "+(error.message||String(error));
+  }finally{
+    button.disabled=false;
+    await fanorinaLoadChat();
+  }
+});
 $("fanorinaChatForm")?.addEventListener("submit",async e=>{
   e.preventDefault();
   const content=$("fanorinaChatInput").value.trim();
