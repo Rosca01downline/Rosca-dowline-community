@@ -1887,6 +1887,7 @@ $("communityChatRefreshBtn")?.addEventListener("click",()=>{
 });
 let communityChatRecorder=null,communityChatAudioChunks=[],communityChatAudioBlob=null,communityChatAudioUrl=null,communityChatRecordTimer=null;
 let communityChatVideoRecorder=null,communityChatVideoChunks=[],communityChatVideoBlob=null,communityChatVideoUrl=null,communityChatVideoRecordTimer=null;
+let communityChatVideoFacing="environment",communityChatVideoStream=null,communityChatVideoTrack=null,communityChatVideoFlash=false;
 let communityChatCameraStream=null,communityChatCameraFacing="environment",communityChatCameraTrack=null,communityChatCameraFlash=false,communityChatCapturedImageFile=null;
 function clearCommunityChatAudio(){
   if(communityChatAudioUrl){URL.revokeObjectURL(communityChatAudioUrl);communityChatAudioUrl=null;}
@@ -1960,6 +1961,11 @@ function clearCommunityChatVideo(){
   communityChatVideoBlob=null;
   const preview=$("communityChatVideoPreview");
   if(preview){preview.pause();preview.srcObject=null;preview.removeAttribute("src");preview.load();preview.classList.add("hidden");}
+  if(communityChatVideoStream){communityChatVideoStream.getTracks().forEach(track=>track.stop());communityChatVideoStream=null;}
+  communityChatVideoTrack=null;
+  communityChatVideoFlash=false;
+  const flashButton=$("communityChatVideoFlashBtn");
+  if(flashButton){flashButton.disabled=true;flashButton.textContent="⚡ Flash: OFF";}
   const clear=$("communityChatVideoClearBtn");
   if(clear)clear.classList.add("hidden");
   const status=$("communityChatVideoStatus");
@@ -1979,7 +1985,14 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
   }
   try{
     clearCommunityChatVideo();
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}}});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:communityChatVideoFacing},width:{ideal:640},height:{ideal:480}}});
+    communityChatVideoStream=stream;
+    communityChatVideoTrack=stream.getVideoTracks()[0]||null;
+    const videoCaps=communityChatVideoTrack?.getCapabilities?.()||{};
+    const videoFlashButton=$("communityChatVideoFlashBtn");
+    if(videoFlashButton){videoFlashButton.disabled=communityChatVideoFacing!=="environment"||!videoCaps.torch;videoFlashButton.textContent="⚡ Flash: OFF";}
+    const switchButton=$("communityChatVideoSwitchBtn");
+    if(switchButton)switchButton.textContent="🔄 Caméra "+(communityChatVideoFacing==="environment"?"arrière":"avant");
     const livePreview=$("communityChatVideoPreview");
     if(livePreview){
       livePreview.pause();
@@ -2002,6 +2015,9 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
     };
     communityChatVideoRecorder.onstop=()=>{
       stream.getTracks().forEach(track=>track.stop());
+      communityChatVideoStream=null;communityChatVideoTrack=null;communityChatVideoFlash=false;
+      const flashButton=$("communityChatVideoFlashBtn");
+      if(flashButton){flashButton.disabled=true;flashButton.textContent="⚡ Flash: OFF";}
       const livePreview=$("communityChatVideoPreview");
       if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.muted=false;}
       const type=communityChatVideoRecorder.mimeType||communityChatVideoChunks[0]?.type||"video/webm";
@@ -2032,6 +2048,30 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
     communityChatVideoRecordTimer=setTimeout(()=>stopCommunityChatVideoRecording(),60000);
   }catch(error){
     if(status)status.textContent="Tsy afaka mampiasa caméra/microphone: "+(error?.message||String(error));
+  }
+});
+$("communityChatVideoSwitchBtn")?.addEventListener("click",()=>{
+  if(communityChatVideoRecorder&&communityChatVideoRecorder.state==="recording"){
+    $("communityChatVideoStatus").textContent="Atsaharo aloha ny fakana video vao hanova caméra.";
+    return;
+  }
+  communityChatVideoFacing=communityChatVideoFacing==="environment"?"user":"environment";
+  $("communityChatVideoSwitchBtn").textContent="🔄 Caméra "+(communityChatVideoFacing==="environment"?"arrière":"avant");
+  $("communityChatVideoFlashBtn").disabled=true;
+  $("communityChatVideoFlashBtn").textContent="⚡ Flash: OFF";
+  $("communityChatVideoStatus").textContent="Caméra "+(communityChatVideoFacing==="environment"?"arrière":"avant")+" no hofidiana amin’ny fakana video manaraka.";
+});
+$("communityChatVideoFlashBtn")?.addEventListener("click",async()=>{
+  if(!communityChatVideoTrack)return;
+  const caps=communityChatVideoTrack.getCapabilities?.()||{};
+  if(!caps.torch)return;
+  try{
+    communityChatVideoFlash=!communityChatVideoFlash;
+    await communityChatVideoTrack.applyConstraints({advanced:[{torch:communityChatVideoFlash}]});
+    $("communityChatVideoFlashBtn").textContent="⚡ Flash: "+(communityChatVideoFlash?"ON":"OFF");
+  }catch(error){
+    communityChatVideoFlash=false;
+    $("communityChatVideoStatus").textContent="Tsy afaka mampiasa flash amin’ity caméra ity.";
   }
 });
 $("communityChatVideoClearBtn")?.addEventListener("click",clearCommunityChatVideo);
