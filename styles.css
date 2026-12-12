@@ -805,3 +805,57 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-call-video-area.hidden{display:none!important}
 .community-chat-call-video-area video{width:100%;min-width:0;aspect-ratio:3/4;max-height:42vh;object-fit:cover;background:#101820;border-radius:12px}
 @media(max-width:420px){.community-chat-call-video-area{grid-template-columns:1fr 1fr}.community-chat-call-video-area video{max-height:34vh}}
+
+
+/* Keep all six member-chat media icons on one compact row */
+.community-chat-media-icons{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:start;
+  gap:7px;
+  width:100%;
+}
+.community-chat-media-icons>.community-chat-media-icon,
+.community-chat-media-icons>.community-chat-camera-tools,
+.community-chat-media-icons>.community-chat-audio-tools,
+.community-chat-media-icons>.community-chat-video-tools{
+  min-width:0!important;
+}
+.community-chat-media-icons>.community-chat-media-icon{
+  width:100%!important;
+  min-width:0!important;
+  height:44px;
+  padding:0!important;
+  font-size:21px;
+  border-radius:12px;
+}
+.community-chat-media-icons .community-chat-image-label{
+  flex:none!important;
+  width:100%!important;
+}
+.community-chat-media-icons .community-chat-video-tools{
+  display:contents!important;
+  width:auto!important;
+}
+.community-chat-media-icons .community-chat-camera-tools{
+  display:contents;
+}
+.community-chat-media-icons .community-chat-audio-tools{
+  display:contents;
+}
+.community-chat-media-icons #communityChatCameraPanel,
+.community-chat-media-icons #communityChatCapturedPreview,
+.community-chat-media-icons #communityChatImagePreview,
+.community-chat-media-icons #communityChatAudioStatus,
+.community-chat-media-icons #communityChatAudioPreview,
+.community-chat-media-icons #communityChatVideoPanel{
+  grid-column:1/-1;
+  width:100%;
+}
+.community-chat-media-icons .community-chat-video-panel{
+  grid-column:1/-1;
+}
+@media(max-width:360px){
+  .community-chat-media-icons{gap:5px}
+  .community-chat-media-icons>.community-chat-media-icon{height:40px;font-size:19px}
+}
