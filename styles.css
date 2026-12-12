@@ -718,3 +718,11 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-audio-tools button{width:100%}
 .community-chat-audio{display:block;width:min(100%,340px);max-width:100%;margin-top:8px}
 .community-chat-video{display:block;width:min(100%,420px);max-width:100%;max-height:360px;margin-top:8px;border-radius:12px;background:#111;border:1px solid #d8dee8}
+
+
+/* Member chat camera capture controls */
+.community-chat-camera-tools{display:grid;gap:8px;width:100%;padding:10px;border:1px dashed #9aa7b8;border-radius:10px}
+.community-chat-camera-live{display:block;width:100%;max-height:360px;object-fit:contain;background:#111;border-radius:10px}
+.community-chat-camera-actions{display:flex;flex-wrap:wrap;gap:7px}
+.community-chat-camera-actions button{flex:1 1 130px}
+.community-chat-captured-preview{display:block;width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:10px;margin-top:8px}
