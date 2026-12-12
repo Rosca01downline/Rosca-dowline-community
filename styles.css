@@ -758,3 +758,5 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-video-panel .community-chat-camera-actions{display:flex;flex-wrap:wrap;gap:7px}
 .community-chat-video-panel .community-chat-camera-actions button{flex:1 1 130px}
 .community-chat-video-panel #communityChatVideoRecordBtn{width:100%}
+
+#communityChatVideoTools.hidden{display:none!important}
