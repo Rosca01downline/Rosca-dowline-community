@@ -897,3 +897,14 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
   grid-row:auto;
   width:100%;
 }
+
+
+/* Community chat unread counters */
+.community-chat-mode button{position:relative;display:inline-flex;align-items:center;gap:6px;justify-content:center;flex-wrap:nowrap}
+.community-chat-unread{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:#dc2626;color:#fff;font-size:11px;font-weight:800;line-height:1;
+  vertical-align:middle;
+}
+.community-chat-unread[hidden]{display:none!important}
