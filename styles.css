@@ -786,3 +786,15 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-video-panel.is-recording-fullscreen .community-chat-camera-actions,
 .community-chat-video-panel.is-recording-fullscreen #communityChatVideoRecordBtn,
 .community-chat-video-panel.is-recording-fullscreen #communityChatVideoStatus{flex-shrink:0}
+
+
+/* Antso audio mivantana — Vers membre ihany */
+.community-chat-call-overlay{position:fixed;inset:0;z-index:100100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,18,30,.78)}
+.community-chat-call-overlay.hidden{display:none!important}
+.community-chat-call-card{width:min(100%,360px);padding:25px 20px;border-radius:20px;background:#fff;text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.35);color:#183044}
+.community-chat-call-symbol{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e7f7ed;color:#16803c;font-size:38px}
+.community-chat-call-card h3{margin:8px 0;font-size:20px}
+.community-chat-call-card p{min-height:24px;margin:10px 0 18px}
+.community-chat-call-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.community-chat-call-actions button{min-width:105px}
+#communityChatCallEndBtn{background:#c62828;color:#fff;border-color:#c62828}
