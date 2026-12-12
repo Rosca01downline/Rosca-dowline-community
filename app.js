@@ -1707,7 +1707,7 @@ async function loadCommunityMemberChat(){
   }
   feed.innerHTML='<p class="muted">Ampidirina ny resaka manokana...</p>';
   const {data:messages,error}=await db.from("community_chat_messages")
-    .select("id,sender_user_id,recipient_user_id,content,image_path,created_at")
+    .select("id,sender_user_id,recipient_user_id,content,image_path,audio_path,created_at")
     .or("and(sender_user_id.eq."+currentUser.id+",recipient_user_id.eq."+peerId+"),and(sender_user_id.eq."+peerId+",recipient_user_id.eq."+currentUser.id+")")
     .order("created_at",{ascending:true}).limit(100);
   if(error){
@@ -1724,17 +1724,22 @@ async function loadCommunityMemberChat(){
   const names={};
   (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
   const rendered=await Promise.all(messages.map(async row=>{
-    let imageHtml="";
+    let imageHtml="",audioHtml="";
     if(row.image_path){
       const {data:signed,error:signedError}=await db.storage.from("community-service-images").createSignedUrl(row.image_path,3600);
       if(signed?.signedUrl)imageHtml='<a class="community-service-image-link" href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener"><img class="community-service-image" src="'+esc(signed.signedUrl)+'" alt="Sary nalefa tao amin’ny resaka manokana" loading="lazy"></a>';
       else console.warn("Member chat image URL:",signedError?.message||"Tsy afaka namorona URL");
     }
+    if(row.audio_path){
+      const {data:signed,error:signedError}=await db.storage.from("community-member-audio").createSignedUrl(row.audio_path,3600);
+      if(signed?.signedUrl)audioHtml='<audio class="community-chat-audio" controls preload="none" src="'+esc(signed.signedUrl)+'"></audio>';
+      else console.warn("Member chat audio URL:",signedError?.message||"Tsy afaka namorona URL");
+    }
     const mine=row.sender_user_id===currentUser.id;
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
-    const body=row.content&&row.content!=="📷 Sary"?'<p>'+esc(row.content)+'</p>':"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+'</article>';
+    const body=row.content&&row.content!=="📷 Sary"&&row.content!=="🎙️ Feo"?'<p>'+esc(row.content)+'</p>':"";
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+'</article>';
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
@@ -1866,6 +1871,74 @@ $("communityChatRefreshBtn")?.addEventListener("click",()=>{
   else if(communityChatMode==="member")loadCommunityMemberChat();
   else loadCommunityChatRecipients();
 });
+let communityChatRecorder=null,communityChatAudioChunks=[],communityChatAudioBlob=null,communityChatAudioUrl=null,communityChatRecordTimer=null;
+function clearCommunityChatAudio(){
+  if(communityChatAudioUrl){URL.revokeObjectURL(communityChatAudioUrl);communityChatAudioUrl=null;}
+  communityChatAudioBlob=null;
+  const preview=$("communityChatAudioPreview");
+  if(preview){preview.pause();preview.removeAttribute("src");preview.load();preview.classList.add("hidden");}
+  const clear=$("communityChatAudioClearBtn");
+  if(clear)clear.classList.add("hidden");
+  const status=$("communityChatAudioStatus");
+  if(status)status.textContent="";
+}
+function stopCommunityChatRecording(){
+  if(communityChatRecordTimer){clearTimeout(communityChatRecordTimer);communityChatRecordTimer=null;}
+  if(communityChatRecorder&&communityChatRecorder.state!=="inactive")communityChatRecorder.stop();
+}
+$("communityChatRecordBtn")?.addEventListener("click",async()=>{
+  const button=$("communityChatRecordBtn"),status=$("communityChatAudioStatus");
+  if(communityChatMode!=="member")return;
+  if(communityChatRecorder&&communityChatRecorder.state==="recording"){
+    stopCommunityChatRecording();
+    return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+    if(status)status.textContent="Tsy tohanan’ity navigateur ity ny enregistrement son.";
+    return;
+  }
+  try{
+    clearCommunityChatAudio();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const candidates=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"];
+    const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported(type))||"";
+    communityChatAudioChunks=[];
+    communityChatRecorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+    communityChatRecorder.ondataavailable=e=>{if(e.data?.size)communityChatAudioChunks.push(e.data);};
+    communityChatRecorder.onerror=()=>{if(status)status.textContent="Nisy olana nandritra ny fandraisam-peo.";stream.getTracks().forEach(track=>track.stop());};
+    communityChatRecorder.onstop=()=>{
+      stream.getTracks().forEach(track=>track.stop());
+      const type=communityChatRecorder.mimeType||communityChatAudioChunks[0]?.type||"audio/webm";
+      const normalized=type.includes("mp4")?"audio/mp4":type.includes("ogg")?"audio/ogg":type.includes("mpeg")?"audio/mpeg":"audio/webm";
+      const blob=new Blob(communityChatAudioChunks,{type:normalized});
+      if(blob.size>10*1024*1024){
+        communityChatAudioBlob=null;
+        if(status)status.textContent="Mihoatra ny 10 MB ny feo. Raketo fohy kokoa azafady.";
+        button.textContent="🎙️ Raketo feo";
+        return;
+      }
+      if(!blob.size){
+        if(status)status.textContent="Tsy nisy feo voarakitra.";
+        button.textContent="🎙️ Raketo feo";
+        return;
+      }
+      communityChatAudioBlob=blob;
+      communityChatAudioUrl=URL.createObjectURL(blob);
+      const preview=$("communityChatAudioPreview");
+      if(preview){preview.src=communityChatAudioUrl;preview.classList.remove("hidden");}
+      $("communityChatAudioClearBtn")?.classList.remove("hidden");
+      if(status)status.textContent="Feo voarakitra ("+(blob.size/1024/1024).toFixed(2)+" MB). Azonao henoina alohan’ny handefasana.";
+      button.textContent="🎙️ Raketo indray";
+    };
+    communityChatRecorder.start();
+    button.textContent="⏹️ Atsaharo";
+    if(status)status.textContent="Mandrakitra feo... (2 minitra farafahabetsany)";
+    communityChatRecordTimer=setTimeout(()=>stopCommunityChatRecording(),120000);
+  }catch(error){
+    if(status)status.textContent="Tsy afaka mampiasa microphone: "+(error?.message||String(error));
+  }
+});
+$("communityChatAudioClearBtn")?.addEventListener("click",clearCommunityChatAudio);
 $("communityChatImage")?.addEventListener("change",()=>{
   const file=$("communityChatImage").files?.[0];
   const preview=$("communityChatImagePreview");
@@ -1876,7 +1949,12 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
   const input=$("communityChatInput");
   const content=input.value.trim();
   const imageFile=$("communityChatImage")?.files?.[0]||null;
-  if(!content&&!imageFile||!currentUser)return;
+  const audioBlob=communityChatAudioBlob;
+  if(!content&&!imageFile&&!audioBlob||!currentUser)return;
+  if(audioBlob&&communityChatMode!=="member"){
+    $("communityChatStatus").textContent="Ao amin’ny Vers membre ihany no azo andefasana feo.";
+    return;
+  }
   if(communityChatMode==="member"&&!$("communityChatMemberSelect")?.value){
     $("communityChatStatus").textContent="Safidio aloha ny membre handefasana hafatra.";
     return;
@@ -1897,7 +1975,7 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
   }
   const button=event.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;
-  $("communityChatStatus").textContent=imageFile?"Alefa ny sary sy hafatra...":"Alefa ny hafatra...";
+  $("communityChatStatus").textContent=audioBlob?"Alefa ny feo sy hafatra...":imageFile?"Alefa ny sary sy hafatra...":"Alefa ny hafatra...";
   try{
     let error=null;
     if(communityChatMode==="service"){
@@ -1920,18 +1998,25 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
       error=result.error;
     }else{
       const recipientId=communityChatMode==="member"?$("communityChatMemberSelect")?.value:null;
-      let imagePath=null;
+      let imagePath=null,audioPath=null;
       if(communityChatMode==="member"&&imageFile){
         const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif" })[imageFile.type];
         imagePath="member-chat/"+currentUser.id+"/"+recipientId+"/"+crypto.randomUUID()+"."+ext;
         const {error:uploadError}=await db.storage.from("community-service-images").upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
         if(uploadError)throw uploadError;
       }
+      if(communityChatMode==="member"&&audioBlob){
+        const ext=audioBlob.type==="audio/mp4"?"m4a":audioBlob.type==="audio/ogg"?"ogg":audioBlob.type==="audio/mpeg"?"mp3":"webm";
+        audioPath="member-audio/"+currentUser.id+"/"+recipientId+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await db.storage.from("community-member-audio").upload(audioPath,audioBlob,{contentType:audioBlob.type,upsert:false});
+        if(uploadError)throw uploadError;
+      }
       const result=await db.from("community_chat_messages").insert({
         sender_user_id:currentUser.id,
         recipient_user_id:recipientId,
-        content:content||(imagePath?"📷 Sary":""),
-        image_path:imagePath
+        content:content||(imagePath?"📷 Sary":audioPath?"🎙️ Feo":""),
+        image_path:imagePath,
+        audio_path:audioPath
       });
       error=result.error;
     }
@@ -1939,7 +2024,9 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
     input.value="";
     if($("communityChatImage"))$("communityChatImage").value="";
     if($("communityChatImagePreview"))$("communityChatImagePreview").textContent="";
-    $("communityChatStatus").textContent=imageFile?"Voaray ny sary.":"Voaray ny hafatra.";
+    clearCommunityChatAudio();
+    $("communityChatRecordBtn").textContent="🎙️ Raketo feo";
+    $("communityChatStatus").textContent=audioBlob?"Voaray ny feo.":imageFile?"Voaray ny sary.":"Voaray ny hafatra.";
     if(communityChatMode==="service")await loadCommunityServiceChat();
     else if(communityChatMode==="member")await loadCommunityMemberChat();
     else await loadCommunityChat();
