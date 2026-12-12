@@ -1682,6 +1682,9 @@ function setCommunityChatMode(mode){
   if(send)send.disabled=false;
   const imageLabel=$("communityChatImageLabel");
   if(imageLabel)imageLabel.classList.toggle("hidden",mode!=="service"&&mode!=="member");
+  const audioTools=$("communityChatAudioTools");
+  if(audioTools)audioTools.classList.toggle("hidden",mode!=="member");
+  if(mode!=="member"&&typeof communityChatRecorder!=="undefined"&&communityChatRecorder&&communityChatRecorder.state==="recording")stopCommunityChatRecording();
   if($("communityChatStatus"))$("communityChatStatus").textContent="";
   if(mode==="member"&&$("communityChatFeed"))$("communityChatFeed").innerHTML='<p class="muted">Misafidiana membre iray hanombohana resaka manokana.</p>';
 }
