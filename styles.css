@@ -767,3 +767,22 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 #communityChatVideoPreview:fullscreen{width:100vw!important;height:100vh!important;max-width:100vw!important;max-height:100vh!important;object-fit:contain;background:#000;border:0;border-radius:0}
 #communityChatVideoPreview:-webkit-full-screen{width:100vw!important;height:100vh!important;max-width:100vw!important;max-height:100vh!important;object-fit:contain;background:#000;border:0;border-radius:0}
 #communityChatVideoFullscreenBtn{width:100%;margin-top:8px}
+
+
+/* Member video recorder: live camera preview fills the screen while recording */
+.community-chat-video-panel.is-recording-fullscreen{
+  position:fixed!important;inset:0!important;z-index:99999!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-height:100vh!important;max-height:100dvh!important;overflow-y:auto!important;
+  box-sizing:border-box!important;padding:14px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:#101820!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+}
+.community-chat-video-panel.is-recording-fullscreen .community-chat-video{
+  width:100%!important;max-width:none!important;max-height:none!important;
+  height:auto!important;flex:1 1 auto!important;min-height:0!important;
+  object-fit:contain!important;margin:8px 0!important;border:0!important;
+}
+.community-chat-video-panel.is-recording-fullscreen .community-chat-camera-actions,
+.community-chat-video-panel.is-recording-fullscreen #communityChatVideoRecordBtn,
+.community-chat-video-panel.is-recording-fullscreen #communityChatVideoStatus{flex-shrink:0}
