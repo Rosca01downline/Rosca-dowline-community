@@ -1635,12 +1635,60 @@ $("rolePill").addEventListener("click",()=>{
 
 
 
-function updateCommunityChatBadge(){
-  const badge=$("communityChatUnread");
-  if(!badge)return;
-  badge.textContent=communityChatUnreadCount>99?"99+":String(communityChatUnreadCount);
-  badge.hidden=communityChatUnreadCount===0;
+const communityChatReadKeys={global:"roscaCommunityGlobalRead",service:"roscaCommunityServiceRead",member:"roscaCommunityMemberRead"};
+let communityNotificationPoller=null;
+function communityChatReadAt(mode){
+  try{return localStorage.getItem(communityChatReadKeys[mode]+":"+currentUser.id)||"1970-01-01T00:00:00.000Z";}
+  catch(_){return "1970-01-01T00:00:00.000Z";}
 }
+function communityChatMarkRead(mode){
+  if(!currentUser||!communityChatReadKeys[mode]||$("communityChatPanel")?.classList.contains("hidden"))return;
+  try{localStorage.setItem(communityChatReadKeys[mode]+":"+currentUser.id,new Date().toISOString());}catch(_){}
+  refreshCommunityNotificationBadges();
+}
+function setCommunityBadge(id,count){
+  const badge=$(id);if(!badge)return;
+  badge.textContent=count>99?"99+":String(count);
+  badge.hidden=count<=0;
+}
+async function refreshCommunityNotificationBadges(){
+  if(!currentUser)return;
+  try{
+    const [globalResult,serviceResult,memberResult,missedResult]=await Promise.all([
+      db.from("community_chat_messages").select("id",{count:"exact",head:true})
+        .is("recipient_user_id",null).neq("sender_user_id",currentUser.id)
+        .gt("created_at",communityChatReadAt("global")),
+      db.from("community_service_messages").select("id",{count:"exact",head:true})
+        .neq("sender_user_id",currentUser.id)
+        .gt("created_at",communityChatReadAt("service")),
+      db.from("community_chat_messages").select("id",{count:"exact",head:true})
+        .eq("recipient_user_id",currentUser.id).neq("sender_user_id",currentUser.id)
+        .gt("created_at",communityChatReadAt("member")),
+      db.from("community_chat_calls").select("id",{count:"exact",head:true})
+        .eq("callee_user_id",currentUser.id).eq("status","ended").is("answer",null)
+        .gt("updated_at",communityChatReadAt("member"))
+    ]);
+    for(const [label,result] of [["global",globalResult],["service",serviceResult],["member",memberResult],["missed",missedResult]]){
+      if(result.error)throw new Error(label+": "+result.error.message);
+    }
+    const counts={
+      global:globalResult.count||0,
+      service:serviceResult.count||0,
+      member:(memberResult.count||0)+(missedResult.count||0)
+    };
+    setCommunityBadge("communityChatGlobalUnread",counts.global);
+    setCommunityBadge("communityChatServiceUnread",counts.service);
+    setCommunityBadge("communityChatMemberUnread",counts.member);
+    communityChatUnreadCount=counts.global+counts.service+counts.member;
+    setCommunityBadge("communityChatUnread",communityChatUnreadCount);
+  }catch(error){console.warn("Community notification counts:",error.message||error);}
+}
+function startCommunityNotificationPolling(){
+  if(communityNotificationPoller)clearInterval(communityNotificationPoller);
+  refreshCommunityNotificationBadges();
+  communityNotificationPoller=setInterval(refreshCommunityNotificationBadges,15000);
+}
+
 async function loadCommunityChatRecipients(){
   const select=$("communityChatMemberSelect");
   if(!select)return;
@@ -1963,6 +2011,7 @@ async function loadCommunityMemberChat(){
   }
   if(!messages?.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra amin’ity membre ity. Atombohy ny resaka!</p>';
+    communityChatMarkRead("member");
     return;
   }
   const ids=[...new Set(messages.map(row=>row.sender_user_id).filter(Boolean))];
@@ -1995,6 +2044,7 @@ async function loadCommunityMemberChat(){
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
+  communityChatMarkRead("member");
 }
 // Menu d'actions des messages privés — Vers membre uniquement.
 document.addEventListener("click",async event=>{
@@ -2073,6 +2123,7 @@ async function loadCommunityChat(){
   }
   if(!messages?.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
+    communityChatMarkRead("global");
     return;
   }
   feed.innerHTML=messages.map(row=>{
@@ -2082,6 +2133,7 @@ async function loadCommunityChat(){
     return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
   }).join("");
   feed.scrollTop=feed.scrollHeight;
+  communityChatMarkRead("global");
 }
 async function loadCommunityServiceChat(){
   const feed=$("communityChatFeed");
@@ -2104,6 +2156,7 @@ async function loadCommunityServiceChat(){
   }
   if(!messages?.length){
     feed.innerHTML='<p class="muted">'+(isAdmin?"Mbola tsy nandefa hafatra tamin’ny service ity mpikambana ity.":"Mbola tsy misy hafatra. Azonao alefa eto ny hafatrao amin’ny Admin.")+'</p>';
+    communityChatMarkRead("service");
     return;
   }
   const memberName=communityChatRoster.find(x=>x.member_user_id===memberId)?.full_name||"Mpikambana";
@@ -2122,6 +2175,7 @@ async function loadCommunityServiceChat(){
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
+  communityChatMarkRead("service");
 }
 function subscribeCommunityChat(){
   if(communityChatChannel)db.removeChannel(communityChatChannel);
@@ -2129,10 +2183,7 @@ function subscribeCommunityChat(){
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"community_chat_messages"},payload=>{
       const incoming=payload?.new;
       if(incoming?.sender_user_id&&incoming.sender_user_id!==currentUser?.id){
-        if($("communityChatPanel")?.classList.contains("hidden")){
-          communityChatUnreadCount++;
-          updateCommunityChatBadge();
-        }
+        refreshCommunityNotificationBadges();
         if(typeof playLudoIncomingSound==="function")playLudoIncomingSound();
       }
       if(communityChatMode==="global")loadCommunityChat();
@@ -2148,10 +2199,7 @@ function subscribeCommunityChat(){
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"community_service_messages"},payload=>{
       const incoming=payload?.new;
       if(incoming?.sender_user_id&&incoming.sender_user_id!==currentUser?.id){
-        if($("communityChatPanel")?.classList.contains("hidden")){
-          communityChatUnreadCount++;
-          updateCommunityChatBadge();
-        }
+        refreshCommunityNotificationBadges();
         if(typeof playLudoIncomingSound==="function")playLudoIncomingSound();
       }
       if(communityChatMode==="service"){
@@ -2162,7 +2210,7 @@ function subscribeCommunityChat(){
 }
 
 $("communityChatCard")?.addEventListener("click",async()=>{
-  communityChatUnreadCount=0;updateCommunityChatBadge();
+  communityChatUnreadCount=0;refreshCommunityNotificationBadges();
   if(currentProfile?.role==="admin")show("communityChatPanel",true);
   else openMemberPage("communityChatPanel");
   await loadCommunityChatRecipients();
@@ -2604,6 +2652,7 @@ async function boot(){
   subscribeCommunityRoster();
   await loadCommunityChat();
   subscribeCommunityChat();
+  startCommunityNotificationPolling();
   await loadLudoRooms();
   await loadLudoWithdrawalData();
   if(profile.role==="admin") await loadAdminData();
