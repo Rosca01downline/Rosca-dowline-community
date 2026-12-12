@@ -798,3 +798,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-call-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .community-chat-call-actions button{min-width:105px}
 #communityChatCallEndBtn{background:#c62828;color:#fff;border-color:#c62828}
+
+
+/* Antso vidéo mivantana — Vers membre ihany */
+.community-chat-call-video-area{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.community-chat-call-video-area.hidden{display:none!important}
+.community-chat-call-video-area video{width:100%;min-width:0;aspect-ratio:3/4;max-height:42vh;object-fit:cover;background:#101820;border-radius:12px}
+@media(max-width:420px){.community-chat-call-video-area{grid-template-columns:1fr 1fr}.community-chat-call-video-area video{max-height:34vh}}
