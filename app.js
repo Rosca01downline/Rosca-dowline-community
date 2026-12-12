@@ -1955,7 +1955,7 @@ function clearCommunityChatVideo(){
   if(communityChatVideoUrl){URL.revokeObjectURL(communityChatVideoUrl);communityChatVideoUrl=null;}
   communityChatVideoBlob=null;
   const preview=$("communityChatVideoPreview");
-  if(preview){preview.pause();preview.removeAttribute("src");preview.load();preview.classList.add("hidden");}
+  if(preview){preview.pause();preview.srcObject=null;preview.removeAttribute("src");preview.load();preview.classList.add("hidden");}
   const clear=$("communityChatVideoClearBtn");
   if(clear)clear.classList.add("hidden");
   const status=$("communityChatVideoStatus");
@@ -1975,7 +1975,18 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
   }
   try{
     clearCommunityChatVideo();
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}}});
+    const livePreview=$("communityChatVideoPreview");
+    if(livePreview){
+      livePreview.pause();
+      livePreview.removeAttribute("src");
+      livePreview.srcObject=stream;
+      livePreview.muted=true;
+      livePreview.autoplay=true;
+      livePreview.playsInline=true;
+      livePreview.classList.remove("hidden");
+      await livePreview.play().catch(()=>{});
+    }
     const candidates=["video/webm;codecs=vp8,opus","video/webm","video/mp4"];
     const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported(type))||"";
     communityChatVideoChunks=[];
@@ -1987,6 +1998,8 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
     };
     communityChatVideoRecorder.onstop=()=>{
       stream.getTracks().forEach(track=>track.stop());
+      const livePreview=$("communityChatVideoPreview");
+      if(livePreview){livePreview.pause();livePreview.srcObject=null;livePreview.muted=false;}
       const type=communityChatVideoRecorder.mimeType||communityChatVideoChunks[0]?.type||"video/webm";
       const normalized=type.includes("mp4")?"video/mp4":"video/webm";
       const blob=new Blob(communityChatVideoChunks,{type:normalized});
