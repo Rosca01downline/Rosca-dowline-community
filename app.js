@@ -1753,11 +1753,68 @@ async function loadCommunityMemberChat(){
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
     const body=row.content&&row.content!=="📷 Sary"&&row.content!=="🎙️ Feo"&&row.content!=="🎥 Video"?'<p>'+esc(row.content)+'</p>':"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+videoHtml+'</article>';
+    return '<article class="community-chat-message '+(mine?"mine":"")+'" data-member-chat-message="' + esc(row.id) + '" data-message-owner="' + (mine?"1":"0") + '" data-message-content="' + esc(row.content||"") + '" data-message-editable="' + (mine&&!!row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"1":"0") + '"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+videoHtml+'<div class="community-chat-message-actions"><button type="button" class="community-chat-menu-trigger" aria-label="Safidy hafatra" title="Safidy">⋮</button><div class="community-chat-message-menu hidden"><button type="button" data-message-action="copy">Copier</button>'+(mine?'<button type="button" data-message-action="edit" '+(row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"":"disabled")+ '>Modifier</button><button type="button" data-message-action="delete">Supprimer</button>':"")+'</div></div></article>';
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
 }
+// Menu d'actions des messages privés — Vers membre uniquement.
+document.addEventListener("click",async event=>{
+  const trigger=event.target.closest(".community-chat-menu-trigger");
+  if(trigger){
+    if(communityChatMode!=="member")return;
+    const menu=trigger.parentElement.querySelector(".community-chat-message-menu");
+    document.querySelectorAll(".community-chat-message-menu").forEach(el=>{if(el!==menu)el.classList.add("hidden");});
+    menu?.classList.toggle("hidden");
+    event.stopPropagation();
+    return;
+  }
+  const action=event.target.closest("[data-message-action]");
+  if(action){
+    if(communityChatMode!=="member")return;
+    const article=action.closest("[data-member-chat-message]");
+    const id=article?.dataset.memberChatMessage;
+    const mine=article?.dataset.messageOwner==="1";
+    const content=article?.dataset.messageContent||"";
+    const kind=action.dataset.messageAction;
+    article?.querySelector(".community-chat-message-menu")?.classList.add("hidden");
+    if(!id)return;
+    if(kind==="copy"){
+      try{
+        await navigator.clipboard.writeText(content||"");
+        $("communityChatStatus").textContent="Voakopia ny hafatra.";
+      }catch(_){
+        const area=document.createElement("textarea");area.value=content||"";document.body.appendChild(area);area.select();
+        try{document.execCommand("copy");$("communityChatStatus").textContent="Voakopia ny hafatra.";}
+        catch(e){$("communityChatStatus").textContent="Tsy afaka mandika hafatra."; }
+        area.remove();
+      }
+      return;
+    }
+    if(!mine)return;
+    if(kind==="delete"){
+      if(!confirm("Tena hofafana ve ity hafatra ity?"))return;
+      action.disabled=true;
+      const {error}=await db.from("community_chat_messages").delete().eq("id",id).eq("sender_user_id",currentUser.id);
+      if(error){$("communityChatStatus").textContent="Tsy afaka mamafa: "+error.message;action.disabled=false;return;}
+      $("communityChatStatus").textContent="Voafafa ny hafatra.";
+      await loadCommunityMemberChat();
+    }else if(kind==="edit"){
+      const updated=prompt("Ovay ny hafatra:",content);
+      if(updated===null)return;
+      if(!updated.trim()){alert("Tsy azo avela ho banga ny hafatra.");return;}
+      action.disabled=true;
+      const {error}=await db.from("community_chat_messages").update({content:updated.trim()}).eq("id",id).eq("sender_user_id",currentUser.id);
+      if(error){$("communityChatStatus").textContent="Tsy afaka manova: "+error.message;action.disabled=false;return;}
+      $("communityChatStatus").textContent="Voava ny hafatra.";
+      await loadCommunityMemberChat();
+    }
+    return;
+  }
+  if(!event.target.closest(".community-chat-message-actions")){
+    document.querySelectorAll(".community-chat-message-menu").forEach(el=>el.classList.add("hidden"));
+  }
+});
 async function loadCommunityChat(){
   const feed=$("communityChatFeed");
   if(!feed||!currentUser)return;
