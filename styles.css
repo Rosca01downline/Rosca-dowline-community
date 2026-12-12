@@ -726,3 +726,12 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-camera-actions{display:flex;flex-wrap:wrap;gap:7px}
 .community-chat-camera-actions button{flex:1 1 130px}
 .community-chat-captured-preview{display:block;width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:10px;margin-top:8px}
+
+/* Menu d'actions des messages privés */
+.community-chat-message{position:relative;padding-right:38px}
+.community-chat-message-actions{position:absolute;right:5px;top:5px;z-index:3}
+.community-chat-menu-trigger{width:28px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.78);color:#243b53;font-size:21px;line-height:1;cursor:pointer}
+.community-chat-message-menu{position:absolute;right:0;top:30px;min-width:132px;padding:5px;background:#fff;border:1px solid #d7e1eb;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:grid;gap:3px}
+.community-chat-message-menu button{border:0;background:transparent;text-align:left;padding:9px 11px;border-radius:7px;color:#183044;font:inherit;font-size:13px;cursor:pointer}
+.community-chat-message-menu button:hover{background:#edf3f8}
+.community-chat-message-menu button:disabled{opacity:.45;cursor:not-allowed}
