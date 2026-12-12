@@ -87,9 +87,9 @@
       <p class="muted">Afaka mifandefa hafatra eto ny mpikambana rehetra. Hita avy hatrany ny hafatra vaovao.</p>
       <div class="community-chat-routing">
         <div class="community-chat-mode" role="group" aria-label="Safidio ny handefasana hafatra">
-          <button type="button" class="btn primary small active" data-chat-mode="member">👤 Vers membre</button>
-          <button type="button" class="btn secondary small" data-chat-mode="global">🌐 Vers global</button>
-          <button type="button" class="btn secondary small" data-chat-mode="service">🛎️ Vers service</button>
+          <button type="button" class="btn primary small active" data-chat-mode="member">👤 Vers membre <b id="communityChatMemberUnread" class="community-chat-unread" hidden>0</b></button>
+          <button type="button" class="btn secondary small" data-chat-mode="global">🌐 Vers global <b id="communityChatGlobalUnread" class="community-chat-unread" hidden>0</b></button>
+          <button type="button" class="btn secondary small" data-chat-mode="service">🛎️ Vers service <b id="communityChatServiceUnread" class="community-chat-unread" hidden>0</b></button>
         </div>
         <div id="communityChatRecipient" class="community-chat-recipient">
           <label for="communityChatSearch">Mitadiava membre amin’ny anarany</label>
