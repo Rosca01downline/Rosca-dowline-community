@@ -1682,6 +1682,9 @@ function setCommunityChatMode(mode){
   if(send)send.disabled=false;
   const imageLabel=$("communityChatImageLabel");
   if(imageLabel)imageLabel.classList.toggle("hidden",mode!=="service"&&mode!=="member");
+  const cameraTools=$("communityChatCameraTools");
+  if(cameraTools)cameraTools.classList.toggle("hidden",mode!=="member");
+  if(mode!=="member")stopCommunityChatCamera();
   const audioTools=$("communityChatAudioTools");
   if(audioTools)audioTools.classList.toggle("hidden",mode!=="member");
   const videoTools=$("communityChatVideoTools");
@@ -1884,6 +1887,7 @@ $("communityChatRefreshBtn")?.addEventListener("click",()=>{
 });
 let communityChatRecorder=null,communityChatAudioChunks=[],communityChatAudioBlob=null,communityChatAudioUrl=null,communityChatRecordTimer=null;
 let communityChatVideoRecorder=null,communityChatVideoChunks=[],communityChatVideoBlob=null,communityChatVideoUrl=null,communityChatVideoRecordTimer=null;
+let communityChatCameraStream=null,communityChatCameraFacing="environment",communityChatCameraTrack=null,communityChatCameraFlash=false,communityChatCapturedImageFile=null;
 function clearCommunityChatAudio(){
   if(communityChatAudioUrl){URL.revokeObjectURL(communityChatAudioUrl);communityChatAudioUrl=null;}
   communityChatAudioBlob=null;
@@ -2036,11 +2040,85 @@ $("communityChatImage")?.addEventListener("change",()=>{
   const preview=$("communityChatImagePreview");
   if(preview)preview.textContent=file?("Sary voafidy: "+file.name):"";
 });
+function stopCommunityChatCamera(){
+  if(communityChatCameraStream){communityChatCameraStream.getTracks().forEach(track=>track.stop());communityChatCameraStream=null;}
+  communityChatCameraTrack=null;
+  const live=$("communityChatCameraLive");
+  if(live){live.pause();live.srcObject=null;}
+  $("communityChatCameraPanel")?.classList.add("hidden");
+  const flash=$("communityChatCameraFlashBtn");
+  if(flash){flash.disabled=true;flash.textContent="⚡ Flash: OFF";}
+  communityChatCameraFlash=false;
+}
+async function startCommunityChatCamera(){
+  const status=$("communityChatCameraStatus");
+  try{
+    stopCommunityChatCamera();
+    communityChatCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:communityChatCameraFacing},width:{ideal:1280},height:{ideal:720}}});
+    communityChatCameraTrack=communityChatCameraStream.getVideoTracks()[0]||null;
+    const live=$("communityChatCameraLive");
+    if(live){live.srcObject=communityChatCameraStream;await live.play().catch(()=>{});}
+    $("communityChatCameraPanel")?.classList.remove("hidden");
+    const caps=communityChatCameraTrack?.getCapabilities?.()||{};
+    const flash=$("communityChatCameraFlashBtn");
+    if(flash){
+      flash.disabled=communityChatCameraFacing!=="environment"||!caps.torch;
+      flash.textContent="⚡ Flash: OFF";
+    }
+    if(status)status.textContent=communityChatCameraFacing==="environment"?"Caméra arrière":"Caméra avant";
+  }catch(error){
+    stopCommunityChatCamera();
+    if(status)status.textContent="Tsy afaka manokatra caméra: "+(error?.message||String(error));
+  }
+}
+$("communityChatCameraOpenBtn")?.addEventListener("click",()=>{
+  if(!navigator.mediaDevices?.getUserMedia){$("communityChatCameraStatus").textContent="Tsy tohanan’ity navigateur ity ny caméra.";return;}
+  communityChatCameraFacing="environment";
+  startCommunityChatCamera();
+});
+$("communityChatCameraSwitchBtn")?.addEventListener("click",()=>{
+  communityChatCameraFacing=communityChatCameraFacing==="environment"?"user":"environment";
+  startCommunityChatCamera();
+});
+$("communityChatCameraFlashBtn")?.addEventListener("click",async()=>{
+  if(!communityChatCameraTrack)return;
+  const caps=communityChatCameraTrack.getCapabilities?.()||{};
+  if(!caps.torch)return;
+  try{
+    communityChatCameraFlash=!communityChatCameraFlash;
+    await communityChatCameraTrack.applyConstraints({advanced:[{torch:communityChatCameraFlash}]});
+    $("communityChatCameraFlashBtn").textContent="⚡ Flash: "+(communityChatCameraFlash?"ON":"OFF");
+  }catch(error){
+    communityChatCameraFlash=false;
+    $("communityChatCameraStatus").textContent="Tsy afaka mampiasa flash amin’ity caméra ity.";
+  }
+});
+$("communityChatCameraCaptureBtn")?.addEventListener("click",()=>{
+  const live=$("communityChatCameraLive");
+  if(!live||!live.videoWidth||!live.videoHeight)return;
+  const canvas=document.createElement("canvas");
+  canvas.width=live.videoWidth;canvas.height=live.videoHeight;
+  canvas.getContext("2d").drawImage(live,0,0,canvas.width,canvas.height);
+  canvas.toBlob(blob=>{
+    if(!blob)return;
+    communityChatCapturedImageFile=new File([blob],"community-photo-"+Date.now()+".jpg",{type:"image/jpeg"});
+    const preview=$("communityChatCapturedPreview");
+    if(preview){if(preview.src)URL.revokeObjectURL(preview.src);preview.src=URL.createObjectURL(blob);preview.classList.remove("hidden");}
+    $("communityChatImagePreview").textContent="Sary nalaina. Vonona halefa.";
+    stopCommunityChatCamera();
+  },"image/jpeg",0.88);
+});
+$("communityChatCameraCloseBtn")?.addEventListener("click",stopCommunityChatCamera);
+$("communityChatImage")?.addEventListener("change",()=>{
+  communityChatCapturedImageFile=null;
+  const preview=$("communityChatCapturedPreview");
+  if(preview){if(preview.src)URL.revokeObjectURL(preview.src);preview.removeAttribute("src");preview.classList.add("hidden");}
+});
 $("communityChatForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const input=$("communityChatInput");
   const content=input.value.trim();
-  const imageFile=$("communityChatImage")?.files?.[0]||null;
+  const imageFile=communityChatCapturedImageFile||$("communityChatImage")?.files?.[0]||null;
   const audioBlob=communityChatAudioBlob;
   const videoBlob=communityChatVideoBlob;
   if(!content&&!imageFile&&!audioBlob&&!videoBlob||!currentUser)return;
@@ -2124,6 +2202,10 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
     input.value="";
     if($("communityChatImage"))$("communityChatImage").value="";
     if($("communityChatImagePreview"))$("communityChatImagePreview").textContent="";
+    communityChatCapturedImageFile=null;
+    stopCommunityChatCamera();
+    const capturedPreview=$("communityChatCapturedPreview");
+    if(capturedPreview){if(capturedPreview.src)URL.revokeObjectURL(capturedPreview.src);capturedPreview.removeAttribute("src");capturedPreview.classList.add("hidden");}
     clearCommunityChatAudio();
     clearCommunityChatVideo();
     $("communityChatRecordBtn").textContent="🎙️ Raketo feo";
