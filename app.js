@@ -2057,6 +2057,14 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
   }
   try{
     clearCommunityChatVideo();
+    const videoPanel=$("communityChatVideoPanel");
+    if(videoPanel){
+      videoPanel.classList.remove("hidden");
+      videoPanel.classList.add("is-recording-fullscreen");
+      if(videoPanel.requestFullscreen){
+        try{const fullscreenPromise=videoPanel.requestFullscreen();if(fullscreenPromise?.catch)fullscreenPromise.catch(()=>{});}catch(_){}
+      }
+    }
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:communityChatVideoFacing},width:{ideal:640},height:{ideal:480}}});
     communityChatVideoStream=stream;
     communityChatVideoTrack=stream.getVideoTracks()[0]||null;
@@ -2087,6 +2095,9 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
     };
     communityChatVideoRecorder.onstop=()=>{
       stream.getTracks().forEach(track=>track.stop());
+      const videoPanel=$("communityChatVideoPanel");
+      videoPanel?.classList.remove("is-recording-fullscreen");
+      if(document.fullscreenElement===videoPanel){document.exitFullscreen?.().catch?.(()=>{});}
       communityChatVideoStream=null;communityChatVideoTrack=null;communityChatVideoFlash=false;
       const flashButton=$("communityChatVideoFlashBtn");
       if(flashButton){flashButton.disabled=true;flashButton.textContent="⚡ Flash: OFF";}
@@ -2120,6 +2131,9 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
     if(status)status.textContent="Maka video... (60 segondra farafahabetsany)";
     communityChatVideoRecordTimer=setTimeout(()=>stopCommunityChatVideoRecording(),60000);
   }catch(error){
+    const videoPanel=$("communityChatVideoPanel");
+    videoPanel?.classList.remove("is-recording-fullscreen");
+    if(document.fullscreenElement===videoPanel){document.exitFullscreen?.().catch?.(()=>{});}
     if(status)status.textContent="Tsy afaka mampiasa caméra/microphone: "+(error?.message||String(error));
   }
 });
