@@ -3031,7 +3031,17 @@ async function loadCommunityLists(){
         const db=String(b.scheduled_date||"9999-12-31");
         return da.localeCompare(db)||Number(a.turn_number||0)-Number(b.turn_number||0);
       });
-    renderTurnRows("publicTurnList",activeTurns.map(x=>({turn_number:x.turn_number,scheduled_date:x.scheduled_date,receiver_name:x.receiver_name,status:x.turn_status,faucetpay_tx_id:x.faucetpay_tx_id,paid_at:x.paid_at})),false);
+    const compactTurnDate=value=>{
+      if(!value)return "--";
+      const parts=String(value).slice(0,10).split("-");
+      return parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0].slice(2):String(value);
+    };
+    turnEl.innerHTML=activeTurns.length
+      ? '<div class="public-turn-compact-list">'+activeTurns.map(x=>{
+          const amount=Number(x.net_amount??0);
+          return '<div class="public-turn-compact-row"><strong>'+esc(x.receiver_name||"—")+'</strong><span>'+esc(amount.toFixed(2))+'$~'+esc(compactTurnDate(x.scheduled_date))+'</span></div>';
+        }).join("")+'</div>'
+      : '<p class="muted">Tsy mbola misy tour.</p>';
   }
 }
 function turnStatusBadge(status){
