@@ -1942,7 +1942,7 @@ document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener(
 $("communityChatSearch")?.addEventListener("input",renderCommunityChatRecipients);
 $("communityChatMemberSelect")?.addEventListener("change",()=>{
   if(communityChatMode==="service")loadCommunityServiceChat();
-  else if(communityChatMode==="member"){if($("communityChatCallBtn"))$("communityChatCallBtn").classList.toggle("hidden",!$("communityChatMemberSelect").value);loadCommunityMemberChat();}
+  else if(communityChatMode==="member"){const hasPeer=!!$("communityChatMemberSelect").value;if($("communityChatCallBtn"))$("communityChatCallBtn").classList.toggle("hidden",!hasPeer);if($("communityChatVideoCallBtn"))$("communityChatVideoCallBtn").classList.toggle("hidden",!hasPeer);loadCommunityMemberChat();}
 });
 async function loadCommunityMemberChat(){
   const feed=$("communityChatFeed");
