@@ -1946,6 +1946,19 @@ let communityChatRecorder=null,communityChatAudioChunks=[],communityChatAudioBlo
 let communityChatVideoRecorder=null,communityChatVideoChunks=[],communityChatVideoBlob=null,communityChatVideoUrl=null,communityChatVideoRecordTimer=null;
 let communityChatVideoFacing="environment",communityChatVideoStream=null,communityChatVideoTrack=null,communityChatVideoFlash=false;
 $("communityChatVideoOpenBtn")?.addEventListener("click",()=>{$("communityChatVideoPanel")?.classList.toggle("hidden");});
+$("communityChatVideoFullscreenBtn")?.addEventListener("click",async()=>{
+  const video=$("communityChatVideoPreview");
+  if(!video||video.classList.contains("hidden"))return;
+  try{
+    if(video.requestFullscreen)await video.requestFullscreen();
+    else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+    else if(video.webkitRequestFullscreen)video.webkitRequestFullscreen();
+    else if(video.parentElement?.requestFullscreen)await video.parentElement.requestFullscreen();
+  }catch(error){
+    if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+    else if($("communityChatVideoStatus"))$("communityChatVideoStatus").textContent="Tsy afaka manokatra plein écran amin’ity navigateur ity.";
+  }
+});
 let communityChatCameraStream=null,communityChatCameraFacing="environment",communityChatCameraTrack=null,communityChatCameraFlash=false,communityChatCapturedImageFile=null;
 function clearCommunityChatAudio(){
   if(communityChatAudioUrl){URL.revokeObjectURL(communityChatAudioUrl);communityChatAudioUrl=null;}
@@ -2019,6 +2032,7 @@ function clearCommunityChatVideo(){
   communityChatVideoBlob=null;
   const preview=$("communityChatVideoPreview");
   if(preview){preview.pause();preview.srcObject=null;preview.removeAttribute("src");preview.load();preview.classList.add("hidden");}
+  $("communityChatVideoFullscreenBtn")?.classList.add("hidden");
   if(communityChatVideoStream){communityChatVideoStream.getTracks().forEach(track=>track.stop());communityChatVideoStream=null;}
   communityChatVideoTrack=null;
   communityChatVideoFlash=false;
@@ -2096,6 +2110,7 @@ $("communityChatVideoRecordBtn")?.addEventListener("click",async()=>{
       communityChatVideoUrl=URL.createObjectURL(blob);
       const preview=$("communityChatVideoPreview");
       if(preview){preview.src=communityChatVideoUrl;preview.classList.remove("hidden");}
+      $("communityChatVideoFullscreenBtn")?.classList.remove("hidden");
       $("communityChatVideoClearBtn")?.classList.remove("hidden");
       if(status)status.textContent="Video voarakitra ("+(blob.size/1024/1024).toFixed(2)+" MB). Azonao jerena alohan’ny handefasana.";
       button.textContent="🎥 Raketo indray";
