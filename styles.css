@@ -735,3 +735,17 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-message-menu button{border:0;background:transparent;text-align:left;padding:9px 11px;border-radius:7px;color:#183044;font:inherit;font-size:13px;cursor:pointer}
 .community-chat-message-menu button:hover{background:#edf3f8}
 .community-chat-message-menu button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Member chat: compact icon-only media controls */
+.community-chat-media-icons{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap;width:100%;margin:8px 0}
+.community-chat-media-icon{width:46px!important;min-width:46px!important;height:46px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:13px;background:#fff;color:#183044;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+.community-chat-media-icon:active{transform:scale(.96)}
+.community-chat-media-icon:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
+.community-chat-image-label{position:relative;overflow:hidden;flex:0 0 46px!important}
+.community-chat-image-label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.community-chat-media-icons .community-chat-camera-tools,.community-chat-media-icons .community-chat-audio-tools{display:contents}
+.community-chat-media-icons .community-chat-camera-tools #communityChatCameraPanel{flex-basis:100%;width:100%}
+.community-chat-media-icons .community-chat-camera-tools #communityChatCapturedPreview{flex-basis:100%}
+.community-chat-media-icons .community-chat-audio-tools small,.community-chat-media-icons .community-chat-audio-tools audio,.community-chat-media-icons .community-chat-audio-tools video,.community-chat-media-icons .community-chat-audio-tools .community-chat-camera-actions,.community-chat-media-icons .community-chat-audio-tools button[id$="ClearBtn"]{flex-basis:100%}
+.community-chat-media-icons .community-chat-video-tools{width:100%}
