@@ -1637,13 +1637,18 @@ $("rolePill").addEventListener("click",()=>{
 
 const communityChatReadKeys={global:"roscaCommunityGlobalRead",service:"roscaCommunityServiceRead",member:"roscaCommunityMemberRead"};
 let communityNotificationPoller=null;
-function communityChatReadAt(mode){
-  try{return localStorage.getItem(communityChatReadKeys[mode]+":"+currentUser.id)||"1970-01-01T00:00:00.000Z";}
-  catch(_){return "1970-01-01T00:00:00.000Z";}
+function communityChatReadAt(mode,peerId=null){
+  try{
+    const key=communityChatReadKeys[mode]+":"+currentUser.id+(mode==="member"&&peerId?":"+peerId:"");
+    return localStorage.getItem(key)||"1970-01-01T00:00:00.000Z";
+  }catch(_){return "1970-01-01T00:00:00.000Z";}
 }
-function communityChatMarkRead(mode){
+function communityChatMarkRead(mode,peerId=null){
   if(!currentUser||!communityChatReadKeys[mode]||$("communityChatPanel")?.classList.contains("hidden"))return;
-  try{localStorage.setItem(communityChatReadKeys[mode]+":"+currentUser.id,new Date().toISOString());}catch(_){}
+  try{
+    const key=communityChatReadKeys[mode]+":"+currentUser.id+(mode==="member"&&peerId?":"+peerId:"");
+    localStorage.setItem(key,new Date().toISOString());
+  }catch(_){}
   refreshCommunityNotificationBadges();
 }
 function setCommunityBadge(id,count){
@@ -1661,26 +1666,34 @@ async function refreshCommunityNotificationBadges(){
       db.from("community_service_messages").select("id",{count:"exact",head:true})
         .neq("sender_user_id",currentUser.id)
         .gt("created_at",communityChatReadAt("service")),
-      db.from("community_chat_messages").select("id",{count:"exact",head:true})
-        .eq("recipient_user_id",currentUser.id).neq("sender_user_id",currentUser.id)
-        .gt("created_at",communityChatReadAt("member")),
-      db.from("community_chat_calls").select("id",{count:"exact",head:true})
+      db.from("community_chat_messages").select("id,sender_user_id,created_at")
+        .eq("recipient_user_id",currentUser.id).neq("sender_user_id",currentUser.id),
+      db.from("community_chat_calls").select("id,caller_user_id,updated_at")
         .eq("callee_user_id",currentUser.id).eq("status","ended").is("answer",null)
-        .gt("updated_at",communityChatReadAt("member"))
     ]);
     for(const [label,result] of [["global",globalResult],["service",serviceResult],["member",memberResult],["missed",missedResult]]){
       if(result.error)throw new Error(label+": "+result.error.message);
     }
-    const counts={
-      global:globalResult.count||0,
-      service:serviceResult.count||0,
-      member:(memberResult.count||0)+(missedResult.count||0)
-    };
+    const memberUnreadByPeer={};
+    for(const row of (memberResult.data||[])){
+      const peerId=row.sender_user_id;
+      if(peerId&&new Date(row.created_at)>new Date(communityChatReadAt("member",peerId)))
+        memberUnreadByPeer[peerId]=(memberUnreadByPeer[peerId]||0)+1;
+    }
+    for(const row of (missedResult.data||[])){
+      const peerId=row.caller_user_id;
+      if(peerId&&new Date(row.updated_at)>new Date(communityChatReadAt("member",peerId)))
+        memberUnreadByPeer[peerId]=(memberUnreadByPeer[peerId]||0)+1;
+    }
+    window.communityMemberUnreadByPeer=memberUnreadByPeer;
+    const memberTotal=Object.values(memberUnreadByPeer).reduce((sum,n)=>sum+n,0);
+    const counts={global:globalResult.count||0,service:serviceResult.count||0,member:memberTotal};
     setCommunityBadge("communityChatGlobalUnread",counts.global);
     setCommunityBadge("communityChatServiceUnread",counts.service);
     setCommunityBadge("communityChatMemberUnread",counts.member);
     communityChatUnreadCount=counts.global+counts.service+counts.member;
     setCommunityBadge("communityChatUnread",communityChatUnreadCount);
+    if(communityChatRoster.length)renderCommunityChatRecipients();
   }catch(error){console.warn("Community notification counts:",error.message||error);}
 }
 function startCommunityNotificationPolling(){
@@ -1709,7 +1722,10 @@ function renderCommunityChatRecipients(){
   const previous=select.value;
   const term=String(search?.value||"").trim().toLowerCase();
   const filtered=communityChatRoster.filter(x=>x.member_user_id!==currentUser?.id&&String(x.full_name||"").toLowerCase().includes(term));
-  select.innerHTML='<option value="">-- Misafidiana membre --</option>'+filtered.map(x=>'<option value="'+esc(x.member_user_id)+'">'+esc(x.full_name||"Membre")+'</option>').join("");
+  select.innerHTML='<option value="">-- Misafidiana membre --</option>'+filtered.map(x=>{
+    const unread=Number(window.communityMemberUnreadByPeer?.[x.member_user_id]||0);
+    return '<option value="'+esc(x.member_user_id)+'">'+esc(x.full_name||"Membre")+(unread?' ('+unread+')':'')+'</option>';
+  }).join("");
   if(filtered.some(x=>x.member_user_id===previous))select.value=previous;
 }
 
@@ -2011,7 +2027,7 @@ async function loadCommunityMemberChat(){
   }
   if(!messages?.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra amin’ity membre ity. Atombohy ny resaka!</p>';
-    communityChatMarkRead("member");
+    communityChatMarkRead("member",peerId);
     return;
   }
   const ids=[...new Set(messages.map(row=>row.sender_user_id).filter(Boolean))];
@@ -2044,7 +2060,7 @@ async function loadCommunityMemberChat(){
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
-  communityChatMarkRead("member");
+  communityChatMarkRead("member",peerId);
 }
 // Menu d'actions des messages privés — Vers membre uniquement.
 document.addEventListener("click",async event=>{
