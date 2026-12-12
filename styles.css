@@ -859,3 +859,41 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
   .community-chat-media-icons{gap:5px}
   .community-chat-media-icons>.community-chat-media-icon{height:40px;font-size:19px}
 }
+
+
+/* Vers membre: two balanced rows for the six media actions */
+.community-chat-media-icons{
+  display:grid!important;
+  grid-template-columns:repeat(4,46px);
+  justify-content:center!important;
+  justify-items:center;
+  align-items:start;
+  column-gap:12px;
+  row-gap:10px;
+  width:100%;
+}
+.community-chat-media-icons #communityChatCallBtn{grid-column:2;grid-row:1}
+.community-chat-media-icons #communityChatVideoCallBtn{grid-column:3;grid-row:1}
+.community-chat-media-icons #communityChatImageLabel{grid-column:1;grid-row:2}
+.community-chat-media-icons #communityChatCameraOpenBtn{grid-column:2;grid-row:2}
+.community-chat-media-icons #communityChatRecordBtn{grid-column:3;grid-row:2}
+.community-chat-media-icons #communityChatVideoOpenBtn{grid-column:4;grid-row:2}
+.community-chat-media-icons>.community-chat-media-icon,
+.community-chat-media-icons .community-chat-camera-tools .community-chat-media-icon,
+.community-chat-media-icons .community-chat-audio-tools .community-chat-media-icon,
+.community-chat-media-icons .community-chat-video-tools .community-chat-media-icon{
+  width:46px!important;
+  min-width:46px!important;
+  height:46px!important;
+}
+.community-chat-media-icons #communityChatCameraPanel,
+.community-chat-media-icons #communityChatCapturedPreview,
+.community-chat-media-icons #communityChatImagePreview,
+.community-chat-media-icons #communityChatAudioStatus,
+.community-chat-media-icons #communityChatAudioPreview,
+.community-chat-media-icons #communityChatVideoPanel,
+.community-chat-media-icons .community-chat-video-panel{
+  grid-column:1/-1!important;
+  grid-row:auto;
+  width:100%;
+}
