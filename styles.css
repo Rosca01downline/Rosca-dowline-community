@@ -711,3 +711,9 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-image-label input{max-width:100%;margin-top:5px}
 .community-service-image-link{display:block;margin-top:8px;max-width:min(100%,360px)}
 .community-service-image{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:12px;border:1px solid #d8dee8}
+
+
+/* Voice messages in private member chat only */
+.community-chat-audio-tools{display:grid;gap:7px;width:100%;padding:10px;border:1px dashed #9aa7b8;border-radius:10px;background:rgba(255,255,255,.85)}
+.community-chat-audio-tools button{width:100%}
+.community-chat-audio{display:block;width:min(100%,340px);max-width:100%;margin-top:8px}
