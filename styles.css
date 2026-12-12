@@ -908,3 +908,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
   vertical-align:middle;
 }
 .community-chat-unread[hidden]{display:none!important}
+
+
+/* Compact public ROSCA turn payout and date */
+.public-turn-compact-list{display:flex;flex-direction:column;gap:7px}
+.public-turn-compact-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--border-color,rgba(127,127,127,.22));border-radius:10px}
+.public-turn-compact-row strong{min-width:0;overflow-wrap:anywhere}
+.public-turn-compact-row span{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
