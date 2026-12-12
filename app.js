@@ -1754,6 +1754,7 @@ async function communityCallPoll(){
   communityCallPollBusy=true;
   try{
     const call=communityActiveCall;
+    if(call?.callId&&call.role==="callee-ringing"&&!call.pc)return;
     if(call?.callId&&call.pc){
       const {data,error}=await db.from("community_chat_calls")
         .select("id,status,answer,offer").eq("id",call.callId).maybeSingle();
