@@ -749,3 +749,12 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .community-chat-media-icons .community-chat-camera-tools #communityChatCapturedPreview{flex-basis:100%}
 .community-chat-media-icons .community-chat-audio-tools small,.community-chat-media-icons .community-chat-audio-tools audio,.community-chat-media-icons .community-chat-audio-tools video,.community-chat-media-icons .community-chat-audio-tools .community-chat-camera-actions,.community-chat-media-icons .community-chat-audio-tools button[id$="ClearBtn"]{flex-basis:100%}
 .community-chat-media-icons .community-chat-video-tools{width:100%}
+
+
+/* Video icon opens a dedicated panel for camera and flash controls */
+.community-chat-media-icons .community-chat-video-tools{display:block!important;flex:0 0 46px;width:46px}
+.community-chat-video-panel{width:100%;margin-top:10px;padding:10px;border:1px dashed #9aa7b8;border-radius:10px;background:rgba(255,255,255,.85);display:grid;gap:9px}
+.community-chat-video-panel.hidden{display:none!important}
+.community-chat-video-panel .community-chat-camera-actions{display:flex;flex-wrap:wrap;gap:7px}
+.community-chat-video-panel .community-chat-camera-actions button{flex:1 1 130px}
+.community-chat-video-panel #communityChatVideoRecordBtn{width:100%}
