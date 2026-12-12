@@ -1945,6 +1945,7 @@ $("communityChatRefreshBtn")?.addEventListener("click",()=>{
 let communityChatRecorder=null,communityChatAudioChunks=[],communityChatAudioBlob=null,communityChatAudioUrl=null,communityChatRecordTimer=null;
 let communityChatVideoRecorder=null,communityChatVideoChunks=[],communityChatVideoBlob=null,communityChatVideoUrl=null,communityChatVideoRecordTimer=null;
 let communityChatVideoFacing="environment",communityChatVideoStream=null,communityChatVideoTrack=null,communityChatVideoFlash=false;
+$("communityChatVideoOpenBtn")?.addEventListener("click",()=>{$("communityChatVideoPanel")?.classList.toggle("hidden");});
 let communityChatCameraStream=null,communityChatCameraFacing="environment",communityChatCameraTrack=null,communityChatCameraFlash=false,communityChatCapturedImageFile=null;
 function clearCommunityChatAudio(){
   if(communityChatAudioUrl){URL.revokeObjectURL(communityChatAudioUrl);communityChatAudioUrl=null;}
