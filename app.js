@@ -1749,7 +1749,7 @@ async function loadCommunityMemberChat(){
     const mine=row.sender_user_id===currentUser.id;
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
-    const body=row.content&&row.content!=="📷 Sary"&&row.content!=="🎙️ Feo"?'<p>'+esc(row.content)+'</p>':"";
+    const body=row.content&&row.content!=="📷 Sary"&&row.content!=="🎙️ Feo"&&row.content!=="🎥 Video"?'<p>'+esc(row.content)+'</p>':"";
     return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+videoHtml+'</article>';
   }));
   feed.innerHTML=rendered.join("");
