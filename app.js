@@ -3038,14 +3038,14 @@ async function loadCommunityLists(){
     const icon='<span id="publicTurnListToggleIcon" aria-hidden="true">＋</span>';
     if(myTurnError){
       console.warn("Tsy afaka mamaky ny tour manokan'ny membre:",myTurnError.message);
-      myTurnButton.innerHTML='📋 LISITRANY FANDRAISANA TOUR '+icon;
+      myTurnButton.innerHTML='📋 LISITRY NY FANDRAISANA TOUR '+icon;
     }else if(myTurn){
       const parts=String(myTurn.scheduled_date||"").slice(0,10).split("-");
       const shortDate=parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0].slice(-2):"—";
       const gross=Number(myTurn.gross_amount||0).toLocaleString("en-US",{maximumFractionDigits:2});
-      myTurnButton.innerHTML='📋 LISITRANY FANDRAISANA TOUR '+gross+'$ ['+shortDate+'] '+icon;
+      myTurnButton.innerHTML='📋 LISITRY NY FANDRAISANA TOUR '+gross+'$ ['+shortDate+'] '+icon;
     }else{
-      myTurnButton.innerHTML='📋 LISITRANY FANDRAISANA TOUR '+icon;
+      myTurnButton.innerHTML='📋 LISITRY NY FANDRAISANA TOUR '+icon;
     }
   }
 
