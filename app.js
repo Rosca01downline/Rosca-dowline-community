@@ -1921,13 +1921,17 @@ async function communityCallAccept(){
   if(!call||call.role!=="callee-ringing")return;
   const accept=$("communityChatCallAcceptBtn");if(accept)accept.disabled=true;
   try{
-    // Atao miaraka ny fanamarinana farany sy ny fanokafana microphone/caméra.
-    // Efa mandeha any ambadika koa ny fanomanana token Metered.
-    const [check,stream]=await Promise.all([
-      db.from("community_chat_calls").select("id,status")
-        .eq("id",call.callId).maybeSingle(),
-      navigator.mediaDevices.getUserMedia({audio:true,video:call.video?{facingMode:"user"}:false})
-    ]);
+    // Antsoy mivantana avy amin'ny tsindry Accepter ny getUserMedia,
+    // alohan'ny fangatahana réseau, mba hisehoan'ny permission prompt.
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)
+      throw new Error("Mila HTTPS sy navigateur mamela microphone/caméra. Sokafy amin'ny Chrome ary omeo alalana.");
+    const mediaPromise=navigator.mediaDevices.getUserMedia({
+      audio:true,video:call.video?{facingMode:"user"}:false
+    });
+    const stream=await mediaPromise;
+    const {data:checkData,error:checkError}=await db.from("community_chat_calls")
+      .select("id,status").eq("id",call.callId).maybeSingle();
+    const check={data:checkData,error:checkError};
     if(check.error||!check.data||check.data.status!=="ringing"){
       stream.getTracks().forEach(track=>track.stop());
       if(check.error)throw check.error;
@@ -1949,8 +1953,9 @@ async function communityCallAccept(){
     communityCallShow(false);
     communityCallStartPolling();
   }catch(error){
-    communityCallStatus("Tsy afaka mandray antso: "+(error.message||error),true);
+    const message="Tsy afaka mandray antso: "+(error.message||error);
     await communityCallCleanup(true);
+    communityCallStatus(message,true);
   }finally{if(accept)accept.disabled=false;}
 }
 async function communityCallReject(){
