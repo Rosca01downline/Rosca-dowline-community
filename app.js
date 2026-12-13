@@ -1763,7 +1763,7 @@ let communityTurnServersPromise=null;
 async function communityCallGetIceServers(){
   if(!communityTurnServersPromise){
     communityTurnServersPromise=(async()=>{
-      const response=await fetch("/api/metered-ice);
+      const response=await fetch("/api/metered-ice");
       if(!response.ok)throw new Error("Tsy nahazo TURN credentials avy amin’ny Metered (HTTP "+response.status+").");
       const servers=await response.json();
       if(!Array.isArray(servers)||!servers.some(server=>String(server.urls||"").startsWith("turn:")))
