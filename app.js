@@ -1758,24 +1758,33 @@ function communityCallHide(){
   if(remote)remote.srcObject=null;
   $("communityChatCallVideoArea")?.classList.add("hidden");
 }
+async function communityCallFetchMeteredToken(call){
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError||!session?.access_token)throw new Error("Session Supabase tapitra. Midira indray.");
+  const response=await fetch("/api/mint-call-token",{
+    method:"POST",
+    headers:{
+      "content-type":"application/json",
+      Authorization:"Bearer "+session.access_token
+    },
+    body:JSON.stringify({callId:call.callId})
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||!payload.token)throw new Error(payload.error||"Tsy nahazo token Metered.");
+  return payload.token;
+}
 async function communityCallJoinMetered(call,stream){
   const MeteredPeer=window.MeteredPeer?.MeteredPeer;
   if(!MeteredPeer)throw new Error("Tsy tafiditra ny Metered Realtime SDK. Havaozy ny pejy.");
   const peer=new MeteredPeer({
     tokenProvider:async()=>{
-      const {data:{session},error:sessionError}=await db.auth.getSession();
-      if(sessionError||!session?.access_token)throw new Error("Session Supabase tapitra. Midira indray.");
-      const response=await fetch("/api/mint-call-token",{
-        method:"POST",
-        headers:{
-          "content-type":"application/json",
-          Authorization:"Bearer "+session.access_token
-        },
-        body:JSON.stringify({callId:call.callId})
-      });
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok||!payload.token)throw new Error(payload.error||"Tsy nahazo token Metered.");
-      return payload.token;
+      if(call.meteredToken)return call.meteredToken;
+      if(call.tokenPromise){
+        try{return await call.tokenPromise;}catch(_){}
+      }
+      call.tokenPromise=communityCallFetchMeteredToken(call);
+      call.meteredToken=await call.tokenPromise;
+      return call.meteredToken;
     }
   });
   call.peer=peer;
@@ -1833,8 +1842,14 @@ async function communityCallPoll(){
       communityActiveCall={
         callId:incoming.id,role:"callee-ringing",peerId:incoming.caller_user_id,
         peerName:communityCallPeerName(incoming.caller_user_id),
-        video:!!incoming.offer?.video,peer:null,localStream:null
+        video:!!incoming.offer?.video,peer:null,localStream:null,
+        meteredToken:null,tokenPromise:null
       };
+      // Omano mialoha ny token raha mbola maneno ny antso, mba tsy hiandry azy rehefa Accepté.
+      const preparingCall=communityActiveCall;
+      preparingCall.tokenPromise=communityCallFetchMeteredToken(preparingCall)
+        .then(token=>(preparingCall.meteredToken=token))
+        .catch(error=>{console.warn("Metered token prewarm:",error.message||error);return null;});
       $("communityChatCallTitle").textContent=(communityActiveCall.video?"📹 Antso vidéo avy amin’i ":"Antso avy amin’i ")+communityActiveCall.peerName;
       $("communityChatCallSymbol").textContent=communityActiveCall.video?"📹":"☎";
       communityCallStatus("Miantso anao... Raiso sa lavina?");
@@ -1905,11 +1920,8 @@ async function communityCallAccept(){
   if(!call||call.role!=="callee-ringing")return;
   const accept=$("communityChatCallAcceptBtn");if(accept)accept.disabled=true;
   try{
-    const {data,error}=await db.from("community_chat_calls")
-      .select("id,offer,status").eq("id",call.callId).maybeSingle();
-    if(error)throw error;
-    if(!data||data.status!=="ringing")throw new Error("Efa tapitra na ilay antso.");
-    call.video=!!data.offer?.video;
+    // Ny antso sy ny karazana media dia efa voamarina rehefa hita ilay antso miditra.
+    // Efa mandeha any ambadika koa ny fanomanana token Metered.
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.video?{facingMode:"user"}:false});
     call.role="callee";call.localStream=stream;
     if(call.video){
