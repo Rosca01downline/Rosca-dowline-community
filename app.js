@@ -1759,25 +1759,11 @@ function communityCallHide(){
   if(remote)remote.srcObject=null;
   $("communityChatCallVideoArea")?.classList.add("hidden");
 }
-const COMMUNITY_METERED_API_KEY="// API Key for the credential: 05525f12be96e6a0c8e1e08f5451ccae58a3
-
-// Calling the REST API to fetch the TURN Server Credentials
-const response =
-  await fetch("https://YOUR_APP.metered.live/api/v1/turn/credentials?apiKey=05525f12be96e6a0c8e1e08f5451ccae58a3");
-
-// Saving the response in the iceServers array
-const iceServers = await response.json();
-
-// Using the iceServers array in the RTCPeerConnection method
-var myPeerConnection = new RTCPeerConnection({
-  iceServers: iceServers,
-});";
-
 let communityTurnServersPromise=null;
 async function communityCallGetIceServers(){
   if(!communityTurnServersPromise){
     communityTurnServersPromise=(async()=>{
-      const response=await fetch("https://rosca-community.metered.live/api/v1/turn/credentials?apiKey="+encodeURIComponent(COMMUNITY_METERED_API_KEY));
+      const response=await fetch("/api/metered-ice);
       if(!response.ok)throw new Error("Tsy nahazo TURN credentials avy amin’ny Metered (HTTP "+response.status+").");
       const servers=await response.json();
       if(!Array.isArray(servers)||!servers.some(server=>String(server.urls||"").startsWith("turn:")))
