@@ -501,11 +501,19 @@
       if(status) status.textContent="Tsy tafiditra ny service de connexion. Hamarino ny Internet dia havaozy ny pejy.";
       return;
     }
-    const app=document.createElement("script");
-    app.src="app.js?v=20261212-member-unread-per-person";
-    app.onload=hideAppSplash;
-     app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
-    document.body.appendChild(app);
+    function loadMainApp(){
+      const app=document.createElement("script");
+      app.src="app.js?v=20261213-metered-call1";
+      app.onload=hideAppSplash;
+      app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
+      document.body.appendChild(app);
+    }
+    if(window.MeteredPeer?.MeteredPeer){loadMainApp();return;}
+    const metered=document.createElement("script");
+    metered.src="https://unpkg.com/@metered-ca/realtime/dist/index.umd.js";
+    metered.onload=loadMainApp;
+    metered.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny Metered Realtime SDK. Hamarino ny Internet dia havaozy."};
+    document.head.appendChild(metered);
   }
   function trySource(index){
     if(index>=sources.length){
