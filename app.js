@@ -3013,7 +3013,7 @@ async function loadCommunityLists(){
 
   // Ny gross sy datin'ny tour manaraka an'ity membre ity ihany no aseho eo amin'ny bokotra.
   const myTurnButton=$("togglePublicTurnListBtn");
-  if(myTurnButton && currentProfile?.role!=="admin" && currentMember?.id){
+  if(myTurnButton && currentMember?.id){
     const {data:myTurn,error:myTurnError}=await db
       .from("member_turns")
       .select("scheduled_date,gross_amount")
