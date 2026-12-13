@@ -3022,6 +3022,33 @@ async function loadCommunityLists(){
     db.rpc("get_member_roster"),
     db.rpc("get_public_turn_list")
   ]);
+
+  // Ny gross sy datin'ny tour manaraka an'ity membre ity ihany no aseho eo amin'ny bokotra.
+  const myTurnButton=$("togglePublicTurnListBtn");
+  if(myTurnButton && currentProfile?.role!=="admin" && currentMember?.id){
+    const {data:myTurn,error:myTurnError}=await db
+      .from("member_turns")
+      .select("scheduled_date,gross_amount")
+      .eq("member_id",currentMember.id)
+      .eq("status","waiting")
+      .order("turn_number",{ascending:true})
+      .limit(1)
+      .maybeSingle();
+
+    const icon='<span id="publicTurnListToggleIcon" aria-hidden="true">＋</span>';
+    if(myTurnError){
+      console.warn("Tsy afaka mamaky ny tour manokan'ny membre:",myTurnError.message);
+      myTurnButton.innerHTML='📋 LISITRANY FANDRAISANA TOUR '+icon;
+    }else if(myTurn){
+      const parts=String(myTurn.scheduled_date||"").slice(0,10).split("-");
+      const shortDate=parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0].slice(-2):"—";
+      const gross=Number(myTurn.gross_amount||0).toLocaleString("en-US",{maximumFractionDigits:2});
+      myTurnButton.innerHTML='📋 LISITRANY FANDRAISANA TOUR '+gross+'$ ['+shortDate+'] '+icon;
+    }else{
+      myTurnButton.innerHTML='📋 LISITRANY FANDRAISANA TOUR '+icon;
+    }
+  }
+
   if(rosterError) rosterEl.innerHTML='<p class="error">Tsy afaka mamaky ny lisitry ny mpikambana: '+esc(rosterError.message)+'</p>';
   else {
     // Show ACTIVE members first and move PENDING members to the end.
