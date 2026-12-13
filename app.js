@@ -1780,7 +1780,8 @@ async function communityCallJoinMetered(call,stream){
     tokenProvider:async()=>{
       if(call.meteredToken)return call.meteredToken;
       if(call.tokenPromise){
-        try{return await call.tokenPromise;}catch(_){}
+        const prepared=await call.tokenPromise.catch(()=>null);
+        if(prepared)return prepared;
       }
       call.tokenPromise=communityCallFetchMeteredToken(call);
       call.meteredToken=await call.tokenPromise;
