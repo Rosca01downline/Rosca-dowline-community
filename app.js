@@ -1759,10 +1759,26 @@ function communityCallHide(){
   if(remote)remote.srcObject=null;
   $("communityChatCallVideoArea")?.classList.add("hidden");
 }
-function communityCallCreatePeer(call){
-  const pc=new RTCPeerConnection({
-    iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]
-  });
+const COMMUNITY_METERED_API_KEY="APETRAHO_EO_NY_API_KEY_ROSCA_ANTSO";
+
+let communityTurnServersPromise=null;
+async function communityCallGetIceServers(){
+  if(!communityTurnServersPromise){
+    communityTurnServersPromise=(async()=>{
+      const response=await fetch("https://rosca-community.metered.live/api/v1/turn/credentials?apiKey="+encodeURIComponent(COMMUNITY_METERED_API_KEY));
+      if(!response.ok)throw new Error("Tsy nahazo TURN credentials avy amin’ny Metered (HTTP "+response.status+").");
+      const servers=await response.json();
+      if(!Array.isArray(servers)||!servers.some(server=>String(server.urls||"").startsWith("turn:")))
+        throw new Error("Tsy nahazo TURN server azo ampiasaina avy amin’ny Metered.");
+      return servers;
+    })().catch(error=>{communityTurnServersPromise=null;throw error;});
+  }
+  return communityTurnServersPromise;
+}
+
+async function communityCallCreatePeer(call){
+  const iceServers=await communityCallGetIceServers();
+  const pc=new RTCPeerConnection({iceServers});
   call.pc=pc;
   pc.ontrack=event=>{
     const stream=event.streams[0];
@@ -1891,7 +1907,7 @@ async function communityCallStart(video=false){
     const call={callId:null,role:"caller",peerId,peerName:communityCallPeerName(peerId),video,
       pc:null,localStream:stream,pendingLocalCandidates:[],pendingRemoteCandidates:[],lastCandidateId:0,remoteSet:false};
     communityActiveCall=call;
-    const pc=communityCallCreatePeer(call);
+    const pc=await communityCallCreatePeer(call);
     stream.getTracks().forEach(track=>pc.addTrack(track,stream));
     if(video){const local=$("communityChatLocalVideo");if(local){local.srcObject=stream;local.play().catch(()=>{});}}
     const offer=await pc.createOffer();
@@ -1927,7 +1943,7 @@ async function communityCallAccept(){
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.video?{facingMode:"user"}:false});
     call.role="callee";call.localStream=stream;
     if(call.video){const local=$("communityChatLocalVideo");if(local){local.srcObject=stream;local.play().catch(()=>{});}}
-    const pc=communityCallCreatePeer(call);
+    const pc=await communityCallCreatePeer(call);
     stream.getTracks().forEach(track=>pc.addTrack(track,stream));
     await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
     call.remoteSet=true;
