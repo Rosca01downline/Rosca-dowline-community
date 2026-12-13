@@ -1879,15 +1879,20 @@ async function communityCallCleanup(updateStatus=true){
   if(updateStatus)communityCallStatus("Nifarana ny antso.");
 }
 async function communityCallStart(video=false){
-  if(communityChatMode!=="member"||!currentUser)return;
+  if(!currentUser){msg("communityChatStatus","Tsy tafiditra ny kaontinao. Midira indray.",true);return;}
+  if(communityChatMode!=="member"){msg("communityChatStatus","Midira amin'ny Vers membre aloha.",true);return;}
   if(communityActiveCall)return communityCallStatus("Efa misy antso mandeha na miditra.",true);
   const peerId=$("communityChatMemberSelect")?.value;
-  if(!peerId)return communityCallStatus("Misafidiana membre hiantsoana aloha.",true);
-  if(!navigator.mediaDevices?.getUserMedia||!window.MeteredPeer?.MeteredPeer)
-    return communityCallStatus("Tsy vonona ny fitaovana antso. Havaozy ny pejy.",true);
+  if(!peerId){msg("communityChatStatus","Misafidiana membre hiantsoana aloha.",true);return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MeteredPeer?.MeteredPeer){
+    msg("communityChatStatus","Tsy vonona ny fitaovana antso. Havaozy ny pejy.",true);return;
+  }
   const button=$(video?"communityChatVideoCallBtn":"communityChatCallBtn");if(button)button.disabled=true;
   try{
+    $("communityChatCallTitle").textContent=video?"Miomana hiantso vidéo...":"Miomana hiantso...";
+    $("communityChatCallSymbol").textContent=video?"📹":"☎";
     communityCallStatus(video?"Mangataka alalana amin'ny caméra sy microphone...":"Mangataka alalana amin'ny microphone...");
+    communityCallShow(false);
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
     const {data,error}=await db.from("community_chat_calls").insert({
       caller_user_id:currentUser.id,callee_user_id:peerId,status:"ringing",
@@ -1912,8 +1917,9 @@ async function communityCallStart(video=false){
     communityCallStartPolling();
   }catch(error){
     console.error("Start call:",error);
-    communityCallStatus("Tsy afaka manomboka antso: "+(error.message||error),true);
+    const message="Tsy afaka manomboka antso: "+(error.message||error);
     await communityCallCleanup(true);
+    msg("communityChatStatus",message,true);
   }finally{if(button)button.disabled=false;}
 }
 async function communityCallAccept(){
