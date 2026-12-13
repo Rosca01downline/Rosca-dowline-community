@@ -1759,19 +1759,7 @@ function communityCallHide(){
   if(remote)remote.srcObject=null;
   $("communityChatCallVideoArea")?.classList.add("hidden");
 }
-const COMMUNITY_METERED_API_KEY=// API Key for the credential: 05525f12be96e6a0c8e1e08f5451ccae58a3
-
-// Calling the REST API to fetch the TURN Server Credentials
-const response =
-  await fetch("https://YOUR_APP.metered.live/api/v1/turn/credentials?apiKey=05525f12be96e6a0c8e1e08f5451ccae58a3");
-
-// Saving the response in the iceServers array
-const iceServers = await response.json();
-
-// Using the iceServers array in the RTCPeerConnection method
-var myPeerConnection = new RTCPeerConnection({
-  iceServers: iceServers,
-});;
+const COMMUNITY_METERED_API_KEY="APETRAHO_EO_NY_API_KEY_ROSCA_ANTSO";
 
 let communityTurnServersPromise=null;
 async function communityCallGetIceServers(){
