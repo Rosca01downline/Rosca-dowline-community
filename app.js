@@ -1832,7 +1832,7 @@ async function communityCallPoll(){
         communityCallStatus("Voaray ny antso. Mampifandray...");
       return;
     }
-    if(communityChatMode!=="member"||$("communityChatPanel")?.classList.contains("hidden"))return;
+
     const {data,error}=await db.from("community_chat_calls")
       .select("id,caller_user_id,callee_user_id,status,created_at,offer")
       .eq("callee_user_id",currentUser.id).eq("status","ringing")
@@ -1996,8 +1996,7 @@ function setCommunityChatMode(mode){
   if(mode==="member"&&$("communityChatCallBtn"))$("communityChatCallBtn").classList.toggle("hidden",!$("communityChatMemberSelect")?.value);
   if(mode==="member"&&$("communityChatVideoCallBtn"))$("communityChatVideoCallBtn").classList.toggle("hidden",!$("communityChatMemberSelect")?.value);
   if(mode!=="member"){$("communityChatCallBtn")?.classList.add("hidden");$("communityChatVideoCallBtn")?.classList.add("hidden");}
-  if(mode==="member")communityCallStartPolling();
-  if(mode!=="member"&&!communityActiveCall&&communityCallPoller){clearInterval(communityCallPoller);communityCallPoller=null;}
+  // Ny fanaraha-maso antso dia mitohy amin’ny pejy rehetra rehefa tafiditra ny membre.
   if(mode==="member"&&$("communityChatFeed"))$("communityChatFeed").innerHTML='<p class="muted">Misafidiana membre iray hanombohana resaka manokana.</p>';
 }
 document.querySelectorAll("[data-chat-mode]").forEach(btn=>btn.addEventListener("click",async()=>{
@@ -2673,6 +2672,7 @@ async function boot(){
   await loadCommunityChat();
   subscribeCommunityChat();
   startCommunityNotificationPolling();
+  communityCallStartPolling();
   await loadLudoRooms();
   await loadLudoWithdrawalData();
   if(profile.role==="admin") await loadAdminData();
