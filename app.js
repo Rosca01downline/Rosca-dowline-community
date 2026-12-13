@@ -1921,9 +1921,18 @@ async function communityCallAccept(){
   if(!call||call.role!=="callee-ringing")return;
   const accept=$("communityChatCallAcceptBtn");if(accept)accept.disabled=true;
   try{
-    // Ny antso sy ny karazana media dia efa voamarina rehefa hita ilay antso miditra.
+    // Atao miaraka ny fanamarinana farany sy ny fanokafana microphone/caméra.
     // Efa mandeha any ambadika koa ny fanomanana token Metered.
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.video?{facingMode:"user"}:false});
+    const [check,stream]=await Promise.all([
+      db.from("community_chat_calls").select("id,status")
+        .eq("id",call.callId).maybeSingle(),
+      navigator.mediaDevices.getUserMedia({audio:true,video:call.video?{facingMode:"user"}:false})
+    ]);
+    if(check.error||!check.data||check.data.status!=="ringing"){
+      stream.getTracks().forEach(track=>track.stop());
+      if(check.error)throw check.error;
+      throw new Error("Efa tapitra na ilay antso.");
+    }
     call.role="callee";call.localStream=stream;
     if(call.video){
       const local=$("communityChatLocalVideo");
