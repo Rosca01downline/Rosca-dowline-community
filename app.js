@@ -1730,8 +1730,7 @@ function renderCommunityChatRecipients(){
 }
 
 // ------------------------------------------------------------
-// Antso mivantana 1:1 — Vers membre ihany (WebRTC + Supabase)
-// ------------------------------------------------------------
+// Antso mivantana 1:1 — Supabase ho an'ny invitation/status, MeteredPeer ho an'ny audio/vidéo.
 let communityCallPoller=null;
 let communityCallPollBusy=false;
 let communityActiveCall=null;
@@ -1759,100 +1758,68 @@ function communityCallHide(){
   if(remote)remote.srcObject=null;
   $("communityChatCallVideoArea")?.classList.add("hidden");
 }
-let communityTurnServersPromise=null;
-async function communityCallGetIceServers(){
-  if(!communityTurnServersPromise){
-    communityTurnServersPromise=(async()=>{
-      const response=await fetch("/api/metered-ice");
-      if(!response.ok)throw new Error("Tsy nahazo TURN credentials avy amin’ny Metered (HTTP "+response.status+").");
-      const servers=await response.json();
-      if(!Array.isArray(servers)||!servers.some(server=>String(server.urls||"").startsWith("turn:")))
-        throw new Error("Tsy nahazo TURN server azo ampiasaina avy amin’ny Metered.");
-      return servers;
-    })().catch(error=>{communityTurnServersPromise=null;throw error;});
-  }
-  return communityTurnServersPromise;
-}
-
-async function communityCallCreatePeer(call){
-  const iceServers=await communityCallGetIceServers();
-  const pc=new RTCPeerConnection({iceServers});
-  call.pc=pc;
-  pc.ontrack=event=>{
-    const stream=event.streams[0];
-    const audio=$("communityChatRemoteAudio");
-    if(audio){audio.srcObject=stream;audio.play().catch(()=>communityCallStatus("Tsindrio indray ny écran raha tsy re ny feo."));}
-    if(call.video){const remote=$("communityChatRemoteVideo");if(remote){remote.srcObject=stream;remote.play().catch(()=>{});}}
-  };
-  pc.onicecandidate=async event=>{
-    if(!event.candidate)return;
-    const candidate=event.candidate.toJSON();
-    if(!call.callId){call.pendingLocalCandidates.push(candidate);return;}
-    const {error}=await db.from("community_chat_call_candidates").insert({
-      call_id:call.callId,sender_user_id:currentUser.id,candidate
+async function communityCallJoinMetered(call,stream){
+  const MeteredPeer=window.MeteredPeer?.MeteredPeer;
+  if(!MeteredPeer)throw new Error("Tsy tafiditra ny Metered Realtime SDK. Havaozy ny pejy.");
+  const peer=new MeteredPeer({
+    tokenProvider:async()=>{
+      const {data:{session},error:sessionError}=await db.auth.getSession();
+      if(sessionError||!session?.access_token)throw new Error("Session Supabase tapitra. Midira indray.");
+      const response=await fetch("/api/mint-call-token",{
+        method:"POST",
+        headers:{
+          "content-type":"application/json",
+          Authorization:"Bearer "+session.access_token
+        },
+        body:JSON.stringify({callId:call.callId})
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||!payload.token)throw new Error(payload.error||"Tsy nahazo token Metered.");
+      return payload.token;
+    }
+  });
+  call.peer=peer;
+  peer.on("peer-joined",({peer:remote})=>{
+    remote.on("track",({streams})=>{
+      const remoteStream=streams?.[0];
+      if(!remoteStream)return;
+      const audio=$("communityChatRemoteAudio");
+      if(audio){audio.srcObject=remoteStream;audio.play().catch(()=>communityCallStatus("Tsindrio indray ny écran raha tsy re ny feo."));}
+      if(call.video){
+        const video=$("communityChatRemoteVideo");
+        if(video){video.srcObject=remoteStream;video.play().catch(()=>{});}
+      }
+      communityCallStatus("Mifandray tsara. Afaka miresaka ianao.");
     });
-    if(error)console.warn("ICE candidate:",error.message);
-  };
-  pc.onconnectionstatechange=()=>{
-    if(!communityActiveCall||communityActiveCall.callId!==call.callId)return;
-    if(pc.connectionState==="connected")communityCallStatus("Mifandray tsara. Afaka miresaka ianao.");
-    else if(pc.connectionState==="failed")communityCallStatus("Tsy tafapetraka ny fifandraisana. Mety mila TURN server ny tambajotra.",true);
-    else if(pc.connectionState==="disconnected")communityCallStatus("Tapaka vetivety ny tambajotra; miandry fifandraisana...");
-  };
-  return pc;
-}
-async function communityCallFlushLocalCandidates(call){
-  const rows=call.pendingLocalCandidates.splice(0);
-  for(const candidate of rows){
-    const {error}=await db.from("community_chat_call_candidates").insert({
-      call_id:call.callId,sender_user_id:currentUser.id,candidate
-    });
-    if(error)console.warn("ICE candidate:",error.message);
-  }
-}
-async function communityCallAddRemoteCandidates(call){
-  if(!call.callId||!call.pc)return;
-  const {data,error}=await db.from("community_chat_call_candidates")
-    .select("id,sender_user_id,candidate")
-    .eq("call_id",call.callId).neq("sender_user_id",currentUser.id)
-    .gt("id",call.lastCandidateId||0).order("id",{ascending:true}).limit(100);
-  if(error){console.warn("ICE candidates:",error.message);return;}
-  for(const row of data||[]){
-    call.lastCandidateId=Math.max(call.lastCandidateId||0,Number(row.id)||0);
-    if(!call.pc.remoteDescription){call.pendingRemoteCandidates.push(row.candidate);continue;}
-    try{await call.pc.addIceCandidate(new RTCIceCandidate(row.candidate));}
-    catch(e){console.warn("Add ICE candidate:",e.message);}
-  }
-}
-async function communityCallFlushRemoteCandidates(call){
-  const rows=call.pendingRemoteCandidates.splice(0);
-  for(const candidate of rows){
-    try{await call.pc.addIceCandidate(new RTCIceCandidate(candidate));}
-    catch(e){console.warn("Add pending ICE:",e.message);}
-  }
+    communityCallStatus("Hita ilay olona. Mampifandray ny feo...");
+  });
+  peer.on("peer-left",()=>communityCallStatus("Niala tamin'ny antso ilay olona."));
+  peer.on("state-change",({to})=>{
+    if(to==="reconnecting")communityCallStatus("Tapaka vetivety ny tambajotra; mamerina fifandraisana...");
+  });
+  peer.on("error",({err})=>{
+    console.error("Metered call:",err);
+    communityCallStatus("Olana amin'ny Metered: "+(err?.message||err?.name||"fifandraisana"),true);
+  });
+  peer.addStream(stream,{role:call.video?"camera":"voice"});
+  await peer.join("rosca-call-"+call.callId);
 }
 async function communityCallPoll(){
   if(communityCallPollBusy||!currentUser)return;
   communityCallPollBusy=true;
   try{
     const call=communityActiveCall;
-    if(call?.callId&&call.role==="callee-ringing"&&!call.pc)return;
-    if(call?.callId&&call.pc){
+    if(call?.callId){
       const {data,error}=await db.from("community_chat_calls")
-        .select("id,status,answer,offer").eq("id",call.callId).maybeSingle();
+        .select("id,status").eq("id",call.callId).maybeSingle();
       if(error)throw error;
       if(!data||["ended","rejected"].includes(data.status)){
         communityCallStatus(data?.status==="rejected"?"Nolavin’ilay olona ny antso.":"Tapitra ny antso.");
         await communityCallCleanup(false);
         return;
       }
-      if(call.role==="caller"&&data.answer&&!call.remoteSet){
-        await call.pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-        call.remoteSet=true;
-        await communityCallFlushRemoteCandidates(call);
-        communityCallStatus("Ekena ny antso; mampifandray...");
-      }
-      await communityCallAddRemoteCandidates(call);
+      if(data.status==="accepted"&&call.role==="caller")
+        communityCallStatus("Voaray ny antso. Mampifandray...");
       return;
     }
     if(communityChatMode!=="member"||$("communityChatPanel")?.classList.contains("hidden"))return;
@@ -1863,9 +1830,11 @@ async function communityCallPoll(){
     if(error)throw error;
     const incoming=data?.[0];
     if(incoming){
-      communityActiveCall={callId:incoming.id,role:"callee-ringing",peerId:incoming.caller_user_id,
-        peerName:communityCallPeerName(incoming.caller_user_id),video:!!(incoming.offer?.sdp||"").includes("m=video"),pc:null,localStream:null,
-        pendingLocalCandidates:[],pendingRemoteCandidates:[],lastCandidateId:0,remoteSet:false};
+      communityActiveCall={
+        callId:incoming.id,role:"callee-ringing",peerId:incoming.caller_user_id,
+        peerName:communityCallPeerName(incoming.caller_user_id),
+        video:!!incoming.offer?.video,peer:null,localStream:null
+      };
       $("communityChatCallTitle").textContent=(communityActiveCall.video?"📹 Antso vidéo avy amin’i ":"Antso avy amin’i ")+communityActiveCall.peerName;
       $("communityChatCallSymbol").textContent=communityActiveCall.video?"📹":"☎";
       communityCallStatus("Miantso anao... Raiso sa lavina?");
@@ -1883,10 +1852,11 @@ function communityCallStartPolling(){
 async function communityCallCleanup(updateStatus=true){
   const call=communityActiveCall;
   communityActiveCall=null;
-  if(call?.pc){try{call.pc.onicecandidate=null;call.pc.close();}catch(_){}}
+  if(call?.peer){try{await call.peer.close("call ended");}catch(_){}}
   if(call?.localStream)call.localStream.getTracks().forEach(track=>track.stop());
   if(call?.callId&&updateStatus){
-    const {error}=await db.from("community_chat_calls").update({status:"ended",updated_at:new Date().toISOString()}).eq("id",call.callId);
+    const {error}=await db.from("community_chat_calls")
+      .update({status:"ended",updated_at:new Date().toISOString()}).eq("id",call.callId);
     if(error)console.warn("End call:",error.message);
   }
   communityCallHide();
@@ -1897,35 +1867,37 @@ async function communityCallStart(video=false){
   if(communityActiveCall)return communityCallStatus("Efa misy antso mandeha na miditra.",true);
   const peerId=$("communityChatMemberSelect")?.value;
   if(!peerId)return communityCallStatus("Misafidiana membre hiantsoana aloha.",true);
-  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)
-    return communityCallStatus("Tsy tohanan’ity navigateur ity ny antso audio.",true);
+  if(!navigator.mediaDevices?.getUserMedia||!window.MeteredPeer?.MeteredPeer)
+    return communityCallStatus("Tsy vonona ny fitaovana antso. Havaozy ny pejy.",true);
   const button=$(video?"communityChatVideoCallBtn":"communityChatCallBtn");if(button)button.disabled=true;
   try{
+    communityCallStatus(video?"Mangataka alalana amin'ny caméra sy microphone...":"Mangataka alalana amin'ny microphone...");
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
-    const call={callId:null,role:"caller",peerId,peerName:communityCallPeerName(peerId),video,
-      pc:null,localStream:stream,pendingLocalCandidates:[],pendingRemoteCandidates:[],lastCandidateId:0,remoteSet:false};
-    communityActiveCall=call;
-    const pc=await communityCallCreatePeer(call);
-    stream.getTracks().forEach(track=>pc.addTrack(track,stream));
-    if(video){const local=$("communityChatLocalVideo");if(local){local.srcObject=stream;local.play().catch(()=>{});}}
-    const offer=await pc.createOffer();
-    await pc.setLocalDescription(offer);
     const {data,error}=await db.from("community_chat_calls").insert({
       caller_user_id:currentUser.id,callee_user_id:peerId,status:"ringing",
-      offer:pc.localDescription.toJSON()
+      offer:{metered:true,video}
     }).select("id").single();
     if(error)throw error;
-    call.callId=data.id;
-    await communityCallFlushLocalCandidates(call);
+    const call={
+      callId:data.id,role:"caller",peerId,peerName:communityCallPeerName(peerId),video,
+      peer:null,localStream:stream
+    };
+    communityActiveCall=call;
+    if(video){
+      const local=$("communityChatLocalVideo");
+      if(local){local.srcObject=stream;local.play().catch(()=>{});}
+    }
     $("communityChatCallTitle").textContent=(video?"📹 Miantso vidéo an’i ":"☎ Miantso an’i ")+call.peerName;
     $("communityChatCallSymbol").textContent=video?"📹":"☎";
-    communityCallStatus(video?"Miantso vidéo... Miandrasa ny valiny.":"Miantso... Miandrasa ny valin’ny antso.");
+    communityCallStatus("Miantso... Miandrasa ny valin’ny antso.");
     communityCallShow(false);
+    await communityCallJoinMetered(call,stream);
+    communityCallStatus("Miantso... Miandrasa ny valin’ny antso.");
     communityCallStartPolling();
   }catch(error){
     console.error("Start call:",error);
     communityCallStatus("Tsy afaka manomboka antso: "+(error.message||error),true);
-    await communityCallCleanup(false);
+    await communityCallCleanup(true);
   }finally{if(button)button.disabled=false;}
 }
 async function communityCallAccept(){
@@ -1937,26 +1909,22 @@ async function communityCallAccept(){
       .select("id,offer,status").eq("id",call.callId).maybeSingle();
     if(error)throw error;
     if(!data||data.status!=="ringing")throw new Error("Efa tapitra na ilay antso.");
-    call.video=!!(data.offer?.sdp||"").includes("m=video");
+    call.video=!!data.offer?.video;
     const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.video?{facingMode:"user"}:false});
     call.role="callee";call.localStream=stream;
-    if(call.video){const local=$("communityChatLocalVideo");if(local){local.srcObject=stream;local.play().catch(()=>{});}}
-    const pc=await communityCallCreatePeer(call);
-    stream.getTracks().forEach(track=>pc.addTrack(track,stream));
-    await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-    call.remoteSet=true;
-    await communityCallFlushRemoteCandidates(call);
-    const answer=await pc.createAnswer();
-    await pc.setLocalDescription(answer);
+    if(call.video){
+      const local=$("communityChatLocalVideo");
+      if(local){local.srcObject=stream;local.play().catch(()=>{});}
+    }
+    await communityCallJoinMetered(call,stream);
     const {error:updateError}=await db.from("community_chat_calls")
-      .update({answer:pc.localDescription.toJSON(),status:"accepted",updated_at:new Date().toISOString()})
+      .update({status:"accepted",updated_at:new Date().toISOString()})
       .eq("id",call.callId).eq("status","ringing");
     if(updateError)throw updateError;
     $("communityChatCallTitle").textContent=(call.video?"📹 Antso vidéo amin’i ":"Antso amin’i ")+call.peerName;
     $("communityChatCallSymbol").textContent=call.video?"📹":"☎";
     communityCallStatus("Voaray ny antso. Mampifandray...");
     communityCallShow(false);
-    await communityCallFlushLocalCandidates(call);
     communityCallStartPolling();
   }catch(error){
     communityCallStatus("Tsy afaka mandray antso: "+(error.message||error),true);
