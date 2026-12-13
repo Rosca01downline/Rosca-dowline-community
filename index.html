@@ -511,8 +511,9 @@
     if(window.MeteredPeer?.MeteredPeer){loadMainApp();return;}
     const metered=document.createElement("script");
     metered.src="https://unpkg.com/@metered-ca/realtime/dist/index.umd.js";
+    // Metered is only needed for calls. Never block the login/app if its CDN is unavailable.
     metered.onload=loadMainApp;
-    metered.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny Metered Realtime SDK. Hamarino ny Internet dia havaozy."};
+    metered.onerror=loadMainApp;
     document.head.appendChild(metered);
   }
   function trySource(index){
