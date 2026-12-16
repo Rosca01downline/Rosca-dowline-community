@@ -909,3 +909,28 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 }
 .community-chat-unread[hidden]{display:none!important}
 
+
+
+/* Taches du jour */
+.daily-tasks-card{background:#315c50!important;cursor:pointer;text-align:left;border:0}
+.daily-task-card{border:1px solid #e3eaf0;border-radius:13px;padding:16px;margin:12px 0;background:#fff}
+.daily-task-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.daily-task-head h3{margin:0 0 8px;color:#18364d}
+.daily-task-reward{display:inline-block;background:#eaf6ef;color:#216343;border-radius:20px;padding:5px 10px;font-weight:800;font-size:12px}
+.daily-task-status{font-size:11px;font-weight:800;padding:6px 9px;border-radius:20px;background:#eef2f6;color:#536575}
+.daily-task-status.pending{background:#fff4d9;color:#8b6416}
+.daily-task-status.approved{background:#e6f6ed;color:#216343}
+.daily-task-status.rejected{background:#fff0ee;color:#a33}
+.daily-task-card>p{font-size:13px;line-height:1.6;white-space:pre-wrap;color:#536575}
+.daily-task-card textarea,.daily-task-admin-form textarea{display:block;width:100%;margin-top:7px;border:1px solid #dbe3eb;border-radius:9px;padding:12px;font:inherit}
+.daily-task-card input[type=file]{background:#fff}
+.daily-task-admin-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.daily-task-admin-form label:nth-child(2){grid-column:1/-1}
+.daily-task-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}
+.daily-task-checks label{display:flex;align-items:center;gap:8px;margin:4px 0}
+.daily-task-checks input{width:auto;margin:0}
+.daily-task-admin-form button{align-self:end}
+.daily-task-admin .table-wrap{margin:10px 0 20px}
+.daily-task-admin table{min-width:720px}
+.daily-task-admin-note{background:#fff8e8;padding:10px;border-radius:8px}
+@media(max-width:600px){.daily-task-admin-form{grid-template-columns:1fr}.daily-task-admin-form label:nth-child(2){grid-column:auto}.daily-task-checks{grid-template-columns:1fr}}
