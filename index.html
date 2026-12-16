@@ -76,12 +76,19 @@
         <strong>Challenge</strong>
         <small>Classement sy mpandresy farany</small>
       </button>
+      <button id="dailyTasksCard" class="stat daily-tasks-card" type="button"><span>📝 TÂCHES DU JOUR</span><strong>Mahazoa SC</strong><small>Asa, porofo ary valisoa</small></button>
       <button id="communityChatCard" class="stat community-chat-card" type="button">
         <span>💬 CHAT COMMUNAUTAIRE <b id="communityChatUnread" class="community-chat-unread" hidden>0</b></span>
         <strong>Boîte à messages</strong>
         <small>Mifandefa hafatra mivantana ny mpikambana rehetra</small>
       </button>
     </div>
+    <section id="dailyTasksPanel" class="panel hidden">
+      <div class="section-head"><div><span class="eyebrow">MISSIONS & RÉCOMPENSES</span><h2>📝 Tâches du jour</h2></div><button class="btn ghost small" type="button" onclick="closeMemberPage()">Hiverina</button></div>
+      <p class="muted">Vitao ny asa, alefaso ny porofo, ary miandrasa fanamarinana Admin. Ny valisoa dia ampidirina ao amin’ny wallet SC Ludo rehefa ankatoavina.</p>
+      <p id="dailyTasksMsg" class="message" role="status"></p>
+      <div id="dailyTasksList"><p class="muted">Tsindrio ny menu Tâches du jour...</p></div>
+    </section>
     <section id="communityChatPanel" class="panel community-chat-panel hidden">
       <div class="section-head"><div><span class="eyebrow">COMMUNAUTÉ</span><h2>💬 Boîte à messages</h2></div><div class="community-chat-actions"><button id="communityChatRefreshBtn" class="btn secondary small" type="button">Havaozy</button><button id="closeCommunityChatBtn" class="btn ghost small" type="button">Hidio</button></div></div>
       <p class="muted">Afaka mifandefa hafatra eto ny mpikambana rehetra. Hita avy hatrany ny hafatra vaovao.</p>
@@ -457,6 +464,25 @@
 
     <section id="adminView" class="panel hidden">
       <div class="section-head"><div><span class="eyebrow">ADMINISTRATION</span><h2>Fitantanana</h2></div><button class="btn ghost small" id="adminRefresh">Havaozy</button></div>
+      <div class="admin-block daily-task-admin">
+        <h3>📝 Tâches du jour — Fitantanana</h3>
+        <p class="muted">Mamoròna asa vaovao ary farito ny valisoa SC sy ny porofo takiana. Rehefa misy Admin task ACTIVE dia afenina amin’ny membre ny asa automatique.</p>
+        <form id="adminDailyTaskForm" class="daily-task-admin-form">
+          <label>Lohatenin’ny asa<input id="adminDailyTaskTitle" required maxlength="120"></label>
+          <label>Toromarika / Description<textarea id="adminDailyTaskDescription" rows="4" required></textarea></label>
+          <label>Valisoa (SC)<input id="adminDailyTaskReward" type="number" min="1" step="1" required></label>
+          <div class="daily-task-checks">
+            <label><input id="adminDailyTaskRequireText" type="checkbox" checked> Porofo soratra / lien</label>
+            <label><input id="adminDailyTaskRequireImage" type="checkbox"> Capture d’écran</label>
+            <label><input id="adminDailyTaskRequireFacebook" type="checkbox"> Anarana Facebook</label>
+            <label><input id="adminDailyTaskRequireGroup" type="checkbox"> Anaran’ny groupe</label>
+          </div>
+          <button class="btn primary" type="submit">＋ Mamorona asa</button>
+        </form>
+        <p id="adminDailyTaskMsg" class="message" role="status"></p>
+        <h3>Lisitr’ireo asa</h3><div id="adminDailyTasks" class="table-wrap"></div>
+        <h3>Porofo nalefan’ny mpikambana</h3><div id="adminDailyTaskSubmissions" class="table-wrap"></div>
+      </div>
       <div class="admin-block"><h3>🛎️ Hafatra avy amin’ny mpikambana</h3><p class="muted">Boîte de réception Service — vakio sy valio eto ny hafatra alefan’ny mpikambana.</p><button id="adminServiceInboxBtn" class="btn primary" type="button">Sokafy ny Boîte de réception Service</button></div>
       <div class="admin-block"><h3>Fangatahana dépôt</h3><div id="adminDeposits" class="table-wrap"></div></div>
       <div class="admin-block"><h3>Fangatahana retrait</h3><div id="adminWithdrawals" class="table-wrap"></div></div>
@@ -504,7 +530,7 @@
     }
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261213-callfix2";
+      app.src="app.js?v=20261216-daily-tasks1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
