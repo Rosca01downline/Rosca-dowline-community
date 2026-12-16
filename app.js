@@ -3187,6 +3187,186 @@ $("withdrawForm").addEventListener("submit",async e=>{
   await loadMemberData();
 });
 
+
+
+// =========================================
+// TACHES DU JOUR — membre + administration
+// =========================================
+async function loadDailyTasks(){
+  const host=$("dailyTasksList");
+  if(!host || !currentUser)return;
+  host.innerHTML='<p class="muted">Ampidirina ny asa...</p>';
+  const {data:tasks,error}=await db.from("daily_tasks")
+    .select("id,title,description,reward_sc,is_automatic,require_text,require_image,require_facebook_name,require_group_name")
+    .eq("is_active",true).order("created_at",{ascending:false});
+  if(error){host.innerHTML='<p class="error">Tsy afaka mamaky ny asa: '+esc(error.message)+'</p>';return;}
+  const {data:submissions,error:submissionError}=await db.from("daily_task_submissions")
+    .select("id,task_id,status,admin_message,submitted_at,reviewed_at")
+    .eq("member_id",currentMember?.id||"00000000-0000-0000-0000-000000000000");
+  if(submissionError){host.innerHTML='<p class="error">Tsy afaka mamaky ny satan’ny porofo: '+esc(submissionError.message)+'</p>';return;}
+  const byTask=new Map((submissions||[]).map(s=>[s.task_id,s]));
+  if(!tasks?.length){host.innerHTML='<p class="muted">Tsy mbola misy asa azo atao amin’izao fotoana izao.</p>';return;}
+  host.innerHTML=tasks.map(task=>{
+    const sub=byTask.get(task.id);
+    const status=String(sub?.status||"").toLowerCase();
+    const locked=status==="pending"||status==="approved";
+    const fields=[];
+    if(task.require_text)fields.push('<label>Porofo soratra / lien<textarea name="proof_text" rows="3" placeholder="Apetraho eto ny lien na porofo..." '+(locked?'disabled':'')+' required></textarea></label>');
+    if(task.require_facebook_name)fields.push('<label>Anarana Facebook<input name="facebook_name" type="text" '+(locked?'disabled':'')+' required></label>');
+    if(task.require_group_name)fields.push('<label>Anaran’ny groupe<input name="group_name" type="text" '+(locked?'disabled':'')+' required></label>');
+    if(task.require_image)fields.push('<label>Capture d’écran<input name="proof_image" type="file" accept="image/jpeg,image/png,image/webp" '+(locked?'disabled':'')+' required></label>');
+    let state=status==="pending"?'Porofo nalefa — miandry fanamarinana':status==="approved"?'Nankatoavina — valisoa efa nampidirina':status==="rejected"?'Nolavina — afaka mandefa porofo vaovao':"Mbola tsy nandefa porofo";
+    return '<article class="daily-task-card"><div class="daily-task-head"><div><h3>'+esc(task.title)+'</h3><span class="daily-task-reward">'+Number(task.reward_sc).toLocaleString("fr-FR")+' SC</span></div><span class="daily-task-status '+(status||"new")+'">'+esc(state)+'</span></div><p>'+esc(task.description)+'</p>'+
+      (sub?.admin_message?'<p class="daily-task-admin-note"><strong>Hafatra Admin:</strong> '+esc(sub.admin_message)+'</p>':'')+
+      (locked?'':'<form class="daily-task-submit-form" data-task-id="'+esc(task.id)+'">'+fields.join("")+'<button class="btn primary" type="submit">Alefa ny porofo</button></form>')+
+      '</article>';
+  }).join("");
+}
+
+async function loadAdminDailyTasks(){
+  const taskHost=$("adminDailyTasks");
+  const submissionHost=$("adminDailyTaskSubmissions");
+  if(!taskHost||!submissionHost)return;
+  taskHost.innerHTML='<p class="muted">Ampidirina...</p>';
+  submissionHost.innerHTML='<p class="muted">Ampidirina...</p>';
+  const {data:tasks,error:taskError}=await db.from("daily_tasks")
+    .select("id,title,reward_sc,is_active,is_automatic,created_at")
+    .order("created_at",{ascending:false});
+  if(taskError){taskHost.innerHTML='<p class="error">'+esc(taskError.message)+'</p>';return;}
+  taskHost.innerHTML=tasks?.length
+    ?'<div class="table-wrap"><table><thead><tr><th>Asa</th><th>Valisoa</th><th>Karazana</th><th>Sata</th><th>Action</th></tr></thead><tbody>'+
+      tasks.map(t=>'<tr><td>'+esc(t.title)+'</td><td>'+Number(t.reward_sc).toLocaleString("fr-FR")+' SC</td><td>'+(t.is_automatic?'Automatique':'Admin')+'</td><td>'+(t.is_active?'ACTIVE':'INACTIVE')+'</td><td><button type="button" class="action" data-action="daily-task-toggle" data-id="'+esc(t.id)+'" data-active="'+String(t.is_active)+'">'+(t.is_active?'Désactiver':'Activer')+'</button></td></tr>').join("")+
+      '</tbody></table></div>'
+    :'<p class="muted">Tsy mbola misy asa.</p>';
+  const {data:subs,error:subsError}=await db.from("daily_task_submissions")
+    .select("id,task_id,member_id,proof_text,proof_image_path,facebook_name,group_name,status,admin_message,submitted_at")
+    .order("submitted_at",{ascending:false});
+  if(subsError){submissionHost.innerHTML='<p class="error">'+esc(subsError.message)+'</p>';return;}
+  if(!subs?.length){submissionHost.innerHTML='<p class="muted">Mbola tsy misy porofo nalefan’ny mpikambana.</p>';return;}
+  const taskIds=[...new Set(subs.map(s=>s.task_id))], memberIds=[...new Set(subs.map(s=>s.member_id))];
+  const [{data:taskRows},{data:memberRows}]=await Promise.all([
+    db.from("daily_tasks").select("id,title,reward_sc").in("id",taskIds),
+    db.from("members").select("id,full_name").in("id",memberIds)
+  ]);
+  const taskMap=new Map((taskRows||[]).map(t=>[t.id,t]));
+  const memberMap=new Map((memberRows||[]).map(m=>[m.id,m.full_name||"—"]));
+  const rendered=await Promise.all(subs.map(async s=>{
+    let imageLink="—";
+    if(s.proof_image_path){
+      const {data}=await db.storage.from("daily-task-proofs").createSignedUrl(s.proof_image_path,3600);
+      if(data?.signedUrl)imageLink='<a href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener">Hijery capture</a>';
+    }
+    const status=String(s.status||"").toUpperCase();
+    const action=s.status==="pending"
+      ?'<button type="button" class="action" data-action="daily-task-review" data-decision="approved" data-id="'+esc(s.id)+'">APPROUVER</button> <button type="button" class="action reject" data-action="daily-task-review" data-decision="rejected" data-id="'+esc(s.id)+'">REFUSER</button>'
+      :"—";
+    return '<tr><td>'+esc(memberMap.get(s.member_id)||"—")+'</td><td>'+esc(taskMap.get(s.task_id)?.title||"—")+'</td><td>'+esc(s.proof_text||"—")+'</td><td>'+esc(s.facebook_name||"—")+'</td><td>'+esc(s.group_name||"—")+'</td><td>'+imageLink+'</td><td>'+esc(status)+'</td><td>'+esc(date(s.submitted_at))+'</td><td>'+action+'</td></tr>';
+  }));
+  submissionHost.innerHTML='<div class="table-wrap"><table><thead><tr><th>Mpikambana</th><th>Asa</th><th>Porofo / lien</th><th>Facebook</th><th>Groupe</th><th>Capture</th><th>Sata</th><th>Daty</th><th>Action</th></tr></thead><tbody>'+rendered.join("")+'</tbody></table></div>';
+}
+
+document.addEventListener("click",async e=>{
+  const taskCard=e.target.closest("#dailyTasksCard");
+  if(taskCard){
+    if(openMemberPage("dailyTasksPanel"))await loadDailyTasks();
+    return;
+  }
+  const toggle=e.target.closest('button[data-action="daily-task-toggle"]');
+  if(toggle){
+    const active=toggle.dataset.active==="true";
+    if(!confirm(active?"Hanafoana vetivety ity asa ity ve?":"Hampavitrika indray ity asa ity ve?"))return;
+    toggle.disabled=true;
+    const {error}=await db.from("daily_tasks").update({is_active:!active}).eq("id",toggle.dataset.id);
+    if(error){msg("globalMsg","Fanovana asa: "+error.message,true);toggle.disabled=false;return;}
+    await loadAdminDailyTasks();
+    msg("globalMsg","Voatahiry ny fanovana ny asa.");
+    return;
+  }
+  const review=e.target.closest('button[data-action="daily-task-review"]');
+  if(review){
+    const decision=review.dataset.decision;
+    let note=null;
+    if(decision==="rejected"){
+      note=prompt("Antony handavana ny porofo (tsy maintsy fenoina):");
+      if(note===null)return;
+      if(!note.trim())return alert("Ilaina ny antony handavana.");
+    }else if(!confirm("Hankato ity porofo ity ary hampiditra ny valisoa SC ao amin’ny wallet Ludo ve?"))return;
+    review.disabled=true;
+    const {data,error}=await db.rpc("review_daily_task_submission",{
+      p_submission_id:review.dataset.id,p_decision:decision,p_admin_message:note
+    });
+    if(error){msg("globalMsg","Fanamarinana porofo: "+error.message,true);review.disabled=false;return;}
+    msg("globalMsg",decision==="approved"?"Nankatoavina ny porofo ary nampidirina ny valisoa SC.":"Nolavina ny porofo ary voatahiry ny antony.");
+    await loadAdminDailyTasks();
+    if($("dailyTasksPanel")&&!$("dailyTasksPanel").classList.contains("hidden"))await loadDailyTasks();
+  }
+});
+
+document.addEventListener("submit",async e=>{
+  const taskForm=e.target.closest(".daily-task-submit-form");
+  if(taskForm){
+    e.preventDefault();
+    if(!currentUser||!currentMember){msg("dailyTasksMsg","Tsy hita ny kaonty membre. Midira indray.",true);return;}
+    const button=taskForm.querySelector('button[type="submit"]');
+    button.disabled=true;button.textContent="Alefa...";
+    try{
+      const fd=new FormData(taskForm);
+      const proofText=String(fd.get("proof_text")||"").trim();
+      const facebookName=String(fd.get("facebook_name")||"").trim();
+      const groupName=String(fd.get("group_name")||"").trim();
+      const file=fd.get("proof_image");
+      let imagePath=null;
+      if(file instanceof File&&file.size>0){
+        if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("JPG, PNG na WEBP ihany no azo alefa.");
+        if(file.size>8*1024*1024)throw new Error("Lehibe loatra ny sary (8 MB maximum).");
+        const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+        imagePath=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await db.storage.from("daily-task-proofs").upload(imagePath,file,{contentType:file.type,upsert:false});
+        if(uploadError)throw uploadError;
+      }
+      const {error}=await db.rpc("submit_daily_task_proof",{
+        p_task_id:taskForm.dataset.taskId,
+        p_proof_text:proofText||null,
+        p_proof_image_path:imagePath,
+        p_facebook_name:facebookName||null,
+        p_group_name:groupName||null
+      });
+      if(error)throw error;
+      msg("dailyTasksMsg","Voaray ny porofo. Miandry fanamarinana Admin.");
+      await loadDailyTasks();
+    }catch(error){
+      msg("dailyTasksMsg","Tsy tafavoaka ny porofo: "+(error?.message||String(error)),true);
+      button.disabled=false;button.textContent="Alefa ny porofo";
+    }
+    return;
+  }
+  if(e.target?.id==="adminDailyTaskForm"){
+    e.preventDefault();
+    if(currentProfile?.role!=="admin")return;
+    const form=e.target,button=form.querySelector('button[type="submit"]');
+    const reward=Number($("adminDailyTaskReward").value);
+    if(!Number.isSafeInteger(reward)||reward<=0){msg("adminDailyTaskMsg","Ampidiro valisoa SC integer mihoatra ny 0.",true);return;}
+    button.disabled=true;
+    const {error}=await db.from("daily_tasks").insert({
+      title:$("adminDailyTaskTitle").value.trim(),
+      description:$("adminDailyTaskDescription").value.trim(),
+      reward_sc:reward,
+      is_automatic:false,is_active:true,
+      require_text:$("adminDailyTaskRequireText").checked,
+      require_image:$("adminDailyTaskRequireImage").checked,
+      require_facebook_name:$("adminDailyTaskRequireFacebook").checked,
+      require_group_name:$("adminDailyTaskRequireGroup").checked,
+      created_by:currentUser.id
+    });
+    if(error){msg("adminDailyTaskMsg","Tsy afaka namorona asa: "+error.message,true);button.disabled=false;return;}
+    form.reset();$("adminDailyTaskRequireText").checked=true;
+    msg("adminDailyTaskMsg","Voaforona ny asa vaovao.");
+    button.disabled=false;
+    await loadAdminDailyTasks();
+  }
+});
+
+
 async function loadAdminData(){
   const {data:d,error:de}=await db.from("deposit_requests").select("id,member_id,amount,payment_type,status,tx_hash,faucetpay_email,created_at").order("created_at",{ascending:false});
   if(de){msg("globalMsg","Dépôt admin: "+de.message,true);return;}
@@ -3201,6 +3381,7 @@ async function loadAdminData(){
   await loadAdminTurns();
   await loadAdminLudoSCRequests();
   await loadAdminLudoWithdrawals();
+  await loadAdminDailyTasks();
 
 }
 async function loadAdminWeeklyContributions(members){
