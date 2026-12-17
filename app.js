@@ -1353,24 +1353,24 @@ $("ludoSendGiftBtn").addEventListener("click", async () => {
 $("ludoSendVipCrownBtn").addEventListener("click",async()=>{
   const recipient=$("ludoVipGiftRecipient").value;
   if(!recipient){
-    msg("ludoSocialMsg","Safidio aloha ny mpandray ny Couronne VIP.",true);
+    msg("ludoVipCrownMsg","Safidio aloha ny mpandray ny Couronne VIP.",true);
     return;
   }
   if(!confirm("Handefa Couronne VIP ve? Hiala 3 500 SC amin'ny solde-nao; 1 500 SC no ho azon'ny mpandray ary 2 000 SC ny frais.")) return;
   const button=$("ludoSendVipCrownBtn");
   button.disabled=true;
-  msg("ludoSocialMsg","Alefa ny Couronne VIP...");
+  msg("ludoVipCrownMsg","Alefa ny Couronne VIP...");
   try{
     const {data,error}=await db.rpc("send_ludo_vip_crown",{
       p_recipient_member_id:recipient
     });
     if(error) throw error;
     const transfer=Array.isArray(data)?data[0]:data;
-    msg("ludoSocialMsg","Couronne VIP nalefa! Niala 3 500 SC taminao; nahazo 1 500 SC ny mpandray. Frais: 2 000 SC.");
+    msg("ludoVipCrownMsg","Couronne VIP nalefa! Niala 3 500 SC taminao; nahazo 1 500 SC ny mpandray. Frais: 2 000 SC.");
     await loadLudoHeaderBalance();
     await loadLudoWithdrawalData();
   }catch(error){
-    msg("ludoSocialMsg","Tsy tafavoaka ny Couronne VIP: "+(error?.message||String(error)),true);
+    msg("ludoVipCrownMsg","Tsy tafavoaka ny Couronne VIP: "+(error?.message||String(error)),true);
   }finally{
     button.disabled=false;
   }
