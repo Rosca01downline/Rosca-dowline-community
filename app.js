@@ -995,11 +995,11 @@ async function loadLudoCrownGiftStats(){
     const [{count:sent,error:sentError},{count:received,error:receivedError}]=await Promise.all([
       db.from("ludo_gift_transfers")
         .select("id",{count:"exact",head:true})
-        .eq("gift_code","couronne")
+        .in("gift_code",["couronne","couronne_vip"])
         .eq("sender_member_id",currentMember.id),
       db.from("ludo_gift_transfers")
         .select("id",{count:"exact",head:true})
-        .eq("gift_code","couronne")
+        .in("gift_code",["couronne","couronne_vip"])
         .eq("recipient_member_id",currentMember.id)
     ]);
     if(sentError) throw sentError;
@@ -1010,6 +1010,25 @@ async function loadLudoCrownGiftStats(){
     console.warn("Ludo crown gift history not readable:",error?.message||error);
     sentEl.textContent="—";
     receivedEl.textContent="—";
+  }
+}
+
+async function loadLudoVipRecipients(){
+  const target=$("ludoVipGiftRecipient");
+  if(!target || !currentMember?.id) return;
+  target.innerHTML='<option value="">Ampidirina ny mpikambana...</option>';
+  try{
+    const {data,error}=await db.from("members")
+      .select("id,full_name")
+      .neq("id",currentMember.id)
+      .order("full_name",{ascending:true});
+    if(error) throw error;
+    target.innerHTML='<option value="">Safidio ny mpandray Couronne VIP</option>'+
+      (data||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.full_name||"Membre")+'</option>').join("");
+    if(!data?.length) target.innerHTML='<option value="">Tsy misy mpikambana hafa</option>';
+  }catch(error){
+    target.innerHTML='<option value="">Tsy afaka namaky ny lisitry ny mpikambana</option>';
+    console.warn("Ludo VIP crown recipients:",error?.message||error);
   }
 }
 
@@ -1031,6 +1050,7 @@ async function loadLudoHeaderBalance(){
   }
   host.textContent="Solde : "+Number(data?.balance_sc||0).toLocaleString("fr-FR")+" SC";
   await loadLudoCrownGiftStats();
+  await loadLudoVipRecipients();
 }
 
 async function initializeLudoVirtualBalance(){
@@ -1069,7 +1089,7 @@ async function loadLudoWithdrawalData(){
     statusHost.innerHTML='<p class="error">Statut retrait: '+esc(statusError.message)+'</p>';
   }else{
     const unlocked=Boolean(status?.unlocked);
-    const method=status?.unlock_method==="referrals"?"15 filleuls directs L1 ACTIVE":"20 couronnes (envoyées + reçues, avec au moins 1 de chaque)";
+    const method=status?.unlock_method==="referrals"?"15 filleuls directs L1 ACTIVE":"20 couronnes ou Couronnes VIP (envoyées + reçues, avec au moins 1 de chaque)";
     statusHost.innerHTML=
       '<div class="ludo-withdrawal-metrics">'+
         '<div><small>Solde Ludo</small><strong>'+Number(status?.balance_sc||0).toLocaleString("fr-FR")+' SC</strong></div>'+
@@ -1079,7 +1099,7 @@ async function loadLudoWithdrawalData(){
       '</div>'+
       (unlocked
         ? '<p class="success-text">Déblocage acquis définitivement · '+esc(method)+'.</p>'
-        : '<p class="muted">Premier retrait mbola mihidy. Déblocage raha mahafeno ny iray amin’ireto: 15 filleuls directs L1 ACTIVE, na 20 couronnes total (farafahakeliny 1 nalefa sy 1 voaray).</p>');
+        : '<p class="muted">Premier retrait mbola mihidy. Déblocage raha mahafeno ny iray amin’ireto: 15 filleuls directs L1 ACTIVE, na 20 couronnes na Couronnes VIP total (farafahakeliny 1 nalefa sy 1 voaray).</p>');
     const form=$("ludoWithdrawalForm");
     if(form){
       form.classList.remove("hidden");
@@ -1114,7 +1134,7 @@ $("ludoWithdrawalForm").addEventListener("submit",async e=>{
   const form=e.target;
   if(!currentUser||!currentMember?.id) return;
   if(form.dataset.withdrawalUnlocked!=="true"){
-    const unlockMessage="Tsy mbola nahatratra ny déblocage premier retrait ianao. Fenoy aloha ny iray amin’ireto fepetra ireto: 15 filleuls directs L1 ACTIVE, na 20 couronnes total (farafahakeliny 1 nalefa sy 1 voaray). Tsy nalefa ny demande ary tsy nisy SC nesorina.";
+    const unlockMessage="Tsy mbola nahatratra ny déblocage premier retrait ianao. Fenoy aloha ny iray amin’ireto fepetra ireto: 15 filleuls directs L1 ACTIVE, na 20 couronnes na Couronnes VIP total (farafahakeliny 1 nalefa sy 1 voaray). Tsy nalefa ny demande ary tsy nisy SC nesorina.";
     msg("ludoWithdrawalMsg",unlockMessage,true);
     if(ludoWithdrawalUnlockMessageTimer) clearTimeout(ludoWithdrawalUnlockMessageTimer);
     ludoWithdrawalUnlockMessageTimer=setTimeout(()=>{
@@ -1328,6 +1348,32 @@ $("ludoSendGiftBtn").addEventListener("click", async () => {
   }catch(error){
     msg("ludoSocialMsg","Tsy tafavoaka ny cadeau: "+(error?.message||String(error)),true);
   }finally{button.disabled=false;}
+});
+
+$("ludoSendVipCrownBtn").addEventListener("click",async()=>{
+  const recipient=$("ludoVipGiftRecipient").value;
+  if(!recipient){
+    msg("ludoSocialMsg","Safidio aloha ny mpandray ny Couronne VIP.",true);
+    return;
+  }
+  if(!confirm("Handefa Couronne VIP ve? Hiala 3 500 SC amin'ny solde-nao; 1 500 SC no ho azon'ny mpandray ary 2 000 SC ny frais.")) return;
+  const button=$("ludoSendVipCrownBtn");
+  button.disabled=true;
+  msg("ludoSocialMsg","Alefa ny Couronne VIP...");
+  try{
+    const {data,error}=await db.rpc("send_ludo_vip_crown",{
+      p_recipient_member_id:recipient
+    });
+    if(error) throw error;
+    const transfer=Array.isArray(data)?data[0]:data;
+    msg("ludoSocialMsg","Couronne VIP nalefa! Niala 3 500 SC taminao; nahazo 1 500 SC ny mpandray. Frais: 2 000 SC.");
+    await loadLudoHeaderBalance();
+    await loadLudoWithdrawalData();
+  }catch(error){
+    msg("ludoSocialMsg","Tsy tafavoaka ny Couronne VIP: "+(error?.message||String(error)),true);
+  }finally{
+    button.disabled=false;
+  }
 });
 
 let ludoJoinedRoomCache = [];
