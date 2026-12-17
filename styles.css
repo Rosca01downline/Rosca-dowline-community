@@ -934,3 +934,11 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .daily-task-admin table{min-width:720px}
 .daily-task-admin-note{background:#fff8e8;padding:10px;border-radius:8px}
 @media(max-width:600px){.daily-task-admin-form{grid-template-columns:1fr}.daily-task-admin-form label:nth-child(2){grid-column:auto}.daily-task-checks{grid-template-columns:1fr}}
+
+
+/* Couronne VIP: carte toujours visible, hors accordéon Message & Cadeau */
+.ludo-vip-gift-card{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0;padding:16px;border:2px solid #d6a928;border-radius:14px;background:linear-gradient(135deg,#fff9df,#fff);box-shadow:0 3px 12px rgba(125,90,0,.10)}
+.ludo-vip-gift-card label{display:flex;flex:1 1 220px;flex-direction:column;gap:7px;font-weight:800}
+.ludo-vip-gift-card select{width:100%;min-height:44px;padding:9px;border:1px solid #c9a23a;border-radius:9px;background:#fff;color:#222}
+.ludo-vip-gift-card button{min-height:44px;white-space:normal}
+.ludo-vip-gift-card small{flex-basis:100%;color:#725718;font-weight:600}
