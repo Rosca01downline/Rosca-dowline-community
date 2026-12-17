@@ -1018,10 +1018,7 @@ async function loadLudoVipRecipients(){
   if(!target || !currentMember?.id) return;
   target.innerHTML='<option value="">Ampidirina ny mpikambana...</option>';
   try{
-    const {data,error}=await db.from("members")
-      .select("id,full_name")
-      .neq("id",currentMember.id)
-      .order("full_name",{ascending:true});
+    const {data,error}=await db.rpc("get_ludo_vip_recipients");
     if(error) throw error;
     target.innerHTML='<option value="">Safidio ny mpandray Couronne VIP</option>'+
       (data||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.full_name||"Membre")+'</option>').join("");
@@ -1031,7 +1028,6 @@ async function loadLudoVipRecipients(){
     console.warn("Ludo VIP crown recipients:",error?.message||error);
   }
 }
-
 async function loadLudoHeaderBalance(){
   const host=$("ludoHeaderBalance");
   if(!host) return;
