@@ -33,6 +33,22 @@
         <label>Teny miafina<input type="password" id="loginPassword" required autocomplete="current-password"></label>
         <button class="btn primary full" type="submit">Hiditra</button>
       </form>
+      <button id="openPasswordRecoveryBtn" class="btn ghost full" type="button">Adino ny teny miafina ?</button>
+      <form id="passwordRecoveryForm" class="hidden">
+        <h2>Fangatahana famerenana kaonty</h2>
+        <p class="muted">Ampidiro araka ny kaontinao ny mombamomba anao.</p>
+        <label>Anarana feno<input id="recoveryFullName" required autocomplete="name"></label>
+        <label>Email<input id="recoveryEmail" type="email" required autocomplete="email"></label>
+        <label>Numéro de téléphone<input id="recoveryPhone" type="tel" required autocomplete="tel"></label>
+        <button class="btn primary full" type="submit">Alefa ny fangatahana</button>
+        <button id="cancelPasswordRecoveryBtn" class="btn ghost full" type="button">Hiverina amin’ny connexion</button>
+      </form>
+      <form id="passwordResetForm" class="hidden">
+        <h2>Manova teny miafina</h2>
+        <label>Teny miafina vaovao<input id="newRecoveryPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label>Avereno ny teny miafina<input id="confirmRecoveryPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+        <button class="btn primary full" type="submit">Tehirizo ny teny miafina</button>
+      </form>
       <form id="signupForm" class="hidden">
         <h2>Mamorona kaonty</h2>
         <label>Solon’anarana<input id="fullName" required autocomplete="nickname"></label>
@@ -492,6 +508,7 @@
         <h3>Porofo nalefan’ny mpikambana</h3><div id="adminDailyTaskSubmissions" class="table-wrap"></div>
       </div>
       <div class="admin-block"><h3>🛎️ Hafatra avy amin’ny mpikambana</h3><p class="muted">Boîte de réception Service — vakio sy valio eto ny hafatra alefan’ny mpikambana.</p><button id="adminServiceInboxBtn" class="btn primary" type="button">Sokafy ny Boîte de réception Service</button></div>
+      <div class="admin-block"><h3>🔐 Fangatahana famerenana teny miafina</h3><p class="muted">Hamarino ny anarana, email ary numéro alohan’ny hanaiky. Ny fanekena dia mandefa rohy fanovana teny miafina any amin’ny email.</p><div id="adminPasswordRecoveryRequests" class="table-wrap"></div></div>
       <div class="admin-block"><h3>Fangatahana dépôt</h3><div id="adminDeposits" class="table-wrap"></div></div>
       <div class="admin-block"><h3>Fangatahana retrait</h3><div id="adminWithdrawals" class="table-wrap"></div></div>
       <div class="admin-block"><h3>Contribution hebdomadaire — Vita ($3)</h3><div id="adminContributionsPaid" class="table-wrap"></div></div>
