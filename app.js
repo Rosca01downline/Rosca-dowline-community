@@ -202,6 +202,44 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
   show("loginForm",b.dataset.tab==="login"); show("signupForm",b.dataset.tab==="signup"); msg("authMsg","");
 }));
 
+
+$("openPasswordRecoveryBtn").addEventListener("click",()=>{
+  show("loginForm",false);show("signupForm",false);show("passwordRecoveryForm",true);msg("authMsg","");
+});
+$("cancelPasswordRecoveryBtn").addEventListener("click",()=>{
+  show("passwordRecoveryForm",false);show("passwordResetForm",false);show("loginForm",true);msg("authMsg","");
+});
+$("passwordRecoveryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  try{
+    const {error}=await db.rpc("submit_password_recovery_request",{
+      p_full_name:$("recoveryFullName").value.trim(),
+      p_email:$("recoveryEmail").value.trim(),
+      p_phone:$("recoveryPhone").value.trim()
+    });
+    if(error)throw error;
+    e.currentTarget.reset();
+    msg("authMsg","Voaray ny fangatahana. Miandry fanamarinana Admin ianao.");
+  }catch(error){msg("authMsg","Tsy tafavoaka ny fangatahana: "+(error?.message||String(error)),true);}
+  finally{button.disabled=false;}
+});
+$("passwordResetForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const password=$("newRecoveryPassword").value;
+  if(password!==$("confirmRecoveryPassword").value)return msg("authMsg","Tsy mitovy ny teny miafina roa.",true);
+  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  try{
+    const {error}=await db.auth.updateUser({password});
+    if(error)throw error;
+    await db.auth.signOut();
+    show("authView",true);show("appView",false);show("logoutBtn",false);
+    show("passwordResetForm",false);show("loginForm",true);
+    msg("authMsg","Voavao ny teny miafina. Afaka miditra ianao izao.");
+  }catch(error){msg("authMsg","Tsy afaka nanavao teny miafina: "+(error?.message||String(error)),true);}
+  finally{button.disabled=false;}
+});
+
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const email=$("loginEmail").value.trim();
@@ -3308,6 +3346,25 @@ async function loadAdminDailyTasks(){
 }
 
 document.addEventListener("click",async e=>{
+  const recoveryReview=e.target.closest('button[data-action="password-recovery-review"]');
+  if(recoveryReview){
+    const decision=recoveryReview.dataset.decision;
+    let note=null;
+    if(decision==="rejected"){note=prompt("Antony handavana (tsy maintsy fenoina):");if(note===null)return;if(!note.trim())return alert("Ilaina ny antony.");}
+    else if(!confirm("Hanaiky ity fangatahana ity ary handefa rohy fanovana teny miafina any amin’ny email ve?"))return;
+    recoveryReview.disabled=true;
+    try{
+      const {error:reviewError}=await db.rpc("review_password_recovery_request",{p_request_id:recoveryReview.dataset.id,p_decision:decision,p_admin_note:note});
+      if(reviewError)throw reviewError;
+      if(decision==="approved"){
+        const {error:mailError}=await db.auth.resetPasswordForEmail(recoveryReview.dataset.email,{redirectTo:window.location.origin+window.location.pathname});
+        if(mailError)throw new Error("Ekena ny fangatahana fa tsy tafavoaka ny email: "+mailError.message);
+        msg("globalMsg","Nekena ny fangatahana ary nalefa ny rohy fanovana teny miafina.");
+      }else msg("globalMsg","Nolavina ny fangatahana.");
+      await loadAdminPasswordRecoveryRequests();
+    }catch(error){msg("globalMsg","Fangatahana récupération: "+(error?.message||String(error)),true);recoveryReview.disabled=false;}
+    return;
+  }
   const taskCard=e.target.closest("#dailyTasksCard");
   if(taskCard){
     if(openMemberPage("dailyTasksPanel"))await loadDailyTasks();
@@ -3409,6 +3466,18 @@ document.addEventListener("submit",async e=>{
 });
 
 
+
+async function loadAdminPasswordRecoveryRequests(){
+  const host=$("adminPasswordRecoveryRequests"); if(!host)return;
+  host.innerHTML='<p class="muted">Ampidirina...</p>';
+  const {data,error}=await db.rpc("get_admin_password_recovery_requests");
+  if(error){host.innerHTML='<p class="error">'+esc(error.message)+'</p>';return;}
+  if(!data?.length){host.innerHTML='<p class="muted">Tsy mbola misy fangatahana.</p>';return;}
+  host.innerHTML='<table><thead><tr><th>Anarana</th><th>Email</th><th>Numéro</th><th>Sata</th><th>Daty</th><th>Fanapahan-kevitra</th></tr></thead><tbody>'+
+    data.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.phone)+'</td><td>'+esc(x.status)+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="pending"?'<button class="action" data-action="password-recovery-review" data-decision="approved" data-id="'+esc(x.id)+'" data-email="'+esc(x.email)+'">ACCEPTER + ENVOYER EMAIL</button> <button class="action reject" data-action="password-recovery-review" data-decision="rejected" data-id="'+esc(x.id)+'">REFUSER</button>':'—')+'</td></tr>').join("")+
+    '</tbody></table>';
+}
+
 async function loadAdminData(){
   const {data:d,error:de}=await db.from("deposit_requests").select("id,member_id,amount,payment_type,status,tx_hash,faucetpay_email,created_at").order("created_at",{ascending:false});
   if(de){msg("globalMsg","Dépôt admin: "+de.message,true);return;}
@@ -3424,6 +3493,7 @@ async function loadAdminData(){
   await loadAdminLudoSCRequests();
   await loadAdminLudoWithdrawals();
   await loadAdminDailyTasks();
+  await loadAdminPasswordRecoveryRequests();
 
 }
 async function loadAdminWeeklyContributions(members){
@@ -3741,7 +3811,14 @@ document.addEventListener("click",async e=>{
   msg("globalMsg","Voavaova ny sata fangatahana.");await loadAdminData();await loadMemberData();
 });
 
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){show("appView",false);show("authView",true);show("logoutBtn",false);} });
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    show("authView",true);show("appView",false);show("logoutBtn",false);
+    show("loginForm",false);show("signupForm",false);show("passwordRecoveryForm",false);show("passwordResetForm",true);
+    msg("authMsg","Ampidiro ny teny miafina vaovao.");
+  }
+  if(event==="SIGNED_OUT"){show("appView",false);show("authView",true);show("logoutBtn",false);}
+});
 boot();
 
 if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
