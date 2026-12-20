@@ -3403,25 +3403,57 @@ async function loadAdminDailyTasks(){
 }
 
 document.addEventListener("click",async e=>{
-  const recoveryReview=e.target.closest('button[data-action="password-recovery-review"]');
-  if(recoveryReview){
-    const decision=recoveryReview.dataset.decision;
-    let note=null;
-    if(decision==="rejected"){note=prompt("Antony handavana (tsy maintsy fenoina):");if(note===null)return;if(!note.trim())return alert("Ilaina ny antony.");}
-    else if(!confirm("Hanaiky ity fangatahana ity ary handefa rohy fanovana teny miafina any amin’ny email ve?"))return;
-    recoveryReview.disabled=true;
-    try{
-      const {error:reviewError}=await db.rpc("review_password_recovery_request",{p_request_id:recoveryReview.dataset.id,p_decision:decision,p_admin_note:note});
-      if(reviewError)throw reviewError;
-      if(decision==="approved"){
-        const {error:mailError}=await db.auth.resetPasswordForEmail(recoveryReview.dataset.email,{redirectTo:window.location.origin+window.location.pathname});
-        if(mailError)throw new Error("Ekena ny fangatahana fa tsy tafavoaka ny email: "+mailError.message);
-        msg("globalMsg","Nekena ny fangatahana ary nalefa ny rohy fanovana teny miafina.");
-      }else msg("globalMsg","Nolavina ny fangatahana.");
-      await loadAdminPasswordRecoveryRequests();
-    }catch(error){msg("globalMsg","Fangatahana récupération: "+(error?.message||String(error)),true);recoveryReview.disabled=false;}
-    return;
+
+const recoveryReview=e.target.closest('button[data-action="password-recovery-review"]');
+if(recoveryReview){
+  const decision=recoveryReview.dataset.decision;
+  let note=null;
+
+  if(decision==="rejected"){
+    note=prompt("Antony handavana (tsy maintsy fenoina):");
+    if(note===null)return;
+    if(!note.trim())return alert("Ilaina ny antony.");
+  }else{
+    if(!confirm("Hanaiky ity fangatahana ity ary hanala 500 SC ve? Haseho eto ny OTP 8 isa."))return;
   }
+
+  recoveryReview.disabled=true;
+  try{
+    const {data,error}=await db.rpc("review_password_recovery_request",{
+      p_request_id:recoveryReview.dataset.id,
+      p_decision:decision,
+      p_admin_note:note
+    });
+
+    if(error)throw error;
+    if(!data?.success)throw new Error("Tsy nahomby ny fanamarinana.");
+
+    if(decision==="approved"){
+      const code=data.recovery_code;
+      if(!code)throw new Error("Tsy niverina ny OTP. Aza averina ekena ilay fangatahana.");
+
+      alert(
+        "FANGATAHANA NEKENA\n\n"+
+        "OTP: "+code+"\n\n"+
+        "SC nesorina: 500 SC\n"+
+        "Solde sisa: "+data.remaining_sc+" SC\n\n"+
+        "Manan-kery 15 minitra ihany ilay OTP.\n"+
+        "Adikao ary alefaso manokana amin'ilay mpikambana."
+      );
+
+      msg("globalMsg","Nekena. OTP naseho teo amin'ny efijery. 500 SC nesorina.");
+    }else{
+      msg("globalMsg","Nolavina ny fangatahana. Tsy nisy SC nesorina.");
+    }
+
+    await loadAdminPasswordRecoveryRequests();
+  }catch(error){
+    msg("globalMsg","Fangatahana récupération: "+(error?.message||String(error)),true);
+    recoveryReview.disabled=false;
+  }
+  return;
+}
+ 
   const taskCard=e.target.closest("#dailyTasksCard");
   if(taskCard){
     if(openMemberPage("dailyTasksPanel"))await loadDailyTasks();
