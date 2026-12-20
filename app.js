@@ -203,14 +203,59 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
 }));
 
 const recoveryResetForm=$("passwordResetForm");
+let recoveryOtpPollTimer=null;
+function stopRecoveryOtpPolling(){
+  if(recoveryOtpPollTimer)clearTimeout(recoveryOtpPollTimer);
+  recoveryOtpPollTimer=null;
+}
 if(!$("recoveryRequestId")){
   recoveryResetForm.insertAdjacentHTML("afterbegin",`
     <input id="recoveryRequestId" type="hidden">
-    <label>Kaody OTP 8 isa<input id="recoveryOtp" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" required></label>
+    <div id="recoveryOtpPanel" class="notice" style="margin:12px 0;padding:12px;border-radius:10px;background:rgba(30,120,80,.10)">
+      <strong id="recoveryOtpTitle">Miandry fanekena Admin</strong>
+      <p id="recoveryOtpStatus" class="muted">Hiseho eto ny OTP rehefa neken'ny Admin ny fangatahanao.</p>
+      <div id="recoveryOtpDisplay" hidden style="font-size:28px;font-weight:800;letter-spacing:6px;padding:10px 0"></div>
+    </div>
+    <label>Kaody OTP 8 isa<input id="recoveryOtp" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" required disabled></label>
   `);
 }
 
+async function checkMemberRecoveryOtp(requestId){
+  stopRecoveryOtpPolling();
+  const status=$("recoveryOtpStatus");
+  const title=$("recoveryOtpTitle");
+  const display=$("recoveryOtpDisplay");
+  const input=$("recoveryOtp");
+  if(!requestId)return;
+  try{
+    const {data,error}=await db.rpc("get_member_password_recovery_code",{
+      p_request_id:requestId
+    });
+    if(error)throw error;
+    if(data?.success && data.recovery_code){
+      input.value=String(data.recovery_code);
+      input.disabled=false;
+      display.textContent=String(data.recovery_code);
+      display.hidden=false;
+      title.textContent="EFA NEKENA NY FANGATAHANA";
+      status.textContent="Ity ny OTP-nao. Manan-kery 15 minitra manomboka amin'ny fanekena. Ampiasao eto ambany.";
+      msg("authMsg","Tonga ny OTP. Afaka mametraka teny miafina vaovao ianao izao.");
+      return;
+    }
+    if(data?.message && /lany daty|expired/i.test(data.message)){
+      title.textContent="LANY DATY NY OTP";
+      status.textContent="Efa tapitra ny fe-potoana. Mila manao fangatahana vaovao ianao.";
+      return;
+    }
+    status.textContent="Mbola miandry fanamarinana Admin... Hojerena ho azy indray afaka 5 segondra.";
+  }catch(error){
+    status.textContent="Tsy afaka nijery ny OTP: "+(error?.message||String(error));
+  }
+  recoveryOtpPollTimer=setTimeout(()=>checkMemberRecoveryOtp(requestId),5000);
+}
+
 $("openPasswordRecoveryBtn").addEventListener("click",()=>{
+  stopRecoveryOtpPolling();
   show("loginForm",false);
   show("signupForm",false);
   show("passwordRecoveryForm",true);
@@ -219,6 +264,7 @@ $("openPasswordRecoveryBtn").addEventListener("click",()=>{
 });
 
 $("cancelPasswordRecoveryBtn").addEventListener("click",()=>{
+  stopRecoveryOtpPolling();
   show("passwordRecoveryForm",false);
   show("passwordResetForm",false);
   show("loginForm",true);
@@ -241,9 +287,14 @@ $("passwordRecoveryForm").addEventListener("submit",async e=>{
     e.currentTarget.reset();
     $("recoveryRequestId").value=data.request_id;
     $("recoveryOtp").value="";
+    $("recoveryOtp").disabled=true;
+    $("recoveryOtpDisplay").hidden=true;
+    $("recoveryOtpTitle").textContent="Miandry fanekena Admin";
+    $("recoveryOtpStatus").textContent="Voaray ny fangatahana. Hiseho eto ny OTP rehefa neken'ny Admin.";
     show("passwordRecoveryForm",false);
     show("passwordResetForm",true);
-    msg("authMsg","Voaray ny fangatahana. Miandrasa ny fanamarinana Admin sy ny kaody OTP 8 isa.");
+    msg("authMsg","Voaray ny fangatahana. Miandrasa ny fanamarinana Admin; ho hita eto amin'ity pejy ity ny OTP.");
+    checkMemberRecoveryOtp(data.request_id);
   }catch(error){
     msg("authMsg","Tsy tafavoaka ny fangatahana: "+(error?.message||String(error)),true);
   }finally{
@@ -261,7 +312,7 @@ $("passwordResetForm").addEventListener("submit",async e=>{
     return msg("authMsg","Tsy mitovy ny teny miafina roa.",true);
 
   if(!/^[0-9]{8}$/.test(code))
-    return msg("authMsg","Ampidiro ny kaody OTP 8 isa.",true);
+    return msg("authMsg","Miandrasa ny OTP 8 isa hiseho, na ampidiro raha efa azonao.",true);
 
   const button=e.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;
@@ -270,17 +321,14 @@ $("passwordResetForm").addEventListener("submit",async e=>{
     const response=await fetch("/api/password-recovery",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        request_id:requestId,
-        code,
-        password
-      })
+      cache:"no-store",
+      body:JSON.stringify({request_id:requestId,code,password})
     });
-
     const result=await response.json().catch(()=>({}));
     if(!response.ok||!result.success)
       throw new Error(result.error||"Tsy nahomby ny fanovana teny miafina.");
 
+    stopRecoveryOtpPolling();
     await db.auth.signOut();
     e.currentTarget.reset();
     show("authView",true);
@@ -3428,19 +3476,16 @@ if(recoveryReview){
     if(!data?.success)throw new Error("Tsy nahomby ny fanamarinana.");
 
     if(decision==="approved"){
-      const code=data.recovery_code;
-      if(!code)throw new Error("Tsy niverina ny OTP. Aza averina ekena ilay fangatahana.");
+      if(!data.recovery_code)throw new Error("Tsy niverina ny OTP. Jereo ny valin'ny SQL.");
 
       alert(
-        "FANGATAHANA NEKENA\n\n"+
-        "OTP: "+code+"\n\n"+
-        "SC nesorina: 500 SC\n"+
-        "Solde sisa: "+data.remaining_sc+" SC\n\n"+
-        "Manan-kery 15 minitra ihany ilay OTP.\n"+
-        "Adikao ary alefaso manokana amin'ilay mpikambana."
+        "FANGATAHANA NEKENA\\n\\n"+
+        "500 SC nesorina.\\n"+
+        "Solde sisa: "+data.remaining_sc+" SC\\n\\n"+
+        "Hiseho ho azy ao amin'ny app-n'ilay mpikambana ny OTP mandritra ny 15 minitra."
       );
 
-      msg("globalMsg","Nekena. OTP naseho teo amin'ny efijery. 500 SC nesorina.");
+      msg("globalMsg","Nekena ny fangatahana. 500 SC nesorina; hiseho mivantana amin'ny app-n'ilay mpikambana ny OTP.");
     }else{
       msg("globalMsg","Nolavina ny fangatahana. Tsy nisy SC nesorina.");
     }
