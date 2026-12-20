@@ -68,7 +68,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const updateResponse = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "content-type": "application/json",
         apikey: serviceKey,
