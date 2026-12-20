@@ -3403,7 +3403,6 @@ async function loadAdminDailyTasks(){
 }
 
 document.addEventListener("click",async e=>{
-
 const recoveryReview=e.target.closest('button[data-action="password-recovery-review"]');
 if(recoveryReview){
   const decision=recoveryReview.dataset.decision;
