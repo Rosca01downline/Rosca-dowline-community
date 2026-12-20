@@ -3562,7 +3562,7 @@ async function loadAdminPasswordRecoveryRequests(){
   if(error){host.innerHTML='<p class="error">'+esc(error.message)+'</p>';return;}
   if(!data?.length){host.innerHTML='<p class="muted">Tsy mbola misy fangatahana.</p>';return;}
   host.innerHTML='<table><thead><tr><th>Anarana</th><th>Email</th><th>Numéro</th><th>Sata</th><th>Daty</th><th>Fanapahan-kevitra</th></tr></thead><tbody>'+
-    data.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.phone)+'</td><td>'+esc(x.status)+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="pending"?'<button class="action" data-action="password-recovery-review" data-decision="approved" data-id="'+esc(x.id)+'" data-email="'+esc(x.email)+'">ACCEPTER + ENVOYER EMAIL</button> <button class="action reject" data-action="password-recovery-review" data-decision="rejected" data-id="'+esc(x.id)+'">REFUSER</button>':'—')+'</td></tr>').join("")+
+    data.map(x=>'<tr><td>'+esc(x.full_name)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.phone)+'</td><td>'+esc(x.status)+'</td><td>'+esc(date(x.created_at))+'</td><td>'+(x.status==="pending"?'<button class="action" data-action="password-recovery-review" data-decision="approved" data-id="'+esc(x.id)+'">ACCEPTER + GÉNÉRER OTP</button> <button class="action reject" data-action="password-recovery-review" data-decision="rejected" data-id="'+esc(x.id)+'">REFUSER</button>':'—')+'</td></tr>').join("")+
     '</tbody></table>';
 }
 
