@@ -202,42 +202,99 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
   show("loginForm",b.dataset.tab==="login"); show("signupForm",b.dataset.tab==="signup"); msg("authMsg","");
 }));
 
+const recoveryResetForm=$("passwordResetForm");
+if(!$("recoveryRequestId")){
+  recoveryResetForm.insertAdjacentHTML("afterbegin",`
+    <input id="recoveryRequestId" type="hidden">
+    <label>Kaody OTP 8 isa<input id="recoveryOtp" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" required></label>
+  `);
+}
 
 $("openPasswordRecoveryBtn").addEventListener("click",()=>{
-  show("loginForm",false);show("signupForm",false);show("passwordRecoveryForm",true);msg("authMsg","");
+  show("loginForm",false);
+  show("signupForm",false);
+  show("passwordRecoveryForm",true);
+  show("passwordResetForm",false);
+  msg("authMsg","");
 });
+
 $("cancelPasswordRecoveryBtn").addEventListener("click",()=>{
-  show("passwordRecoveryForm",false);show("passwordResetForm",false);show("loginForm",true);msg("authMsg","");
+  show("passwordRecoveryForm",false);
+  show("passwordResetForm",false);
+  show("loginForm",true);
+  msg("authMsg","");
 });
+
 $("passwordRecoveryForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  const button=e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
   try{
-    const {error}=await db.rpc("submit_password_recovery_request",{
+    const {data,error}=await db.rpc("submit_password_recovery_request",{
       p_full_name:$("recoveryFullName").value.trim(),
       p_email:$("recoveryEmail").value.trim(),
       p_phone:$("recoveryPhone").value.trim()
     });
     if(error)throw error;
+    if(!data?.request_id)throw new Error("Tsy nahazo ny numéro fangatahana.");
+
     e.currentTarget.reset();
-    msg("authMsg","Voaray ny fangatahana. Miandry fanamarinana Admin ianao.");
-  }catch(error){msg("authMsg","Tsy tafavoaka ny fangatahana: "+(error?.message||String(error)),true);}
-  finally{button.disabled=false;}
+    $("recoveryRequestId").value=data.request_id;
+    $("recoveryOtp").value="";
+    show("passwordRecoveryForm",false);
+    show("passwordResetForm",true);
+    msg("authMsg","Voaray ny fangatahana. Miandrasa ny fanamarinana Admin sy ny kaody OTP 8 isa.");
+  }catch(error){
+    msg("authMsg","Tsy tafavoaka ny fangatahana: "+(error?.message||String(error)),true);
+  }finally{
+    button.disabled=false;
+  }
 });
+
 $("passwordResetForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const password=$("newRecoveryPassword").value;
-  if(password!==$("confirmRecoveryPassword").value)return msg("authMsg","Tsy mitovy ny teny miafina roa.",true);
-  const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  const code=$("recoveryOtp").value.trim();
+  const requestId=$("recoveryRequestId").value;
+
+  if(password!==$("confirmRecoveryPassword").value)
+    return msg("authMsg","Tsy mitovy ny teny miafina roa.",true);
+
+  if(!/^[0-9]{8}$/.test(code))
+    return msg("authMsg","Ampidiro ny kaody OTP 8 isa.",true);
+
+  const button=e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;
+
   try{
-    const {error}=await db.auth.updateUser({password});
-    if(error)throw error;
+    const response=await fetch("/api/password-recovery",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        request_id:requestId,
+        code,
+        password
+      })
+    });
+
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.success)
+      throw new Error(result.error||"Tsy nahomby ny fanovana teny miafina.");
+
     await db.auth.signOut();
-    show("authView",true);show("appView",false);show("logoutBtn",false);
-    show("passwordResetForm",false);show("loginForm",true);
+    e.currentTarget.reset();
+    show("authView",true);
+    show("appView",false);
+    show("logoutBtn",false);
+    show("passwordResetForm",false);
+    show("passwordRecoveryForm",false);
+    show("loginForm",true);
     msg("authMsg","Voavao ny teny miafina. Afaka miditra ianao izao.");
-  }catch(error){msg("authMsg","Tsy afaka nanavao teny miafina: "+(error?.message||String(error)),true);}
-  finally{button.disabled=false;}
+  }catch(error){
+    msg("authMsg","Tsy afaka nanavao teny miafina: "+(error?.message||String(error)),true);
+  }finally{
+    button.disabled=false;
+  }
 });
 
 $("loginForm").addEventListener("submit",async e=>{
