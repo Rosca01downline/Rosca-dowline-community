@@ -242,9 +242,14 @@ async function checkMemberRecoveryOtp(requestId){
       msg("authMsg","Tonga ny OTP. Afaka mametraka teny miafina vaovao ianao izao.");
       return;
     }
-    if(data?.message && /lany daty|expired/i.test(data.message)){
+    if(data?.status==="expired"){
       title.textContent="LANY DATY NY OTP";
       status.textContent="Efa tapitra ny fe-potoana. Mila manao fangatahana vaovao ianao.";
+      return;
+    }
+    if(data?.status==="used"){
+      title.textContent="EFA NAMPIASAINA NY OTP";
+      status.textContent="Efa nampiasaina ity kaody ity. Raha mbola tsy tafiditra ianao dia manaova fangatahana vaovao.";
       return;
     }
     status.textContent="Mbola miandry fanamarinana Admin... Hojerena ho azy indray afaka 5 segondra.";
