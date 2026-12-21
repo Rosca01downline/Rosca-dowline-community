@@ -43,7 +43,12 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  show("dailyTasksCard",false);
+  const dailyTasksCard=$("dailyTasksCard");
+  if(dailyTasksCard){
+    dailyTasksCard.classList.add("hidden");
+    dailyTasksCard.hidden=true;
+    dailyTasksCard.style.display="none";
+  }
   ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
