@@ -379,7 +379,7 @@ $("signupForm").addEventListener("submit",async e=>{
   msg("authMsg","Mamorona kaonty...");
   const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{data:{full_name,phone,...(new URLSearchParams(window.location.search).get("ref")?{sponsor_id:new URLSearchParams(window.location.search).get("ref")}: {})}}});
   if(error){
-    const duplicateName=error.code==="23505" || /members_full_name_unique_ci|duplicate key value.*full_name/i.test(error.message||"");
+    const duplicateName=error.code==="23505" || /members_full_name_unique_ci|duplicate key value.*full_name|database error saving new user/i.test(error.message||"");
     return msg("authMsg",duplicateName?"Efa misy mpikambana mampiasa io anarana io. Misafidiana anarana hafa azafady.":(error.message||"Tsy nahomby ny fisoratana anarana."),true);
   }
   if(data.session){
