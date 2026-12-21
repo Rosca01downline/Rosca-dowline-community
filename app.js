@@ -289,7 +289,7 @@ $("passwordRecoveryForm").addEventListener("submit",async e=>{
     if(error)throw error;
     if(!data?.request_id)throw new Error("Tsy nahazo ny numéro fangatahana.");
 
-    e.currentTarget.reset();
+    $("passwordRecoveryForm").reset();
     $("recoveryRequestId").value=data.request_id;
     $("recoveryOtp").value="";
     $("recoveryOtp").disabled=true;
@@ -335,7 +335,7 @@ $("passwordResetForm").addEventListener("submit",async e=>{
 
     stopRecoveryOtpPolling();
     await db.auth.signOut();
-    e.currentTarget.reset();
+    $("passwordResetForm").reset();
     show("authView",true);
     show("appView",false);
     show("logoutBtn",false);
