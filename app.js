@@ -376,6 +376,14 @@ $("signupForm").addEventListener("submit",async e=>{
   if(!/^\+[1-9][0-9]{7,14}$/.test(phone)){
     return msg("authMsg","Ampidiro ny numéro amin'ny endrika iraisam-pirenena, ohatra +261341234567.",true);
   }
+  msg("authMsg","Manamarina raha mbola azo ampiasaina ilay anarana...");
+  const {data:nameAvailable,error:nameCheckError}=await db.rpc("is_member_full_name_available",{p_full_name:full_name});
+  if(nameCheckError){
+    return msg("authMsg","Tsy afaka nanamarina ny anarana amin'izao fotoana izao. Andramo indray afaka kelikely.",true);
+  }
+  if(nameAvailable!==true){
+    return msg("authMsg","Efa misy mpikambana mampiasa io anarana io. Misafidiana anarana hafa azafady.",true);
+  }
   msg("authMsg","Mamorona kaonty...");
   const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{data:{full_name,phone,...(new URLSearchParams(window.location.search).get("ref")?{sponsor_id:new URLSearchParams(window.location.search).get("ref")}: {})}}});
   if(error){
