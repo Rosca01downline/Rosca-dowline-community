@@ -988,3 +988,8 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 #appView.member-page-open #dailyTasksPanel #dailyTasksList{
   padding-bottom:20px;
 }
+
+.daily-tasks-card{position:relative;padding:0!important;overflow:hidden}
+.daily-tasks-card .daily-tasks-open{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:18px 16px 54px;background:transparent;color:inherit;text-align:left;border:0;cursor:pointer;font:inherit}
+.daily-tasks-card .daily-tasks-open span,.daily-tasks-card .daily-tasks-open strong,.daily-tasks-card .daily-tasks-open small{display:block}
+.daily-tasks-card .daily-tasks-hide{position:absolute;right:10px;bottom:10px;min-height:32px;padding:5px 12px}
