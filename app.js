@@ -43,6 +43,7 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
+  show("dailyTasksCard",false);
   ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
