@@ -36,6 +36,8 @@ function memberTopLevel(node){
   return el && el.parentElement?.id==="appView" ? el : null;
 }
 function closeMemberPage(){
+  const dailyTasksCard=$("dailyTasksCard");
+  if(dailyTasksCard) dailyTasksCard.remove();
   if(currentProfile?.role==="admin") return;
   document.querySelectorAll("#appView ."+memberPageAwayClass).forEach(el=>el.classList.remove(memberPageAwayClass));
   $("appView")?.classList.remove("member-page-open");
@@ -43,12 +45,6 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  const dailyTasksCard=$("dailyTasksCard");
-  if(dailyTasksCard){
-    dailyTasksCard.classList.add("hidden");
-    dailyTasksCard.hidden=true;
-    dailyTasksCard.style.display="none";
-  }
   ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
