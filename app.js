@@ -3516,6 +3516,8 @@ if(recoveryReview){
   return;
 }
  
+  const closeDailyTasks=e.target.closest("#closeDailyTasksPageBtn");
+  if(closeDailyTasks){closeMemberPage();return;}
   const taskCard=e.target.closest("#openDailyTasksBtn");
   if(taskCard){
     if(openMemberPage("dailyTasksPanel"))await loadDailyTasks();
