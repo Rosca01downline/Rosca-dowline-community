@@ -1002,3 +1002,6 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 /* Carte Mining cliquable pour ouvrir le détail du bonus parrainage. */
 .balance-details > #miningCard{cursor:pointer;}
 .balance-details > #miningCard:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+
+/* Mining bonus page: enforce hidden state until Mining card is tapped. */
+#miningBonusPanel[hidden],#miningBonusPanel.hidden{display:none!important;}
