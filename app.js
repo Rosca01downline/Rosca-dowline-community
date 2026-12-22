@@ -527,6 +527,8 @@ let ludoHistoryCache = [];
 let ludoHistoryLastFetchedAt = 0;
 let ludoPlayerMetaCacheRoomId = null;
 let ludoPlayerMetaCache = { participation: {}, balances: {} };
+let ludoAvatarCacheRoomId=null;
+let ludoAvatarCache=new Map();
 let ludoPlayerMetaLastFetchedAt = 0;
 
 
@@ -810,7 +812,7 @@ function renderLudoBoard(snapshot,previousSnapshot=null){
     const seat=Number(p.seat_number);
     const amount=balances[p.member_id];
     const shown=amount==null?"—":Number(amount).toLocaleString("fr-FR");
-    return '<div class="ludo-player-balance '+(LUDO_COLORS[seat]||"red")+'"><strong>'+esc(p.full_name||("Seat "+seat))+'</strong><span>🪙 '+shown+' SC</span></div>';
+    return '<div class="ludo-player-balance '+(LUDO_COLORS[seat]||"red")+'"><strong class="game-chat-author">'+profileAvatarHtml(ludoAvatarCache.get(p.member_id),p.full_name||("Seat "+seat))+esc(p.full_name||("Seat "+seat))+'</strong><span>🪙 '+shown+' SC</span></div>';
   }).join("")+'</div>';
   board.innerHTML=cells.join("")+homes+'<div class="ludo-center" aria-hidden="true"><span class="center-red"></span><span class="center-green"></span><span class="center-yellow"></span><span class="center-blue"></span></div>';
   const balanceHost=$("ludoPlayerBalances");
@@ -918,6 +920,10 @@ async function loadLudoGameState(force = false) {
 
     const players = data?.players || [];
     const playerIds = players.map(p => p.member_id).filter(Boolean);
+    if(ludoAvatarCacheRoomId!==roomId){
+      try{ludoAvatarCache=await getMemberAvatarMap(playerIds);ludoAvatarCacheRoomId=roomId;}
+      catch(avatarError){console.warn("Ludo avatars:",avatarError.message||avatarError);ludoAvatarCache=new Map();}
+    }
 
     // Ny état an'ny lalao ihany no vakiana matetika. Ny participation sy solde
     // dia cache-na 10s mba tsy hanao requêtes fanampiny isaky ny polling.
