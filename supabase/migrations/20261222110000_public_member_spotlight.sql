@@ -26,12 +26,12 @@ as $function$
     )::bigint,
     coalesce(s.full_name, 'Tsy misy'),
     (
-      select count(*) from public.members child where child.sponsor_id = m.id
+      select count(*) from public.members child where child.sponsor_id::text = m.id::text
     )::bigint
   from public.members m
   left join public.profiles p on p.id = m.auth_user_id
   left join public.ludo_virtual_balances b on b.member_id = m.id
-  left join public.members s on s.id = m.sponsor_id
+  left join public.members s on s.id::text = m.sponsor_id::text
   where m.id = p_member_id
   limit 1;
 $function$;
