@@ -9,6 +9,14 @@
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
   <link rel="stylesheet" href="styles.css?v=20261222-member-spotlight2">
+  <style>
+    #dollarRain{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
+    #dollarRain .dollar-note{position:absolute;top:-18vh;width:clamp(48px,9vw,82px);height:clamp(25px,5vw,44px);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.8);border-radius:5px;background:linear-gradient(135deg,#d9f99d,#22c55e 55%,#166534);color:#064e3b;font:bold clamp(15px,3vw,25px) Georgia,serif;box-shadow:0 5px 14px #0003;animation:dollar-fall 4.8s cubic-bezier(.35,.05,.65,.95) forwards}
+    #dollarRain .dollar-note:before,#dollarRain .dollar-note:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff8c;border-radius:3px}
+    #dollarRain .dollar-note:after{inset:8px 30%;border-radius:50%}
+    @keyframes dollar-fall{0%{transform:translate3d(0,-10vh,0) rotate(-25deg);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--drift),120vh,0) rotate(390deg);opacity:0}}
+    @media(prefers-reduced-motion:reduce){#dollarRain .dollar-note{animation-duration:2s}}
+  </style>
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash-1.jpg" alt="ROSCA de Mampikony"></div>
@@ -545,6 +553,26 @@
     if(playPromise&&typeof playPromise.then==="function")playPromise.then(()=>{splashAudioStarted=true;}).catch(()=>{});
   }
   function stopSplashAudio(){if(splashAudio){splashAudio.pause();splashAudio.currentTime=0;}}
+  let dollarRainShown=false;
+  function showDollarRain(){
+    if(dollarRainShown)return;
+    dollarRainShown=true;
+    const rain=document.createElement("div");
+    rain.id="dollarRain";
+    rain.setAttribute("aria-hidden","true");
+    const values=["$1","$5","$10","$20","$50","$100","$10","$20","$5","$100","$50","$1","$20","$10","$100","$5","$50","$20"];
+    values.forEach((value,i)=>{
+      const note=document.createElement("span");
+      note.className="dollar-note";
+      note.textContent=value;
+      note.style.left=((i*37+8)%94)+"%";
+      note.style.animationDelay=(i*0.16)+"s";
+      note.style.setProperty("--drift",(((i%5)-2)*38)+"px");
+      rain.appendChild(note);
+    });
+    document.body.appendChild(rain);
+    setTimeout(()=>rain.remove(),8000);
+  }
   document.addEventListener("pointerdown",startSplashAudio,{capture:true,once:true});
   const status=document.getElementById("authMsg");
   const SUPABASE_URL="https://zdnlwgqodtiieewxzoda.supabase.co";
@@ -604,7 +632,7 @@
        return;
      }
      const splash=document.getElementById("appSplash");
-     if(splash){splash.classList.add("is-hidden");setTimeout(function(){splash.remove();},650);}
+     if(splash){splash.classList.add("is-hidden");setTimeout(function(){splash.remove();showDollarRain();},650);}else{showDollarRain();}
    }
    function loadApp(){
     if(!window.supabase){
