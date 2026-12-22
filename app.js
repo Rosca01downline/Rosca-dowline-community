@@ -39,7 +39,7 @@ function closeMemberPage(){
   if(currentProfile?.role==="admin") return;
   // Afeno aloha ilay pejy nosokafana mba hiverenan’ny dashboard tanteraka.
   const pageToClose=activeMemberPage;
-  if(pageToClose && $(pageToClose)) $(pageToClose).classList.add("hidden");
+  if(pageToClose && pageToClose!=="communityListsPanel" && $(pageToClose)) $(pageToClose).classList.add("hidden");
   document.querySelectorAll("#appView ."+memberPageAwayClass).forEach(el=>el.classList.remove(memberPageAwayClass));
   $("appView")?.classList.remove("member-page-open");
   $("memberPageBackBar")?.classList.add("hidden");
