@@ -133,6 +133,7 @@ async function getMemberAvatarMap(ids){
 }
 async function openMemberSpotlight(memberId){
  const host=$("memberSpotlight");if(!host||!memberId)return;
+ if(host.parentElement!==document.body)document.body.appendChild(host);
  show("memberSpotlight",true);host.setAttribute("aria-hidden","false");document.body.classList.add("member-spotlight-open");
  $("memberSpotlightContent").innerHTML='<p class="member-spotlight-loading">Ampidirina ny mombamomba...</p>';
  try{
@@ -147,7 +148,14 @@ async function openMemberSpotlight(memberId){
    '<div class="member-spotlight-stat"><span>👥 FILLEULS</span><strong>'+Number(p.filleuls_count||0).toLocaleString("fr-FR")+'</strong></div></div>';
  }catch(error){$("memberSpotlightContent").innerHTML='<p class="member-spotlight-error">'+esc(error?.message||String(error))+"</p>";}
 }
-$("closeMemberSpotlight")?.addEventListener("click",()=>{show("memberSpotlight",false);$("memberSpotlight").setAttribute("aria-hidden","true");document.body.classList.remove("member-spotlight-open");});
+$("closeMemberSpotlight")?.addEventListener("click",()=>{
+ const host=$("memberSpotlight");
+ show("memberSpotlight",false);
+ host?.setAttribute("aria-hidden","true");
+ document.body.classList.remove("member-spotlight-open");
+ const roster=$("memberRoster");
+ if(roster)roster.scrollIntoView({behavior:"smooth",block:"start"});
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("memberSpotlight")&&!$("memberSpotlight").classList.contains("hidden"))$("closeMemberSpotlight").click();});
 
 function renderMyProfileAvatar(url){
