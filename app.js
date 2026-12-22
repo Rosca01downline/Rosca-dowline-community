@@ -46,7 +46,7 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel"].forEach(id=>show(id,false));
+  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","profilePanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
     const details=panel?.querySelector(":scope > details");
@@ -116,6 +116,42 @@ let communityChatUnreadCount = 0;
 let communityChatMode = "member";
 let communityChatRoster = [];
 let miningDisplayState = null;
+let myProfileAvatarUrl="";
+function profileAvatarHtml(url,name){
+ const label=String(name||"Mpikambana").trim()||"Mpikambana";
+ return url?'<img class="profile-avatar-inline" src="'+esc(url)+'" alt="PDP '+esc(label)+'" loading="lazy">':'<span class="profile-avatar-inline profile-avatar-fallback">'+esc(label.slice(0,1).toUpperCase())+'</span>';
+}
+async function getUserAvatarMap(ids){
+ const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return new Map();
+ const {data,error}=await db.from("profiles").select("id,avatar_url").in("id",list);if(error)throw error;
+ return new Map((data||[]).map(p=>[p.id,p.avatar_url||""]));
+}
+async function getMemberAvatarMap(ids){
+ const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return new Map();
+ const {data:members,error}=await db.from("members").select("id,auth_user_id").in("id",list);if(error)throw error;
+ const users=[...new Set((members||[]).map(m=>m.auth_user_id).filter(Boolean))],avatars=await getUserAvatarMap(users);
+ return new Map((members||[]).map(m=>[m.id,avatars.get(m.auth_user_id)||""]));
+}
+function renderMyProfileAvatar(url){
+ myProfileAvatarUrl=url||"";
+ ["myProfileAvatar","profileAvatarPreview"].forEach(id=>{const el=$(id);if(el){el.src=myProfileAvatarUrl||"";el.classList.toggle("is-empty",!myProfileAvatarUrl);}});
+}
+async function saveProfileAvatar(file){
+ if(!file)throw new Error("Misafidiana sary aloha.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("JPG, PNG na WEBP ihany no azo ampidirina.");
+ if(file.size>3*1024*1024)throw new Error("Aza mihoatra ny 3 MB ny sary.");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentUser.id+"/avatar."+ext;
+ const {error:uploadError}=await db.storage.from("member-avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(uploadError)throw uploadError;
+ const {data}=db.storage.from("member-avatars").getPublicUrl(path),url=data?.publicUrl||"";
+ const {error:updateError}=await db.from("profiles").update({avatar_url:url}).eq("id",currentUser.id);if(updateError)throw updateError;
+ renderMyProfileAvatar(url);return url;
+}
+$("openProfileBtn")?.addEventListener("click",()=>{show("profilePanel",true);if(currentProfile?.role!=="admin")openMemberPage("profilePanel");});
+$("closeProfileBtn")?.addEventListener("click",()=>{show("profilePanel",false);if(currentProfile?.role!=="admin")closeMemberPage();else window.scrollTo({top:0,behavior:"smooth"});});
+$("profileAvatarInput")?.addEventListener("change",()=>{const file=$("profileAvatarInput").files?.[0];if(file&&["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size<=3*1024*1024)$("profileAvatarPreview").src=URL.createObjectURL(file);});
+$("saveProfileAvatarBtn")?.addEventListener("click",async()=>{const b=$("saveProfileAvatarBtn");b.disabled=true;try{const url=await saveProfileAvatar($("profileAvatarInput").files?.[0]);$("profileAvatarPreview").src=url;$("profileAvatarMsg").textContent="Voatahiry ny sary mombamomba anao.";$("profileAvatarInput").value="";}catch(e){$("profileAvatarMsg").textContent="Tsy tafavoaka: "+(e?.message||e);$("profileAvatarMsg").classList.add("error");}finally{b.disabled=false;}});
+$("removeProfileAvatarBtn")?.addEventListener("click",async()=>{const b=$("removeProfileAvatarBtn");b.disabled=true;try{const {error}=await db.from("profiles").update({avatar_url:null}).eq("id",currentUser.id);if(error)throw error;renderMyProfileAvatar("");$("profileAvatarInput").value="";$("profileAvatarMsg").textContent="Nesorina ny sary mombamomba.";}catch(e){$("profileAvatarMsg").textContent="Tsy afaka nanala sary: "+(e?.message||e);$("profileAvatarMsg").classList.add("error");}finally{b.disabled=false;}});
+
 
 let miningAudio = null;
 function toggleMiningSound(){
@@ -2898,7 +2934,7 @@ async function boot(){
   const {data:{user}}=await db.auth.getUser();
   if(!user){document.body.classList.remove("admin-mode");show("authView",true);show("appView",false);show("logoutBtn",false);return;}
   currentUser=user;
-  const {data:profile,error:pErr}=await db.from("profiles").select("id,full_name,email,role").eq("id",user.id).single();
+  const {data:profile,error:pErr}=await db.from("profiles").select("id,full_name,email,role,avatar_url").eq("id",user.id).single();
   if(pErr){msg("globalMsg","Tsy afaka mamaky profil: "+pErr.message,true);return;}
   currentProfile=profile;
   document.body.classList.toggle("admin-mode",profile.role==="admin");
@@ -2906,6 +2942,7 @@ async function boot(){
   currentMember=member;
   show("authView",false);show("appView",true);show("logoutBtn",true);
   $("welcomeName").textContent=profile.full_name||user.email;
+  renderMyProfileAvatar(profile.avatar_url||"");
   $("welcomeEmail").textContent=user.email;
   $("rolePill").textContent=profile.role==="admin"?"ADMIN":"MEMBRE";
   show("adminView",profile.role==="admin");
