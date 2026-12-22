@@ -97,6 +97,8 @@ function openMemberPage(targetId, innerId=null){
   $("memberPageTitle").textContent=titles[innerId||targetId]||"ESPACE MEMBRE";
   back.classList.remove("hidden");
   activeMemberPage=targetId;
+  const memberBackButton=$("memberPageBackBtn");
+  if(memberBackButton) memberBackButton.textContent=targetId==="dailyTasksPanel" ? "Hidio" : "← Hiverina";
   window.scrollTo({top:0,behavior:"smooth"});
   return true;
 }
