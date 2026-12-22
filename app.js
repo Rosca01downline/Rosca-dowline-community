@@ -1842,6 +1842,7 @@ async function loadLudoChat(){
     if(giftError) throw giftError;
     if(catalogError) throw catalogError;
     const names=new Map((ludoRoomMembers||[]).map(m=>[m.id,m.full_name||"Membre"]));
+    const ludoAvatars=await getMemberAvatarMap((ludoRoomMembers||[]).map(m=>m.id));
     const items=[
       ...(messages||[]).map(x=>({...x,kind:"message"})),
       ...(visualGifts||[]).map(x=>({...x,kind:"gift"})),
@@ -1861,7 +1862,7 @@ async function loadLudoChat(){
         const giftPicture=giftImage?'<div class="ludo-gift-picture ludo-gift-'+giftImage+'" role="img" aria-label="'+esc(giftName)+'"></div>':"";
         return '<div class="ludo-chat-item gift"><strong>🎁 '+sender+'</strong> nandefa <b>'+esc(giftName)+'</b> ho an’i <strong>'+recipient+'</strong>'+giftPicture+'<span class="ludo-gift-amount">'+esc(giftAmount)+'</span><small>'+time+'</small></div>';
       }
-      return '<div class="ludo-chat-item"><strong>'+sender+'</strong><p>'+esc(x.content||"")+'</p><small>'+time+'</small></div>';
+      return '<div class="ludo-chat-item"><strong class="game-chat-author">'+profileAvatarHtml(ludoAvatars.get(x.sender_member_id),names.get(x.sender_member_id)||"Membre")+sender+'</strong><p>'+esc(x.content||"")+'</p><small>'+time+'</small></div>';
     }).join("");
     feed.scrollTop=feed.scrollHeight;
     await loadLudoGameState();
@@ -2318,6 +2319,7 @@ async function loadCommunityMemberChat(){
   if(senderError)console.error("Community chat sender names:",senderError.message);
   const names={};
   (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
+  const avatarMap=await getUserAvatarMap(ids);
   const rendered=await Promise.all(messages.map(async row=>{
     let imageHtml="",audioHtml="",videoHtml="";
     if(row.image_path){
@@ -2338,8 +2340,9 @@ async function loadCommunityMemberChat(){
     const mine=row.sender_user_id===currentUser.id;
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
+    const avatar=profileAvatarHtml(mine?myProfileAvatarUrl:avatarMap.get(row.sender_user_id),name);
     const body=row.content&&row.content!=="📷 Sary"&&row.content!=="🎙️ Feo"&&row.content!=="🎥 Video"?'<p>'+esc(row.content)+'</p>':"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'" data-member-chat-message="' + esc(row.id) + '" data-message-owner="' + (mine?"1":"0") + '" data-message-content="' + esc(row.content||"") + '" data-message-editable="' + (mine&&!!row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"1":"0") + '"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+videoHtml+'<div class="community-chat-message-actions"><button type="button" class="community-chat-menu-trigger" aria-label="Safidy hafatra" title="Safidy">⋮</button><div class="community-chat-message-menu hidden"><button type="button" data-message-action="copy">Copier</button>'+(mine?'<button type="button" data-message-action="edit" '+(row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"":"disabled")+ '>Modifier</button><button type="button" data-message-action="delete">Supprimer</button>':"")+'</div></div></article>';
+    return '<article class="community-chat-message '+(mine?"mine":"")+'" data-member-chat-message="' + esc(row.id) + '" data-message-owner="' + (mine?"1":"0") + '" data-message-content="' + esc(row.content||"") + '" data-message-editable="' + (mine&&!!row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"1":"0") + '"><div class="community-chat-meta"><span class="chat-author">'+avatar+'<strong>'+esc(name)+'</strong></span><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+videoHtml+'<div class="community-chat-message-actions"><button type="button" class="community-chat-menu-trigger" aria-label="Safidy hafatra" title="Safidy">⋮</button><div class="community-chat-message-menu hidden"><button type="button" data-message-action="copy">Copier</button>'+(mine?'<button type="button" data-message-action="edit" '+(row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"":"disabled")+ '>Modifier</button><button type="button" data-message-action="delete">Supprimer</button>':"")+'</div></div></article>';
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
@@ -2420,6 +2423,7 @@ async function loadCommunityChat(){
     if(senderError)console.error("Community chat sender names:",senderError.message);
     (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
   }
+  const avatarMap=await getUserAvatarMap(ids);
   if(!messages?.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
     communityChatMarkRead("global");
@@ -2429,7 +2433,7 @@ async function loadCommunityChat(){
     const mine=row.sender_user_id===currentUser.id;
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><strong>'+esc(name)+'</strong><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
+    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><span class="chat-author">'+profileAvatarHtml(mine?myProfileAvatarUrl:avatarMap.get(row.sender_user_id),name)+'<strong>'+esc(name)+'</strong></span><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
   }).join("");
   feed.scrollTop=feed.scrollHeight;
   communityChatMarkRead("global");
