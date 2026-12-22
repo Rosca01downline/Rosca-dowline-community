@@ -17,6 +17,8 @@ as $$
         (c.sender_user_id = auth.uid() and c.recipient_user_id = p_user_id)
         or
         (c.sender_user_id = p_user_id and c.recipient_user_id = auth.uid())
+        or
+        (c.sender_user_id = p_user_id and c.recipient_user_id is null)
     )
   limit 1;
 $$;
