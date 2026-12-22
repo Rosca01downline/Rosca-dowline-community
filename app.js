@@ -116,8 +116,8 @@ let communityChatUnreadCount = 0;
 let communityChatMode = "member";
 let communityChatRoster = [];
 let communityChatReplyTarget = null;
-function communityChatHiddenIds(){
-  try{return new Set(JSON.parse(localStorage.getItem("rosca_hidden_member_chat_"+currentUser.id)||"[]"));}
+function communityChatHiddenIds(mode=communityChatMode){
+  try{return new Set(JSON.parse(localStorage.getItem("rosca_hidden_"+(mode==="global"?"global":"member")+"_chat_"+currentUser.id)||"[]"));}
   catch(_){return new Set();}
 }
 function communityChatParseReply(raw){
@@ -2419,7 +2419,7 @@ document.addEventListener("click",event=>{if(event.target.closest("#communityCha
 document.addEventListener("click",async event=>{
   const trigger=event.target.closest(".community-chat-menu-trigger");
   if(trigger){
-    if(communityChatMode!=="member")return;
+    if(communityChatMode!=="member"&&communityChatMode!=="global")return;
     const menu=trigger.parentElement.querySelector(".community-chat-message-menu");
     document.querySelectorAll(".community-chat-message-menu").forEach(el=>{if(el!==menu)el.classList.add("hidden");});
     menu?.classList.toggle("hidden");
@@ -2428,7 +2428,8 @@ document.addEventListener("click",async event=>{
   }
   const action=event.target.closest("[data-message-action]");
   if(action){
-    if(communityChatMode!=="member")return;
+    if(communityChatMode!=="member"&&communityChatMode!=="global")return;
+    const actionMode=communityChatMode;
     const article=action.closest("[data-member-chat-message]");
     const id=article?.dataset.memberChatMessage;
     const mine=article?.dataset.messageOwner==="1";
@@ -2465,8 +2466,8 @@ document.addEventListener("click",async event=>{
     }
     if(!mine&&kind==="reply"){communityChatSetReply(senderName,content);return;}
     if(!mine&&kind==="hide"){
-      const hidden=communityChatHiddenIds();hidden.add(id);
-      try{localStorage.setItem("rosca_hidden_member_chat_"+currentUser.id,JSON.stringify([...hidden]));}
+      const hidden=communityChatHiddenIds(actionMode);hidden.add(id);
+      try{localStorage.setItem("rosca_hidden_"+(actionMode==="global"?"global":"member")+"_chat_"+currentUser.id,JSON.stringify([...hidden]));}
       catch(_){$("communityChatStatus").textContent="Tsy voatahiry ny fanafenana amin’ity fitaovana ity.";return;}
       article?.remove();
       $("communityChatStatus").textContent="Nafenina tao amin’ny kaontinao ity hafatra ity.";
@@ -2479,7 +2480,7 @@ document.addEventListener("click",async event=>{
       const {error}=await db.from("community_chat_messages").delete().eq("id",id).eq("sender_user_id",currentUser.id);
       if(error){$("communityChatStatus").textContent="Tsy afaka mamafa: "+error.message;action.disabled=false;return;}
       $("communityChatStatus").textContent="Voafafa ny hafatra.";
-      await loadCommunityMemberChat();
+      if(actionMode==="global")await loadCommunityChat();else await loadCommunityMemberChat();
     }else if(kind==="edit"){
       const updated=prompt("Ovay ny hafatra:",content);
       if(updated===null)return;
@@ -2488,7 +2489,7 @@ document.addEventListener("click",async event=>{
       const {error}=await db.from("community_chat_messages").update({content:updated.trim()}).eq("id",id).eq("sender_user_id",currentUser.id);
       if(error){$("communityChatStatus").textContent="Tsy afaka manova: "+error.message;action.disabled=false;return;}
       $("communityChatStatus").textContent="Voava ny hafatra.";
-      await loadCommunityMemberChat();
+      if(actionMode==="global")await loadCommunityChat();else await loadCommunityMemberChat();
     }
     return;
   }
@@ -2502,12 +2503,15 @@ async function loadCommunityChat(){
   feed.innerHTML='<p class="muted">Ampidirina ny hafatra...</p>';
   const {data:messages,error}=await db.from("community_chat_messages")
     .select("id,sender_user_id,content,created_at")
+    .is("recipient_user_id",null)
     .order("created_at",{ascending:true}).limit(100);
   if(error){
     feed.innerHTML='<p class="error">Tsy afaka mamaky chat: '+esc(error.message)+'</p>';
     return;
   }
-  const ids=[...new Set((messages||[]).map(row=>row.sender_user_id).filter(Boolean))];
+  const hiddenIds=communityChatHiddenIds("global");
+  const visibleMessages=(messages||[]).filter(row=>!hiddenIds.has(row.id));
+  const ids=[...new Set(visibleMessages.map(row=>row.sender_user_id).filter(Boolean))];
   let names={};
   if(ids.length){
     const {data:senders,error:senderError}=await db.rpc("community_chat_sender_names",{p_sender_user_ids:ids});
@@ -2515,16 +2519,20 @@ async function loadCommunityChat(){
     (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
   }
   const avatarMap=await getUserAvatarMap(ids);
-  if(!messages?.length){
+  if(!visibleMessages.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra. Atombohy ny resaka!</p>';
     communityChatMarkRead("global");
     return;
   }
-  feed.innerHTML=messages.map(row=>{
+  feed.innerHTML=visibleMessages.map(row=>{
     const mine=row.sender_user_id===currentUser.id;
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'"><div class="community-chat-meta"><span class="chat-author">'+profileAvatarHtml(mine?myProfileAvatarUrl:avatarMap.get(row.sender_user_id),name)+'<strong>'+esc(name)+'</strong></span><time>'+esc(time)+'</time></div><p>'+esc(row.content||"")+'</p></article>';
+    const parsed=communityChatParseReply(row.content||"");
+    const quote=parsed.reply?'<div class="community-chat-reply-quote"><strong>'+esc(parsed.reply.name||"Mpikambana")+'</strong><span>'+esc(parsed.reply.content||"Hafatra")+'</span></div>':"";
+    const body=parsed.text?'<p>'+esc(parsed.text)+'</p>':"";
+    const menu=mine?'<button type="button" data-message-action="copy">Copier</button><button type="button" data-message-action="edit" '+(parsed.text?"":"disabled")+'>Modifier</button><button type="button" data-message-action="delete">Supprimer</button>':'<button type="button" data-message-action="profile">Hijery profil</button><button type="button" data-message-action="reply">Répondre</button><button type="button" data-message-action="hide">Supprimer message</button>';
+    return '<article class="community-chat-message '+(mine?"mine":"")+'" data-member-chat-message="'+esc(row.id)+'" data-message-owner="'+(mine?"1":"0")+'" data-message-content="'+esc(parsed.text||"")+'" data-message-sender="'+esc(row.sender_user_id||"")+'" data-message-name="'+esc(name)+'"><div class="community-chat-meta"><span class="chat-author">'+profileAvatarHtml(mine?myProfileAvatarUrl:avatarMap.get(row.sender_user_id),name)+'<strong>'+esc(name)+'</strong></span><time>'+esc(time)+'</time></div>'+quote+body+'<div class="community-chat-message-actions"><button type="button" class="community-chat-menu-trigger" aria-label="Safidy hafatra" title="Safidy">⋮</button><div class="community-chat-message-menu hidden">'+menu+'</div></div></article>';
   }).join("");
   feed.scrollTop=feed.scrollHeight;
   communityChatMarkRead("global");
@@ -2925,7 +2933,7 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const input=$("communityChatInput");
   let content=input.value.trim();
-  if(communityChatMode==="member"&&communityChatReplyTarget){
+  if((communityChatMode==="member"||communityChatMode==="global")&&communityChatReplyTarget){
     content="[[ROSCA_REPLY:"+JSON.stringify(communityChatReplyTarget)+"]]\\n"+content;
   }
   const imageFile=communityChatCapturedImageFile||$("communityChatImage")?.files?.[0]||null;
