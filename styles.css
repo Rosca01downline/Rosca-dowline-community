@@ -1041,3 +1041,12 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .member-spotlight-initial{position:absolute;inset:0;display:grid;place-items:center;font-size:30vw;font-weight:900;color:#fff8}
 .member-spotlight-loading,.member-spotlight-error{padding:14px;background:#07131dcc;border-radius:12px}body.member-spotlight-open{overflow:hidden}
 @media(max-width:420px){.member-spotlight-stats{grid-template-columns:1fr 1fr;gap:7px}.member-spotlight-stat{padding:10px}.member-spotlight-content{padding:16px}}
+
+.community-chat-reply-preview{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 8px;border-left:3px solid var(--primary,#2878b8);background:rgba(100,130,160,.10);border-radius:8px}
+.community-chat-reply-preview>div{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.community-chat-reply-preview strong{font-size:.82rem}
+.community-chat-reply-preview span{font-size:.78rem;filter:blur(1.15px);opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.community-chat-reply-preview button{border:0;background:transparent;font-size:1.25rem;cursor:pointer}
+.community-chat-reply-quote{display:flex;flex-direction:column;gap:3px;padding:7px 9px;margin:4px 0 7px;border-left:3px solid var(--primary,#2878b8);background:rgba(100,130,160,.10);border-radius:7px;max-width:100%}
+.community-chat-reply-quote strong{font-size:.78rem}
+.community-chat-reply-quote span{font-size:.76rem;filter:blur(1.1px);opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
