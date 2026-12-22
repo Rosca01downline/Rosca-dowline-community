@@ -477,11 +477,15 @@ $("loginForm").addEventListener("submit",async e=>{
   if(button){button.disabled=true;button.textContent="Miandry...";}
   try{
     if(!window.supabase || !db || !db.auth) throw new Error("Tsy tafiditra ny service de connexion. Havaozy ny pejy ary hamarino ny Internet.");
-    const {error}=await db.auth.signInWithPassword({email,password});
+    const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error) throw error;
-    await boot();
+    if(!data?.session?.user) throw new Error("Voaray ny fangatahana connexion fa tsy nahazo session. Hamarino ny kaonty sy ny connexion Internet.");
+    const result=await boot(true);
+    if(result!==true) throw new Error("Tafiditra ny kaonty fa tsy vita ny fanokafana ny espace membre. Avereno indray ny connexion.");
   }catch(error){
     console.error("Login error:",error);
+    show("authView",true);show("appView",false);show("logoutBtn",false);
+    show("loginForm",true);
     msg("authMsg",error.message||"Tsy nahomby ny fidirana. Andramo indray.",true);
   }finally{
     if(button){button.disabled=false;button.textContent="Hiditra";}
@@ -3060,9 +3064,14 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
     $("communityChatStatus").textContent="Tsy tafavoaka ny hafatra: "+(error?.message||String(error));
   }finally{button.disabled=false;}
 });
-async function boot(){
-  const {data:{user}}=await db.auth.getUser();
-  if(!user){document.body.classList.remove("admin-mode");show("authView",true);show("appView",false);show("logoutBtn",false);return;}
+async function boot(requireAuthenticatedUser=false){
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError) throw authError;
+  if(!user){
+    document.body.classList.remove("admin-mode");show("authView",true);show("appView",false);show("logoutBtn",false);
+    if(requireAuthenticatedUser) throw new Error("Tsy mbola misy session connexion mavitrika. Andramo indray.");
+    return false;
+  }
   currentUser=user;
   let {data:profile,error:pErr}=await db.from("profiles").select("id,full_name,email,role,avatar_url,bio").eq("id",user.id).single();
   // Fallback for deployments where the optional bio migration has not reached the database yet.
@@ -3100,6 +3109,7 @@ async function boot(){
   await loadLudoRooms();
   await loadLudoWithdrawalData();
   if(profile.role==="admin") await loadAdminData();
+  return true;
 }
 
 function renderReferralLink(member){
