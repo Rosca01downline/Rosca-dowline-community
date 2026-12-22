@@ -3424,7 +3424,7 @@ function subscribeCommunityRoster(){
     .subscribe();
 }
 
-async async function loadCommunityLists(){
+async function loadCommunityLists(){
   const rosterEl=$("memberRoster"),turnEl=$("publicTurnList");
   rosterEl.innerHTML='<p class="muted">Ampidirina...</p>';
   turnEl.innerHTML='<p class="muted">Ampidirina...</p>';
