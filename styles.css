@@ -1021,3 +1021,23 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .chat-author,.game-chat-author{display:inline-flex;align-items:center;gap:8px}
 .community-chat-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
 @media(max-width:560px){.welcome-identity{gap:10px}.profile-avatar-large{width:58px;height:58px;flex-basis:58px}.profile-editor{flex-direction:column}}
+
+/* Full-screen member spotlight profile */
+.member-roster-cards{display:grid;gap:8px}
+.member-roster-card{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:11px 12px;border:1px solid var(--border-color,#d8e1ea);border-radius:12px;background:var(--panel-bg,#fff);color:var(--text-color,inherit);cursor:pointer}
+.member-roster-card:disabled{opacity:.55;cursor:default}.member-roster-number{font-weight:900;color:var(--muted-color,#64748b)}
+.member-roster-name{font-weight:800;overflow-wrap:anywhere}.member-roster-status{font-size:11px;font-weight:800;text-transform:uppercase}
+.member-roster-open{grid-column:2/4;font-size:11px;color:var(--accent,#2478b8)}
+.member-spotlight{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#101820;color:#fff}
+.member-spotlight-photo,.member-spotlight-shade{position:absolute;inset:0}.member-spotlight-photo{background-position:center;background-size:cover;background-repeat:no-repeat}
+.member-spotlight-shade{background:linear-gradient(180deg,#0005 0%,#0000 28%,#0008 48%,#000e 100%)}
+.member-spotlight-close{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:1px solid #ffffff80;border-radius:50%;background:#101820b8;color:#fff;font-size:22px}
+.member-spotlight-content{position:absolute;z-index:1;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));padding:22px;max-height:72%;overflow:auto}
+.member-spotlight-name{font-size:clamp(27px,7vw,42px);font-weight:950;line-height:1.1;text-shadow:0 2px 12px #000}
+.member-spotlight-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.member-spotlight-stat{padding:13px;border:1px solid #ffffff55;border-radius:15px;background:#07131dcc;backdrop-filter:blur(9px);box-shadow:0 5px 20px #0003}
+.member-spotlight-stat span{display:block;font-size:10px;font-weight:850;letter-spacing:.06em;color:#d6e8f4}.member-spotlight-stat strong{display:block;margin-top:6px;font-size:clamp(15px,4vw,20px);overflow-wrap:anywhere}
+.member-spotlight-brand{position:absolute;z-index:1;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;letter-spacing:.18em;font-weight:900;color:#ffffffc9}
+.member-spotlight-initial{position:absolute;inset:0;display:grid;place-items:center;font-size:30vw;font-weight:900;color:#fff8}
+.member-spotlight-loading,.member-spotlight-error{padding:14px;background:#07131dcc;border-radius:12px}body.member-spotlight-open{overflow:hidden}
+@media(max-width:420px){.member-spotlight-stats{grid-template-columns:1fr 1fr;gap:7px}.member-spotlight-stat{padding:10px}.member-spotlight-content{padding:16px}}
