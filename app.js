@@ -3514,8 +3514,6 @@ if(recoveryReview){
   return;
 }
  
-  const hideTasksCard=e.target.closest("#hideDailyTasksCardBtn");
-  if(hideTasksCard){ $("dailyTasksCard")?.remove(); return; }
   const taskCard=e.target.closest("#openDailyTasksBtn");
   if(taskCard){
     if(openMemberPage("dailyTasksPanel"))await loadDailyTasks();
