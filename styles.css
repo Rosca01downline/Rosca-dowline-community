@@ -1024,10 +1024,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 
 /* Full-screen member spotlight profile */
 .member-roster-cards{display:grid;gap:8px}
-.member-roster-card{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:11px 12px;border:1px solid var(--border-color,#d8e1ea);border-radius:12px;background:var(--panel-bg,#fff);color:var(--text-color,inherit);cursor:pointer}
+.member-roster-card{width:100%;display:grid;grid-template-columns:36px 36px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:11px 12px;border:1px solid var(--border-color,#d8e1ea);border-radius:12px;background:var(--panel-bg,#fff);color:var(--text-color,inherit);cursor:pointer}
 .member-roster-card:disabled{opacity:.55;cursor:default}.member-roster-number{font-weight:900;color:var(--muted-color,#64748b)}
 .member-roster-name{font-weight:800;overflow-wrap:anywhere}.member-roster-status{font-size:11px;font-weight:800;text-transform:uppercase}
-.member-roster-open{grid-column:2/4;font-size:11px;color:var(--accent,#2478b8)}
+.member-roster-open{grid-column:3/5;font-size:11px;color:var(--accent,#2478b8)}
 .member-spotlight{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#101820;color:#fff}
 .member-spotlight-photo,.member-spotlight-shade{position:absolute;inset:0}.member-spotlight-photo{background-position:center;background-size:cover;background-repeat:no-repeat}
 .member-spotlight-shade{background:linear-gradient(180deg,#0005 0%,#0000 28%,#0008 48%,#000e 100%)}
