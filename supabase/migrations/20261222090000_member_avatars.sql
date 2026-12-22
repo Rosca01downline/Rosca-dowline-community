@@ -61,3 +61,18 @@ create policy "Members can delete own avatar"
     bucket_id = 'member-avatars'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- Return only public avatar fields; do not expose private profile columns.
+create or replace function public.get_member_avatar_urls(p_user_ids uuid[])
+returns table(user_id uuid, avatar_url text)
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select p.id, p.avatar_url
+  from public.profiles p
+  where p.id = any(coalesce(p_user_ids, array[]::uuid[]));
+$$;
+
+revoke all on function public.get_member_avatar_urls(uuid[]) from public;
+grant execute on function public.get_member_avatar_urls(uuid[]) to authenticated;
