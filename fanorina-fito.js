@@ -186,7 +186,7 @@ async function fanorinaLoadChat(){
         const price=gift?Number(gift.price_sc).toLocaleString()+" SC":"";
         return '<article class="ludo-chat-item fanorina-chat-gift"><strong>🎁 '+fanorinaEscape(names.get(item.sender_member_id)||"Membre")+'</strong><p>nandefa <strong>'+fanorinaEscape(giftName)+'</strong> ho an’i <strong>'+fanorinaEscape(names.get(item.recipient_member_id)||"Membre")+'</strong> '+(price?'· '+price:'')+'</p><small>'+fanorinaEscape(date)+'</small></article>';
       }
-      return '<article class="ludo-chat-item"><strong>'+fanorinaEscape(names.get(item.sender_member_id)||"Membre")+'</strong><p>'+fanorinaEscape(item.content)+'</p><small>'+fanorinaEscape(date)+'</small></article>';
+      return '<article class="ludo-chat-item"><strong class="game-chat-author">'+profileAvatarHtml(fanorinaAvatars.get(item.sender_member_id),names.get(item.sender_member_id)||"Membre")+fanorinaEscape(names.get(item.sender_member_id)||"Membre")+'</strong><p>'+fanorinaEscape(item.content)+'</p><small>'+fanorinaEscape(date)+'</small></article>';
     }).join(""):'<p class="muted">Mbola tsy misy hafatra na cadeau. Atombohy ny resaka!</p>';
     feed.scrollTop=feed.scrollHeight;
     if(fanorinaChatChannelRoomId!==roomId){
@@ -385,7 +385,7 @@ function fanorinaRenderPlayerLegend(){
  const sorted=[...fanorinaPlayerCache].sort((a,b)=>a.seat_number-b.seat_number);
  legend.innerHTML=sorted.map(p=>{
   const s=p.participation_status||"active",seat=Number(p.seat_number),balance=fanorinaPlayerBalances[p.member_id];
-  return '<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[seat-1]+'"></i> <strong>'+fanorinaEscape(p.members?.full_name||("Mpilalao "+seat))+'</strong> · '+(s==="paused"?"PAUSE":s==="off"?"OFF":"ACTIVE")+'<br><small>🪙 '+(balance==null?"—":fanorinaFormatSC(balance))+'</small></span>';
+  return '<span class="fanorina-player-tag"><i class="fanorina-dot" style="background:'+colors[seat-1]+'"></i> '+profileAvatarHtml(p.avatar_url,p.members?.full_name||("Mpilalao "+seat))+' <strong>'+fanorinaEscape(p.members?.full_name||("Mpilalao "+seat))+'</strong> · '+(s==="paused"?"PAUSE":s==="off"?"OFF":"ACTIVE")+'<br><small>🪙 '+(balance==null?"—":fanorinaFormatSC(balance))+'</small></span>';
  }).join("");
 }
 async function fanorinaLoadPlayerStatuses(){
@@ -393,6 +393,8 @@ async function fanorinaLoadPlayerStatuses(){
   const {data,error}=await db.rpc("fanorina_get_room_players",{p_room_id:fanorinaRoomId});
   if(error)throw error;
   fanorinaPlayerCache=(data||[]).map(p=>({...p,members:{full_name:p.full_name||null}}));
+   const avatarMap=await getMemberAvatarMap(fanorinaPlayerCache.map(p=>p.member_id));
+   fanorinaPlayerCache=fanorinaPlayerCache.map(p=>({...p,avatar_url:avatarMap.get(p.member_id)||""}));
   const ids=fanorinaPlayerCache.map(p=>p.member_id).filter(Boolean);
   const {data:wallets,error:walletError}=ids.length?await db.from("ludo_virtual_balances").select("member_id,balance_sc").in("member_id",ids):{data:[],error:null};
   if(walletError)console.warn("Fanorina player balances:",walletError.message);
