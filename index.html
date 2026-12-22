@@ -535,6 +535,17 @@
   let splashHideTimer=null;
   let splashSequenceDone=false;
   let splashSequenceStarted=false;
+  let splashAudio=null;
+  let splashAudioStarted=false;
+  const splashAudioUrl="https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/App%20audio/Wendy_Cathalina_-_Ameza_vola__Officiel_Clip_(256k).mp3";
+  function startSplashAudio(){
+    if(splashAudioStarted||splashSequenceDone)return;
+    if(!splashAudio){splashAudio=new Audio(splashAudioUrl);splashAudio.preload="auto";splashAudio.volume=0.65;}
+    const playPromise=splashAudio.play();
+    if(playPromise&&typeof playPromise.then==="function")playPromise.then(()=>{splashAudioStarted=true;}).catch(()=>{});
+  }
+  function stopSplashAudio(){if(splashAudio){splashAudio.pause();splashAudio.currentTime=0;}}
+  document.addEventListener("pointerdown",startSplashAudio,{capture:true,once:true});
   const status=document.getElementById("authMsg");
   const SUPABASE_URL="https://zdnlwgqodtiieewxzoda.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY="sb_publishable_KgimutZrYi9tI4ixcbaTvA_0KwxihZ7";
@@ -542,6 +553,7 @@
   async function playMemberAvatarSplash(){
     if(splashSequenceStarted)return;
     splashSequenceStarted=true;
+    startSplashAudio();
     const splash=document.getElementById("appSplash");
     const splashImg=splash?.querySelector("img");
     try{
@@ -568,6 +580,7 @@
       console.warn("Member avatar splash:",error?.message||error);
     }finally{
       splashSequenceDone=true;
+      stopSplashAudio();
     }
   }
   const sources=[
