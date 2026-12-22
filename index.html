@@ -11,10 +11,9 @@
   <link rel="stylesheet" href="styles.css?v=20261222-member-spotlight2">
   <style>
     #dollarRain{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
-    #dollarRain .dollar-note{position:absolute;top:-22vh;width:clamp(90px,17vw,150px);height:clamp(48px,9vw,82px);display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.9);border-radius:9px;background:linear-gradient(135deg,#d9f99d,#22c55e 55%,#166534);color:#064e3b;font:bold clamp(27px,5.5vw,43px) Georgia,serif;box-shadow:0 8px 22px #0004;animation:dollar-fall 4.8s cubic-bezier(.35,.05,.65,.95) forwards}
-    #dollarRain .dollar-note:before,#dollarRain .dollar-note:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff8c;border-radius:3px}
-    #dollarRain .dollar-note:after{inset:8px 30%;border-radius:50%}
-    @keyframes dollar-fall{0%{transform:translate3d(0,-10vh,0) rotate(-25deg);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--drift),120vh,0) rotate(390deg);opacity:0}}
+    #dollarRain .ariary-note{position:absolute;top:-45vh;width:clamp(360px,68vw,600px);height:auto;max-width:none;filter:drop-shadow(0 12px 18px #0007);transform:translateX(-50%);animation:ariary-fall 15s cubic-bezier(.35,.05,.65,.95) forwards}
+    #dollarRain .ariary-note{will-change:transform,opacity}
+    @keyframes ariary-fall{0%{transform:translate3d(-50%,-8vh,0) rotate(-12deg);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translate3d(calc(-50% + var(--drift)),125vh,0) rotate(18deg);opacity:0}}
     @media(prefers-reduced-motion:reduce){#dollarRain .dollar-note{animation-duration:2s}}
   </style>
 </head>
@@ -560,18 +559,19 @@
     const rain=document.createElement("div");
     rain.id="dollarRain";
     rain.setAttribute("aria-hidden","true");
-    const values=["$1","$5","$10","$20","$50","$100","$10","$20","$5","$100","$50","$1","$20","$10","$100","$5","$50","$20"];
-    values.forEach((value,i)=>{
-      const note=document.createElement("span");
-      note.className="dollar-note";
-      note.textContent=value;
-      note.style.left=((i*37+8)%94)+"%";
-      note.style.animationDelay=(i*0.16)+"s";
-      note.style.setProperty("--drift",(((i%5)-2)*38)+"px");
+    for(let i=0;i<12;i++){
+      const note=document.createElement("img");
+      note.className="ariary-note";
+      note.src="images/ariary-10000-loading.webp";
+      note.alt="";
+      note.draggable=false;
+      note.style.left=(10+((i*31)%80))+"%";
+      note.style.animationDelay=(i*0.25)+"s";
+      note.style.setProperty("--drift",(((i%5)-2)*28)+"px");
       rain.appendChild(note);
-    });
+    }
     document.body.appendChild(rain);
-    setTimeout(()=>rain.remove(),8000);
+    setTimeout(()=>rain.remove(),19000);
   }
   document.addEventListener("pointerdown",startSplashAudio,{capture:true,once:true});
   const status=document.getElementById("authMsg");
