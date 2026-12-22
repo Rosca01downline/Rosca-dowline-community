@@ -2451,9 +2451,16 @@ document.addEventListener("click",async event=>{
       return;
     }
     if(!mine&&kind==="profile"){
-      const {data:member}=await db.from("members").select("id").eq("auth_user_id",senderId).maybeSingle();
-      if(member?.id)await openMemberSpotlight(member.id);
-      else $("communityChatStatus").textContent="Tsy hita ny mombamomba an’io membre io.";
+      action.disabled=true;
+      $("communityChatStatus").textContent="Ampidirina ny profil...";
+      try{
+        const {data:memberId,error}=await db.rpc("get_chat_member_id",{p_user_id:senderId});
+        if(error)throw error;
+        if(memberId)await openMemberSpotlight(memberId);
+        else $("communityChatStatus").textContent="Tsy hita ny mombamomba an’io membre io.";
+      }catch(error){
+        $("communityChatStatus").textContent="Tsy afaka manokatra profil: "+(error?.message||String(error));
+      }finally{action.disabled=false;}
       return;
     }
     if(!mine&&kind==="reply"){communityChatSetReply(senderName,content);return;}
