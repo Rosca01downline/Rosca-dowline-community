@@ -993,3 +993,8 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .daily-tasks-card .daily-tasks-open{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:18px 16px 54px;background:transparent;color:inherit;text-align:left;border:0;cursor:pointer;font:inherit}
 .daily-tasks-card .daily-tasks-open span,.daily-tasks-card .daily-tasks-open strong,.daily-tasks-card .daily-tasks-open small{display:block}
 .daily-tasks-card .daily-tasks-hide{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;width:calc(100% - 24px);min-height:40px;margin:0 12px 12px;padding:8px 12px;background:#fff!important;color:#173f35!important;border:2px solid #fff!important;border-radius:9px;font-weight:900;z-index:5;cursor:pointer}
+
+
+/* Bouton de retour visible dans la page Tâches du jour */
+#appView.member-page-open #dailyTasksPanel .daily-tasks-page-toolbar{position:sticky;top:calc(-18px - env(safe-area-inset-top));z-index:10;margin:-18px -16px 16px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#102a43;}
+#appView.member-page-open #dailyTasksPanel #closeDailyTasksPageBtn{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:#fff!important;color:#102a43!important;border:0;border-radius:10px;font-weight:800;cursor:pointer;}
