@@ -115,6 +115,34 @@ let communityChatChannel = null;
 let communityChatUnreadCount = 0;
 let communityChatMode = "member";
 let communityChatRoster = [];
+let communityChatReplyTarget = null;
+function communityChatHiddenIds(){
+  try{return new Set(JSON.parse(localStorage.getItem("rosca_hidden_member_chat_"+currentUser.id)||"[]"));}
+  catch(_){return new Set();}
+}
+function communityChatParseReply(raw){
+  const marker="[[ROSCA_REPLY:";
+  const value=String(raw||"");
+  if(!value.startsWith(marker))return {text:value,reply:null};
+  const end=value.indexOf("]]");
+  if(end<0)return {text:value,reply:null};
+  try{return {text:value.slice(end+2).replace(/^\\n/,""),reply:JSON.parse(value.slice(marker.length,end))};}
+  catch(_){return {text:value,reply:null};}
+}
+function communityChatSetReply(name,content){
+  communityChatReplyTarget={name:String(name||"Mpikambana"),content:String(content||"")};
+  const host=$("communityChatReplyPreview");
+  if(host){
+    host.innerHTML='<div><strong>Hamaly an’i '+esc(communityChatReplyTarget.name)+'</strong><span>'+esc(communityChatReplyTarget.content||"Hafatra")+'</span></div><button type="button" id="communityChatCancelReply" aria-label="Afoana">×</button>';
+    host.classList.remove("hidden");
+  }
+  $("communityChatInput")?.focus();
+}
+function communityChatClearReply(){
+  communityChatReplyTarget=null;
+  const host=$("communityChatReplyPreview");
+  if(host){host.classList.add("hidden");host.innerHTML="";}
+}
 let miningDisplayState = null;
 let myProfileAvatarUrl="";
 function profileAvatarHtml(url,name){
@@ -2342,18 +2370,20 @@ async function loadCommunityMemberChat(){
     feed.innerHTML='<p class="error">Tsy afaka mamaky ny resaka: '+esc(error.message)+'</p>';
     return;
   }
-  if(!messages?.length){
+  const hiddenIds=communityChatHiddenIds();
+  const visibleMessages=(messages||[]).filter(row=>!hiddenIds.has(row.id));
+  if(!visibleMessages.length){
     feed.innerHTML='<p class="muted">Mbola tsy misy hafatra amin’ity membre ity. Atombohy ny resaka!</p>';
     communityChatMarkRead("member",peerId);
     return;
   }
-  const ids=[...new Set(messages.map(row=>row.sender_user_id).filter(Boolean))];
+  const ids=[...new Set(visibleMessages.map(row=>row.sender_user_id).filter(Boolean))];
   const {data:senders,error:senderError}=await db.rpc("community_chat_sender_names",{p_sender_user_ids:ids});
   if(senderError)console.error("Community chat sender names:",senderError.message);
   const names={};
   (senders||[]).forEach(sender=>{names[sender.sender_user_id]=sender.full_name||"Mpikambana";});
   const avatarMap=await getUserAvatarMap(ids);
-  const rendered=await Promise.all(messages.map(async row=>{
+  const rendered=await Promise.all(visibleMessages.map(async row=>{
     let imageHtml="",audioHtml="",videoHtml="";
     if(row.image_path){
       const {data:signed,error:signedError}=await db.storage.from("community-service-images").createSignedUrl(row.image_path,3600);
@@ -2374,13 +2404,17 @@ async function loadCommunityMemberChat(){
     const name=mine?"Ianao":(names[row.sender_user_id]||"Mpikambana");
     const time=row.created_at?new Date(row.created_at).toLocaleString():"";
     const avatar=profileAvatarHtml(mine?myProfileAvatarUrl:avatarMap.get(row.sender_user_id),name);
-    const body=row.content&&row.content!=="📷 Sary"&&row.content!=="🎙️ Feo"&&row.content!=="🎥 Video"?'<p>'+esc(row.content)+'</p>':"";
-    return '<article class="community-chat-message '+(mine?"mine":"")+'" data-member-chat-message="' + esc(row.id) + '" data-message-owner="' + (mine?"1":"0") + '" data-message-content="' + esc(row.content||"") + '" data-message-editable="' + (mine&&!!row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"1":"0") + '"><div class="community-chat-meta"><span class="chat-author">'+avatar+'<strong>'+esc(name)+'</strong></span><time>'+esc(time)+'</time></div>'+body+imageHtml+audioHtml+videoHtml+'<div class="community-chat-message-actions"><button type="button" class="community-chat-menu-trigger" aria-label="Safidy hafatra" title="Safidy">⋮</button><div class="community-chat-message-menu hidden"><button type="button" data-message-action="copy">Copier</button>'+(mine?'<button type="button" data-message-action="edit" '+(row.content&& !["📷 Sary","🎙️ Feo","🎥 Video"].includes(row.content)?"":"disabled")+ '>Modifier</button><button type="button" data-message-action="delete">Supprimer</button>':"")+'</div></div></article>';
+    const parsed=communityChatParseReply(row.content||"");
+    const quote=parsed.reply?'<div class="community-chat-reply-quote"><strong>'+esc(parsed.reply.name||"Mpikambana")+'</strong><span>'+esc(parsed.reply.content||"Hafatra")+'</span></div>':"";
+    const body=parsed.text&&parsed.text!=="📷 Sary"&&parsed.text!=="🎙️ Feo"&&parsed.text!=="🎥 Video"?'<p>'+esc(parsed.text)+'</p>':"";
+    const menu=mine?'<button type="button" data-message-action="copy">Copier</button><button type="button" data-message-action="edit" '+(parsed.text?"":"disabled")+'>Modifier</button><button type="button" data-message-action="delete">Supprimer</button>':'<button type="button" data-message-action="profile">Hijery profil</button><button type="button" data-message-action="reply">Répondre</button><button type="button" data-message-action="hide">Supprimer message</button>';
+    return '<article class="community-chat-message '+(mine?"mine":"")+'" data-member-chat-message="'+esc(row.id)+'" data-message-owner="'+(mine?"1":"0")+'" data-message-content="'+esc(parsed.text||"")+'" data-message-sender="'+esc(row.sender_user_id||"")+'" data-message-name="'+esc(name)+'" data-message-editable="'+(mine&&!!parsed.text?"1":"0")+'"><div class="community-chat-meta"><span class="chat-author">'+avatar+'<strong>'+esc(name)+'</strong></span><time>'+esc(time)+'</time></div>'+quote+body+imageHtml+audioHtml+videoHtml+'<div class="community-chat-message-actions"><button type="button" class="community-chat-menu-trigger" aria-label="Safidy hafatra" title="Safidy">⋮</button><div class="community-chat-message-menu hidden">'+menu+'</div></div></article>';
   }));
   feed.innerHTML=rendered.join("");
   feed.scrollTop=feed.scrollHeight;
   communityChatMarkRead("member",peerId);
 }
+document.addEventListener("click",event=>{if(event.target.closest("#communityChatCancelReply"))communityChatClearReply();});
 // Menu d'actions des messages privés — Vers membre uniquement.
 document.addEventListener("click",async event=>{
   const trigger=event.target.closest(".community-chat-menu-trigger");
@@ -2399,6 +2433,8 @@ document.addEventListener("click",async event=>{
     const id=article?.dataset.memberChatMessage;
     const mine=article?.dataset.messageOwner==="1";
     const content=article?.dataset.messageContent||"";
+    const senderId=article?.dataset.messageSender||"";
+    const senderName=article?.dataset.messageName||"Mpikambana";
     const kind=action.dataset.messageAction;
     article?.querySelector(".community-chat-message-menu")?.classList.add("hidden");
     if(!id)return;
@@ -2412,6 +2448,21 @@ document.addEventListener("click",async event=>{
         catch(e){$("communityChatStatus").textContent="Tsy afaka mandika hafatra."; }
         area.remove();
       }
+      return;
+    }
+    if(!mine&&kind==="profile"){
+      const {data:member}=await db.from("members").select("id").eq("auth_user_id",senderId).maybeSingle();
+      if(member?.id)await openMemberSpotlight(member.id);
+      else $("communityChatStatus").textContent="Tsy hita ny mombamomba an’io membre io.";
+      return;
+    }
+    if(!mine&&kind==="reply"){communityChatSetReply(senderName,content);return;}
+    if(!mine&&kind==="hide"){
+      const hidden=communityChatHiddenIds();hidden.add(id);
+      try{localStorage.setItem("rosca_hidden_member_chat_"+currentUser.id,JSON.stringify([...hidden]));}
+      catch(_){$("communityChatStatus").textContent="Tsy voatahiry ny fanafenana amin’ity fitaovana ity.";return;}
+      article?.remove();
+      $("communityChatStatus").textContent="Nafenina tao amin’ny kaontinao ity hafatra ity.";
       return;
     }
     if(!mine)return;
@@ -2866,7 +2917,10 @@ $("communityChatImage")?.addEventListener("change",()=>{
 $("communityChatForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const input=$("communityChatInput");
-  const content=input.value.trim();
+  let content=input.value.trim();
+  if(communityChatMode==="member"&&communityChatReplyTarget){
+    content="[[ROSCA_REPLY:"+JSON.stringify(communityChatReplyTarget)+"]]\\n"+content;
+  }
   const imageFile=communityChatCapturedImageFile||$("communityChatImage")?.files?.[0]||null;
   const audioBlob=communityChatAudioBlob;
   const videoBlob=communityChatVideoBlob;
@@ -2949,6 +3003,7 @@ $("communityChatForm")?.addEventListener("submit",async event=>{
     }
     if(error)throw error;
     input.value="";
+    communityChatClearReply();
     if($("communityChatImage"))$("communityChatImage").value="";
     if($("communityChatImagePreview"))$("communityChatImagePreview").textContent="";
     communityChatCapturedImageFile=null;
