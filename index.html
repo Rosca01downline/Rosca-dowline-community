@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261222-mining-bonus-page2">
+  <link rel="stylesheet" href="styles.css?v=20261222-member-avatars1">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash-1.jpg" alt="ROSCA de Mampikony"></div>
@@ -62,7 +62,8 @@
   </section>
 
   <section id="appView" class="hidden">
-    <div class="welcome"><div><span class="eyebrow">ESPACE MEMBRE</span><h1 id="welcomeName">Tongasoa</h1><p id="welcomeEmail"></p></div><button id="rolePill" class="pill member-position" type="button" aria-label="Hijery ny lisitry ny mpikambana">Membre</button></div>
+    <div class="welcome"><div class="welcome-identity"><img id="myProfileAvatar" class="profile-avatar profile-avatar-large is-empty" alt="Sary mombamomba"><div><span class="eyebrow">ESPACE MEMBRE</span><h1 id="welcomeName">Tongasoa</h1><p id="welcomeEmail"></p><button id="openProfileBtn" class="btn ghost small profile-edit-trigger" type="button">📷 Sary mombamomba</button></div></div><button id="rolePill" class="pill member-position" type="button" aria-label="Hijery ny lisitry ny mpikambana">Membre</button></div>
+<section id="profilePanel" class="panel profile-panel hidden"><div class="section-head"><h2>👤 Sary mombamomba</h2><button id="closeProfileBtn" class="btn ghost small" type="button">Hidio</button></div><div class="profile-editor"><img id="profileAvatarPreview" class="profile-avatar profile-avatar-preview is-empty" alt="Sary mombamomba"><div class="profile-editor-fields"><p class="muted">Hitan’ny mpikambana rehetra ny sarinao rehefa mi-chat na milalao.</p><label for="profileAvatarInput">Misafidiana sary (JPG, PNG na WEBP)</label><input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileAvatarBtn" class="btn primary" type="button">Tehirizo ny sary</button><button id="removeProfileAvatarBtn" class="btn ghost small" type="button">Esory ny sary</button><p id="profileAvatarMsg" class="message" role="status"></p></div></div></section>
     <div class="stats summary-stats">
       <article class="stat total-stat"><span>SOLDE TOTAL</span><strong id="totalBalance">0.00000000 USDT</strong><small>Fitambaran’ny solde, tsy retrait mitambatra</small></article>
       <button id="openPenaltyHistoryBtn" class="stat penalty-stat" type="button" aria-controls="penaltyPanel"><span>PÉNALITÉ TOTALE</span><strong id="totalPenalty">0.00000000 USDT</strong><small id="unpaidWeeks">0 semaine(s) · Tsindrio hijery historique</small></button>
@@ -554,7 +555,7 @@
     }
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261222-mining-bonus-page2";
+      app.src="app.js?v=20261222-member-avatars1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
