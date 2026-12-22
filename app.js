@@ -36,8 +36,6 @@ function memberTopLevel(node){
   return el && el.parentElement?.id==="appView" ? el : null;
 }
 function closeMemberPage(){
-  const dailyTasksCard=$("dailyTasksCard");
-  if(dailyTasksCard) dailyTasksCard.remove();
   if(currentProfile?.role==="admin") return;
   document.querySelectorAll("#appView ."+memberPageAwayClass).forEach(el=>el.classList.remove(memberPageAwayClass));
   $("appView")?.classList.remove("member-page-open");
