@@ -123,8 +123,8 @@ function profileAvatarHtml(url,name){
 }
 async function getUserAvatarMap(ids){
  const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return new Map();
- const {data,error}=await db.from("profiles").select("id,avatar_url").in("id",list);if(error)throw error;
- return new Map((data||[]).map(p=>[p.id,p.avatar_url||""]));
+ const {data,error}=await db.rpc("get_member_avatar_urls",{p_user_ids:list});if(error)throw error;
+ return new Map((data||[]).map(p=>[p.user_id,p.avatar_url||""]));
 }
 async function getMemberAvatarMap(ids){
  const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return new Map();
