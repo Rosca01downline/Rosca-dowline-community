@@ -132,6 +132,25 @@ async function getMemberAvatarMap(ids){
  const users=[...new Set((members||[]).map(m=>m.auth_user_id).filter(Boolean))],avatars=await getUserAvatarMap(users);
  return new Map((members||[]).map(m=>[m.id,avatars.get(m.auth_user_id)||""]));
 }
+async function openMemberSpotlight(memberId){
+ const host=$("memberSpotlight");if(!host||!memberId)return;
+ show("memberSpotlight",true);host.setAttribute("aria-hidden","false");document.body.classList.add("member-spotlight-open");
+ $("memberSpotlightContent").innerHTML='<p class="member-spotlight-loading">Ampidirina ny mombamomba...</p>';
+ try{
+  const {data,error}=await db.rpc("get_public_member_profile",{p_member_id:memberId});if(error)throw error;
+  const p=Array.isArray(data)?data[0]:data;if(!p)throw new Error("Tsy hita ny mombamomba.");
+  const photo=p.avatar_url||"";$("memberSpotlightPhoto").style.backgroundImage=photo?'url("'+String(photo).replace(/"/g,"%22")+'")':"linear-gradient(145deg,#173f5f,#17202b)";
+  $("memberSpotlightPhoto").innerHTML=photo?"":'<span class="member-spotlight-initial">'+esc((p.full_name||"R").trim().slice(0,1).toUpperCase())+"</span>";
+  $("memberSpotlightContent").innerHTML='<div class="member-spotlight-name">'+esc(p.full_name||"Mpikambana")+'</div><div class="member-spotlight-stats">'+
+   '<div class="member-spotlight-stat"><span>💰 SC TOTAL</span><strong>'+Number(p.balance_sc||0).toLocaleString("fr-FR")+' SC</strong></div>'+
+   '<div class="member-spotlight-stat"><span>👑 COURONNES REHETRA</span><strong>'+Number(p.total_couronnes||0).toLocaleString("fr-FR")+'</strong></div>'+
+   '<div class="member-spotlight-stat"><span>🤝 PARRAIN</span><strong>'+esc(p.sponsor_name||"Tsy misy")+'</strong></div>'+
+   '<div class="member-spotlight-stat"><span>👥 FILLEULS</span><strong>'+Number(p.filleuls_count||0).toLocaleString("fr-FR")+'</strong></div></div>';
+ }catch(error){$("memberSpotlightContent").innerHTML='<p class="member-spotlight-error">'+esc(error?.message||String(error))+"</p>";}
+}
+$("closeMemberSpotlight")?.addEventListener("click",()=>{show("memberSpotlight",false);$("memberSpotlight").setAttribute("aria-hidden","true");document.body.classList.remove("member-spotlight-open");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("memberSpotlight")&&!$("memberSpotlight").classList.contains("hidden"))$("closeMemberSpotlight").click();});
+
 function renderMyProfileAvatar(url){
  myProfileAvatarUrl=url||"";
  ["myProfileAvatar","profileAvatarPreview"].forEach(id=>{const el=$(id);if(el){el.src=myProfileAvatarUrl||"";el.classList.toggle("is-empty",!myProfileAvatarUrl);}});
@@ -1882,6 +1901,7 @@ async function loadLudoChat(){
 
 $("adminRefresh").addEventListener("click",loadAdminData);
 $("communityRefresh").addEventListener("click",loadCommunityLists);
+$("memberRoster")?.addEventListener("click",e=>{const card=e.target.closest("[data-member-profile]");if(card?.dataset.memberProfile)openMemberSpotlight(card.dataset.memberProfile);});
 $("togglePublicTurnListBtn").addEventListener("click",()=>{
   const button=$("togglePublicTurnListBtn");
   const opening=button.getAttribute("aria-expanded")!=="true";
@@ -3327,7 +3347,13 @@ async function loadCommunityLists(){
       };
       return rank(a.member_status)-rank(b.member_status);
     });
-    renderTable("memberRoster",["Laharana","Anarana","Sata","Daty nidirana"],orderedRoster.map(x=>[x.member_number,x.full_name,x.member_status,date(x.joined_at)]));
+    const {data:memberIds,error:memberIdsError}=await db.from("members").select("id,full_name").in("full_name",[...new Set(orderedRoster.map(x=>x.full_name).filter(Boolean))]);
+    if(memberIdsError)throw memberIdsError;
+    const idByName=new Map((memberIds||[]).map(m=>[String(m.full_name||"").trim().toLowerCase(),m.id]));
+    rosterEl.innerHTML='<div class="member-roster-cards">'+orderedRoster.map(x=>{
+      const id=idByName.get(String(x.full_name||"").trim().toLowerCase())||"";
+      return '<button type="button" class="member-roster-card" data-member-profile="'+esc(id)+'" '+(!id?"disabled":"")+'><span class="member-roster-number">'+esc(x.member_number||"")+'</span><span class="member-roster-name">'+esc(x.full_name||"Mpikambana")+'</span><span class="member-roster-status">'+esc(x.member_status||"")+'</span><span class="member-roster-open">Hijery profil ›</span></button>';
+    }).join("")+"</div>";
     if(currentProfile?.role!=="admin" && currentMember){
       const myName=currentMember.full_name||currentProfile?.full_name||"";
       const myIndex=orderedRoster.findIndex(x=>String(x.full_name||"").trim().toLowerCase()===String(myName).trim().toLowerCase());
