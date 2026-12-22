@@ -3064,8 +3064,20 @@ async function boot(){
   const {data:{user}}=await db.auth.getUser();
   if(!user){document.body.classList.remove("admin-mode");show("authView",true);show("appView",false);show("logoutBtn",false);return;}
   currentUser=user;
-  const {data:profile,error:pErr}=await db.from("profiles").select("id,full_name,email,role,avatar_url,bio").eq("id",user.id).single();
-  if(pErr){msg("globalMsg","Tsy afaka mamaky profil: "+pErr.message,true);return;}
+  let {data:profile,error:pErr}=await db.from("profiles").select("id,full_name,email,role,avatar_url,bio").eq("id",user.id).single();
+  // Fallback for deployments where the optional bio migration has not reached the database yet.
+  if(pErr && /bio|column|schema cache/i.test(pErr.message||"")){
+    const fallback=await db.from("profiles").select("id,full_name,email,role,avatar_url").eq("id",user.id).single();
+    profile=fallback.data;
+    pErr=fallback.error;
+    if(profile) profile.bio="";
+  }
+  if(pErr){
+    console.error("Profile load error:",pErr);
+    show("authView",true);show("appView",false);show("logoutBtn",false);
+    msg("authMsg","Tafiditra ny kaonty fa tsy afaka namaky profil: "+pErr.message,true);
+    return;
+  }
   currentProfile=profile;
   document.body.classList.toggle("admin-mode",profile.role==="admin");
   const {data:member}=await db.from("members").select("id,full_name,phone,status,membership_fee_paid").eq("auth_user_id",user.id).maybeSingle();
