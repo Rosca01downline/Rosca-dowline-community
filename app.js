@@ -128,9 +128,8 @@ async function getUserAvatarMap(ids){
 }
 async function getMemberAvatarMap(ids){
  const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return new Map();
- const {data:members,error}=await db.from("members").select("id,auth_user_id").in("id",list);if(error)throw error;
- const users=[...new Set((members||[]).map(m=>m.auth_user_id).filter(Boolean))],avatars=await getUserAvatarMap(users);
- return new Map((members||[]).map(m=>[m.id,avatars.get(m.auth_user_id)||""]));
+ const {data,error}=await db.rpc("get_member_avatars_by_member_ids",{p_member_ids:list});if(error)throw error;
+ return new Map((data||[]).map(p=>[p.member_id,p.avatar_url||""]));
 }
 async function openMemberSpotlight(memberId){
  const host=$("memberSpotlight");if(!host||!memberId)return;
