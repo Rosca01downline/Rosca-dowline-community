@@ -96,7 +96,7 @@ function openMemberPage(targetId, innerId=null){
     $("appView").prepend(back);
     $("memberPageBackBtn").addEventListener("click",closeMemberPage);
   }
-  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",communityChatPanel:"CHAT COMMUNAUTAIRE",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS",communityListsPanel:"COMMUNAUTÉ"};
+  const titles={depositPanel:"DÉPÔT",withdrawPanel:"RETRAIT",historyPanel:"HISTORIQUE",ludoSocialPanel:"ESPACE LUDO",penaltyPanel:"HISTORIQUE PÉNALITÉS",challengePanel:"CHALLENGE MENSUEL",holdingsWingsPanel:"HOLDINGS WINGS",miningBonusPanel:"BONUS PARRAINAGE MINING",communityChatPanel:"CHAT COMMUNAUTAIRE",myReferralsPanel:"MES FILLEULS",communityRules:"RÈGLES & ACCORDS",communityListsPanel:"COMMUNAUTÉ"};
   $("memberPageTitle").textContent=titles[innerId||targetId]||"ESPACE MEMBRE";
   back.classList.remove("hidden");
   activeMemberPage=targetId;
@@ -418,6 +418,26 @@ $("holdingsWingsCard").addEventListener("click",async()=>{
   $("holdingsWingsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("closeHoldingsWingsBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("holdingsWingsPanel",false);else closeMemberPage();});
+
+$("miningCard").addEventListener("click",async e=>{
+  if(e.target.closest("#miningSoundBtn")) return;
+  if(currentProfile?.role==="admin") show("miningBonusPanel",true);
+  else openMemberPage("miningBonusPanel");
+  $("miningBonusPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("miningCard").addEventListener("keydown",e=>{
+  if(e.target.closest("#miningSoundBtn")) return;
+  if(e.key==="Enter" || e.key===" "){
+    e.preventDefault();
+    if(currentProfile?.role==="admin") show("miningBonusPanel",true);
+    else openMemberPage("miningBonusPanel");
+    $("miningBonusPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
+$("closeMiningBonusBtn").addEventListener("click",()=>{
+  if(currentProfile?.role==="admin") show("miningBonusPanel",false);
+  else closeMemberPage();
+});
 
 $("activateMiningBonusBtn").addEventListener("click",async()=>{
   const button=$("activateMiningBonusBtn");
