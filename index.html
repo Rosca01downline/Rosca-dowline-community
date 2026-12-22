@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261222-mining-bonus-page1">
+  <link rel="stylesheet" href="styles.css?v=20261222-mining-bonus-page2">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-label="ROSCA & DOWNLINE COMMUNITY loading"><img src="images/rosca-splash-1.jpg" alt="ROSCA de Mampikony"></div>
@@ -145,7 +145,7 @@
       <div id="holdingsWingsHistory" class="table-wrap"><p class="muted">Ampidirina...</p></div>
     </section>
 
-    <section id="miningBonusPanel" class="panel hidden">
+    <section id="miningBonusPanel" class="panel hidden" hidden>
       <div class="section-head"><h2>Bonus parrainage Mining</h2><button id="closeMiningBonusBtn" class="btn ghost small" type="button">Hidio</button></div>
       <p id="miningBonusInfo" class="muted" role="status">Base Mining mandeha ho azy.</p>
       <button class="btn primary" id="activateMiningBonusBtn" type="button">ACTIVER BONUS PARRAINAGE (24H)</button>
@@ -554,7 +554,7 @@
     }
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261222-mining-bonus-page1";
+      app.src="app.js?v=20261222-mining-bonus-page2";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
