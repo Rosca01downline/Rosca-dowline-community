@@ -3347,16 +3347,11 @@ async function loadCommunityLists(){
       };
       return rank(a.member_status)-rank(b.member_status);
     });
-    const {data:memberIds,error:memberIdsError}=await db.from("members").select("id,full_name").in("full_name",[...new Set(orderedRoster.map(x=>x.full_name).filter(Boolean))]);
-    if(memberIdsError)throw memberIdsError;
-    const idByName=new Map((memberIds||[]).map(m=>[String(m.full_name||"").trim().toLowerCase(),m.id]));
-    const rosterIds=(memberIds||[]).map(m=>m.id);
+    const rosterIds=orderedRoster.map(x=>x.member_id).filter(Boolean);
     const rosterAvatars=await getMemberAvatarMap(rosterIds);
-    const avatarByName=new Map((memberIds||[]).map(m=>[String(m.full_name||"").trim().toLowerCase(),rosterAvatars.get(m.id)||""]));
     rosterEl.innerHTML='<div class="member-roster-cards">'+orderedRoster.map(x=>{
-      const key=String(x.full_name||"").trim().toLowerCase();
-      const id=idByName.get(key)||"";
-      return '<button type="button" class="member-roster-card" data-member-profile="'+esc(id)+'" '+(!id?"disabled":"")+'>'+profileAvatarHtml(avatarByName.get(key),x.full_name)+'<span class="member-roster-number">'+esc(x.member_number||"")+'</span><span class="member-roster-name">'+esc(x.full_name||"Mpikambana")+'</span><span class="member-roster-status">'+esc(x.member_status||"")+'</span><span class="member-roster-open">Hijery profil ›</span></button>';
+      const id=x.member_id||"";
+      return '<button type="button" class="member-roster-card" data-member-profile="'+esc(id)+'" '+(!id?"disabled":"")+'>'+profileAvatarHtml(rosterAvatars.get(id)||"",x.full_name)+'<span class="member-roster-number">'+esc(x.member_number||"")+'</span><span class="member-roster-name">'+esc(x.full_name||"Mpikambana")+'</span><span class="member-roster-status">'+esc(x.member_status||"")+'</span><span class="member-roster-open">Hijery profil ›</span></button>';
     }).join("")+"</div>";
     if(currentProfile?.role!=="admin" && currentMember){
       const myName=currentMember.full_name||currentProfile?.full_name||"";
