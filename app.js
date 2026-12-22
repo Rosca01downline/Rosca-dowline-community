@@ -419,26 +419,33 @@ $("holdingsWingsCard").addEventListener("click",async()=>{
 });
 $("closeHoldingsWingsBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("holdingsWingsPanel",false);else closeMemberPage();});
 
-$("miningCard").addEventListener("click",async e=>{
+function openMiningBonusPage(){
+  const panel=$("miningBonusPanel");
+  panel.hidden=false;
+  panel.classList.remove("hidden");
+  if(currentProfile?.role!=="admin") openMemberPage("miningBonusPanel");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeMiningBonusPage(){
+  const panel=$("miningBonusPanel");
+  panel.hidden=true;
+  panel.classList.add("hidden");
+  if(currentProfile?.role!=="admin") closeMemberPage();
+  else window.scrollTo({top:0,behavior:"smooth"});
+}
+$("miningCard").addEventListener("click",e=>{
   if(e.target.closest("#miningSoundBtn")) return;
-  if(currentProfile?.role==="admin") show("miningBonusPanel",true);
-  else openMemberPage("miningBonusPanel");
-  $("miningBonusPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  openMiningBonusPage();
 });
 $("miningCard").addEventListener("keydown",e=>{
   if(e.target.closest("#miningSoundBtn")) return;
-  if(e.key==="Enter" || e.key===" "){
-    e.preventDefault();
-    if(currentProfile?.role==="admin") show("miningBonusPanel",true);
-    else openMemberPage("miningBonusPanel");
-    $("miningBonusPanel").scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  if(e.key==="Enter" || e.key===" "){e.preventDefault();openMiningBonusPage();}
 });
-$("closeMiningBonusBtn").addEventListener("click",()=>{
-  if(currentProfile?.role==="admin") show("miningBonusPanel",false);
-  else closeMemberPage();
+$("closeMiningBonusBtn").addEventListener("click",e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  closeMiningBonusPage();
 });
-
 $("activateMiningBonusBtn").addEventListener("click",async()=>{
   const button=$("activateMiningBonusBtn");
   if(!currentUser || !currentMember || String(currentMember.status).toLowerCase()!=="active") return;
