@@ -533,12 +533,52 @@
 (function(){
   const splashStartedAt=Date.now();
   let splashHideTimer=null;
+  let splashSequenceDone=false;
+  let splashSequenceStarted=false;
   const status=document.getElementById("authMsg");
+  const SUPABASE_URL="https://zdnlwgqodtiieewxzoda.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY="sb_publishable_KgimutZrYi9tI4ixcbaTvA_0KwxihZ7";
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function playMemberAvatarSplash(){
+    if(splashSequenceStarted)return;
+    splashSequenceStarted=true;
+    const splash=document.getElementById("appSplash");
+    const splashImg=splash?.querySelector("img");
+    try{
+      const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+      const {data,error}=await client.rpc("get_loading_member_avatars");
+      if(error)throw error;
+      const urls=[...new Set((data||[]).map(row=>row.avatar_url).filter(url=>typeof url==="string"&&url.trim()))];
+      if(!splashImg||!urls.length)return;
+      const loaded=await Promise.all(urls.map(url=>new Promise(resolve=>{
+        const probe=new Image();
+        const timer=setTimeout(()=>resolve(null),7000);
+        probe.onload=()=>{clearTimeout(timer);resolve(url)};
+        probe.onerror=()=>{clearTimeout(timer);resolve(null)};
+        probe.src=url;
+      })));
+      const photos=loaded.filter(Boolean);
+      if(!photos.length)return;
+      const durations=photos.length===1?[10000]:photos.length===2?[10000,10000]:photos.map((_,i)=>i===0||i===photos.length-1?10000:20000/(photos.length-2));
+      for(let i=0;i<photos.length;i++){
+        splashImg.src=photos[i];
+        await wait(durations[i]);
+      }
+    }catch(error){
+      console.warn("Member avatar splash:",error?.message||error);
+    }finally{
+      splashSequenceDone=true;
+    }
+  }
   const sources=[
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
     "https://unpkg.com/@supabase/supabase-js@2"
   ];
   function hideAppSplash(){
+     if(!splashSequenceDone){
+       if(!splashHideTimer)splashHideTimer=setTimeout(function(){splashHideTimer=null;hideAppSplash();},250);
+       return;
+     }
      const elapsed=Date.now()-splashStartedAt;
      const remaining=1700-elapsed;
      if(remaining>0){
@@ -558,9 +598,10 @@
       if(status) status.textContent="Tsy tafiditra ny service de connexion. Hamarino ny Internet dia havaozy ny pejy.";
       return;
     }
+    playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261222-login-syntax-fix3";
+      app.src="app.js?v=20261222-member-avatar-splash1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
