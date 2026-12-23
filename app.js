@@ -5,7 +5,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KgimutZrYi9tI4ixcbaTvA_0KwxihZ7
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.roscaSnakeApi = {
  async startStage(){const {data,error}=await db.rpc("snake_start_stage");if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row||!row.stage_number||!row.started_at)throw new Error("Valiny tsy feno avy amin'ny serveur.");return {stage:Number(row.stage_number),startedAt:row.started_at};},
- async completeStage(foodCount){const {data,error}=await db.rpc("snake_complete_stage",{p_food_count:foodCount});if(error)throw error;return Array.isArray(data)?data[0]:data;}
+ async completeStage(foodCount){const {data,error}=await db.rpc("snake_complete_stage",{p_food_count:foodCount});if(error)throw error;return Array.isArray(data)?data[0]:data;},
+ async restartPreviousStage(){const {data,error}=await db.rpc("snake_restart_previous_stage");if(error)throw error;return Array.isArray(data)?data[0]:data;}
 };
 
 const $ = (id) => document.getElementById(id);
