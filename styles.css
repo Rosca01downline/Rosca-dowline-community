@@ -1076,3 +1076,6 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .snake-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
 .snake-actions button{min-width:100px}
 @media(max-width:430px){.snake-stats{gap:5px}.snake-stats>div{padding:8px 3px}.snake-stats small{font-size:8px}}
+
+/* TAP TAP reaction game */
+.tap-tap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.tap-tap-stats>div{padding:12px 6px;border:1px solid var(--border-color,#d5dfe8);border-radius:12px;text-align:center;background:var(--panel-bg,#fff)}.tap-tap-stats small{display:block;font-size:10px;font-weight:850;color:var(--muted-color,#64748b)}.tap-tap-stats strong{display:block;margin-top:6px;font-size:clamp(16px,4vw,22px)}.tap-tap-target{display:block;width:100%;min-height:230px;border:0;border-radius:18px;margin:14px 0;color:white;font-size:clamp(25px,7vw,42px);font-weight:950;letter-spacing:.03em;touch-action:manipulation}.tap-tap-idle{background:#334155}.tap-tap-wait{background:#b45309}.tap-tap-go{background:#16a34a}.tap-tap-false{background:#b91c1c}
