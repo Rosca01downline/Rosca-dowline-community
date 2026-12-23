@@ -14,6 +14,8 @@ function hud(){$("snakeStage").textContent=stage;$("snakeFoodCount").textContent
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));food=p;}
 function resetStage(){snake=[{x:7,y:12},{x:6,y:12},{x:5,y:12}];dir={x:1,y:0};nextDir={x:1,y:0};eaten=0;seconds=stageDuration();pending=0;placeFood();hud();draw();canvas.dataset.stage=String(stage);canvas.style.backgroundColor=boardColor();}
 function draw(){
+ if(!ctx)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.fillStyle=boardColor();ctx.fillRect(0,0,480,480);
  ctx.strokeStyle="#ffffff0c";for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(480,i*CELL);ctx.stroke();}
  ctx.fillStyle="#ffcf33";ctx.beginPath();ctx.arc(food.x*CELL+10,food.y*CELL+10,7,0,Math.PI*2);ctx.fill();
@@ -71,4 +73,5 @@ function showRestartWarning(){
 }
 $("snakeRestartBtn").addEventListener("click",showRestartWarning);
 resetStage();
+window.renderSnakeBoard=()=>requestAnimationFrame(draw);
 })();
