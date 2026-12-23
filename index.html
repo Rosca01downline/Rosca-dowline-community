@@ -110,8 +110,13 @@
     </div>
     <section id="snakeGamePanel" class="panel snake-game-panel hidden">
       <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🐍 SNAKE CHALLENGE</h2></div><button id="closeSnakeGameBtn" class="btn ghost small" type="button">Hidio</button></div>
-      <p class="muted">Eto no hisokatra ny Snake Challenge. Stage 1 no iaingana ary mitohy tsy misy farany: mitombo 5 ny sakafo takiana isaky ny stage, 1 minitra ny stage, ary 0,5 SC isaky ny sakafo rehefa vita ny stage.</p>
-      <p class="message" role="status">Eo am-panomanana ny lalao sy ny rafitra fandoavana SC azo antoka.</p>
+      <div class="snake-stats"><div><small>STAGE</small><strong id="snakeStage">1</strong></div><div><small>SAKAFO</small><strong id="snakeFoodCount">0 / 10</strong></div><div><small>FOTOANA</small><strong id="snakeTimer">01:00</strong></div><div><small>SC AO ANATY LALAO</small><strong id="snakePendingSc">0.0</strong></div></div>
+      <div class="snake-status" id="snakeStatus" role="status">Tsindrio PLAY hanombohana.</div>
+      <div class="snake-board-wrap"><canvas id="snakeCanvas" width="480" height="480" aria-label="Terrain Snake Challenge"></canvas></div>
+      <div class="snake-controls"><button type="button" data-snake-dir="up" aria-label="Miakatra">▲</button><div><button type="button" data-snake-dir="left" aria-label="Miankavia">◀</button><button type="button" data-snake-dir="down" aria-label="Midina">▼</button><button type="button" data-snake-dir="right" aria-label="Miankavanana">▶</button></div></div>
+      <div class="snake-actions"><button id="snakeStartBtn" class="btn primary" type="button">▶ PLAY</button><button id="snakePauseBtn" class="btn secondary" type="button" disabled>⏸ PAUSE</button><button id="snakeRestartBtn" class="btn ghost" type="button">Avereno</button></div>
+      <p class="muted">Sakafo 10 no Stage 1, ary mitombo 5 isaky ny stage. 1 minitra ny stage. 0,5 SC isaky ny sakafo, fa tsy voamarina ho valisoa raha tsy vita ny stage manontolo.</p>
+      <p id="snakeRewardNote" class="message" role="status">Ny crédit SC dia hifandray amin’ny fanamarinana azo antoka ao amin’ny Supabase.</p>
     </section>
     <section id="dailyTasksPanel" class="panel hidden">
       <div class="daily-tasks-page-toolbar"><button id="closeDailyTasksPageBtn" class="btn ghost" type="button">← Hidio / Hiverina amin’ny tableau de bord</button></div>
@@ -677,5 +682,6 @@
 })();
 </script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
+<script src="snake-game.js?v=20261223-snake1"></script>
 </body>
 </html>
