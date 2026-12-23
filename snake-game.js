@@ -41,6 +41,32 @@ document.addEventListener("keydown",e=>{if(!$("snakeGamePanel")||$("snakeGamePan
 document.querySelectorAll("[data-snake-dir]").forEach(b=>b.addEventListener("click",()=>setDir(b.dataset.snakeDir)));
 $("snakeStartBtn").addEventListener("click",start);
 $("snakePauseBtn").addEventListener("click",()=>{if(!running)return;stop();paused=true;status("PAUSE — tsindrio PLAY hanohizana.");});
-$("snakeRestartBtn").addEventListener("click",()=>{stop();clearInterval(clockTimer);clockTimer=null;stage=1;resetStage();status("Naverina amin'ny Stage 1. Tsindrio PLAY.");});
+function showRestartWarning(){
+ if(stage<=1){status("Efa Stage 1 ianao. Tsy misy stage teo aloha hiverenana.");return;}
+ const fee=15+Math.floor((stage-1)/10)*5;
+ const overlay=document.createElement("div");
+ overlay.style.cssText="position:fixed;inset:0;z-index:100200;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;";
+ const panel=document.createElement("div");
+ panel.style.cssText="width:min(100%,390px);background:var(--panel,#fff);color:var(--text,#17202a);border-radius:16px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.35);";
+ panel.innerHTML='<h3 style="margin:0 0 14px">⚠️ FAMPITANDREMANA</h3><p style="line-height:1.55;margin:0 0 10px">Raha mamerina stage ianao dia hoesorina amin’ny solde-nao ny sarany mifanaraka amin’ny Stage misy anao.</p><p style="font-weight:700;margin:0 0 18px">Sarany: '+fee+' SC</p><p style="margin:0 0 20px">Tena te hamerina stage ve ianao?</p><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-snake-cancel class="btn ghost">HANAFOANA</button><button type="button" data-snake-confirm class="btn primary">HANAIKY</button></div>';
+ overlay.appendChild(panel);document.body.appendChild(overlay);
+ const close=()=>overlay.remove();
+ panel.querySelector("[data-snake-cancel]").addEventListener("click",close);
+ panel.querySelector("[data-snake-confirm]").addEventListener("click",async buttonEvent=>{
+  const btn=buttonEvent.currentTarget;btn.disabled=true;panel.querySelector("[data-snake-cancel]").disabled=true;
+  try{
+   const result=await window.roscaSnakeApi.restartPreviousStage();
+   stop();clearInterval(clockTimer);clockTimer=null;
+   stage=Number(result.previous_stage);resetStage();
+   $("snakeRewardNote").textContent="Sarany naverina stage: "+Number(result.fee_sc)+" SC. Solde vaovao: "+Number(result.new_balance_sc)+" SC.";
+   status("Niverina amin'ny Stage "+stage+". Tsindrio PLAY hanombohana.");
+   close();
+  }catch(error){
+   status("Tsy vita ny famerenana stage: "+(error?.message||error));
+   btn.disabled=false;panel.querySelector("[data-snake-cancel]").disabled=false;
+  }
+ });
+}
+$("snakeRestartBtn").addEventListener("click",showRestartWarning);
 resetStage();
 })();
