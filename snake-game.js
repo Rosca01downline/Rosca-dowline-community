@@ -5,7 +5,10 @@ const canvas=$("snakeCanvas"); if(!canvas)return;
 canvas.width=480;canvas.height=480;
 const N=24, CELL=20;
 let ctx=canvas.getContext("2d");
-let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;\nconst breakMusic=new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/snake-audio/BASTA_LION_Anaconda_debut_15s_esory.mp3");breakMusic.preload="auto";breakMusic.loop=false;breakMusic.volume=0.85;\nfunction stopBreakMusic(){breakMusic.pause();breakMusic.currentTime=0;}\nfunction playBreakMusic(){stopBreakMusic();breakMusic.play().catch(error=>{console.warn("Snake break music:",error?.message||error);status("🎵 Tsindrio PLAY raha tsy mandeha ho azy ny hira.");});}
+let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;
+const breakMusic=new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/snake-audio/BASTA_LION_Anaconda_debut_15s_esory.mp3");breakMusic.preload="auto";breakMusic.loop=false;breakMusic.volume=0.85;
+function stopBreakMusic(){breakMusic.pause();breakMusic.currentTime=0;}
+function playBreakMusic(){stopBreakMusic();breakMusic.play().catch(error=>{console.warn("Snake break music:",error?.message||error);status("🎵 Tsindrio PLAY raha tsy mandeha ho azy ny hira.");});}
 const target=()=>10+(stage-1)*5;
 const stageDuration=()=>60+(stage-1)*15;
 const fmt=n=>String(n).padStart(2,"0");
