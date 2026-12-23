@@ -8,6 +8,19 @@ window.roscaSnakeApi = {
  async completeStage(foodCount){const {data,error}=await db.rpc("snake_complete_stage",{p_food_count:foodCount});if(error)throw error;return Array.isArray(data)?data[0]:data;},
  async restartPreviousStage(){const {data,error}=await db.rpc("snake_restart_previous_stage");if(error)throw error;return Array.isArray(data)?data[0]:data;}
 };
+window.roscaTapTapApi = {
+ async startGame(){
+  const {data,error}=await db.rpc("start_tap_tap_game");
+  if(error)throw error;
+  if(!data)throw new Error("Tsy nahazo ID lalao avy amin'ny serveur.");
+  return data;
+ },
+ async finishGame(gameId,roundTimes){
+  const {data,error}=await db.rpc("finish_tap_tap_game",{p_game_id:gameId,p_round_times:roundTimes});
+  if(error)throw error;
+  return data;
+ }
+};
 
 const $ = (id) => document.getElementById(id);
 const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
