@@ -2,7 +2,9 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const canvas=$("snakeCanvas"); if(!canvas)return;
-const ctx=canvas.getContext("2d"), N=24, CELL=20;
+canvas.width=480;canvas.height=480;
+const N=24, CELL=20;
+let ctx=canvas.getContext("2d");
 let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;\nconst breakMusic=new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/snake-audio/BASTA_LION_Anaconda_debut_15s_esory.mp3");breakMusic.preload="auto";breakMusic.loop=false;breakMusic.volume=0.85;\nfunction stopBreakMusic(){breakMusic.pause();breakMusic.currentTime=0;}\nfunction playBreakMusic(){stopBreakMusic();breakMusic.play().catch(error=>{console.warn("Snake break music:",error?.message||error);status("🎵 Tsindrio PLAY raha tsy mandeha ho azy ny hira.");});}
 const target=()=>10+(stage-1)*5;
 const stageDuration=()=>60+(stage-1)*15;
@@ -14,8 +16,10 @@ function hud(){$("snakeStage").textContent=stage;$("snakeFoodCount").textContent
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));food=p;}
 function resetStage(){snake=[{x:7,y:12},{x:6,y:12},{x:5,y:12}];dir={x:1,y:0};nextDir={x:1,y:0};eaten=0;seconds=stageDuration();pending=0;placeFood();hud();draw();canvas.dataset.stage=String(stage);canvas.style.backgroundColor=boardColor();}
 function draw(){
- if(!ctx)return;
- ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx=canvas.getContext("2d");
+ if(!ctx){status("Tsy afaka mampiseho ny plateau amin’ity navigateur ity.");return;}
+ canvas.width=480;canvas.height=480;
+ ctx.clearRect(0,0,480,480);
  ctx.fillStyle=boardColor();ctx.fillRect(0,0,480,480);
  ctx.strokeStyle="#ffffff0c";for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(480,i*CELL);ctx.stroke();}
  ctx.fillStyle="#ffcf33";ctx.beginPath();ctx.arc(food.x*CELL+10,food.y*CELL+10,7,0,Math.PI*2);ctx.fill();
@@ -73,5 +77,5 @@ function showRestartWarning(){
 }
 $("snakeRestartBtn").addEventListener("click",showRestartWarning);
 resetStage();
-window.renderSnakeBoard=()=>requestAnimationFrame(draw);
+window.renderSnakeBoard=()=>{canvas.width=480;canvas.height=480;draw();requestAnimationFrame(draw);};
 })();
