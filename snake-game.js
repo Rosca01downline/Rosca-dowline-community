@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const canvas=$("snakeCanvas"); if(!canvas)return;
 const ctx=canvas.getContext("2d"), N=24, CELL=20;
-let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;
+let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;\nconst breakMusic=new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/snake-audio/BASTA_LION_Anaconda_debut_15s_esory.mp3");breakMusic.preload="auto";breakMusic.loop=false;breakMusic.volume=0.85;\nfunction stopBreakMusic(){breakMusic.pause();breakMusic.currentTime=0;}\nfunction playBreakMusic(){stopBreakMusic();breakMusic.play().catch(error=>{console.warn("Snake break music:",error?.message||error);status("🎵 Tsindrio PLAY raha tsy mandeha ho azy ny hira.");});}
 const target=()=>10+(stage-1)*5;
 const stageDuration=()=>60+(stage-1)*15;
 const fmt=n=>String(n).padStart(2,"0");
@@ -24,7 +24,7 @@ function fail(){stop();status("Tsy vita ny Stage "+stage+". Very ny "+pending.to
 async function complete(){stop();const completedStage=stage;status("Manamarina ny valisoa amin'ny serveur...");
 try{const result=await window.roscaSnakeApi.completeStage(eaten);const earned=Number(result?.reward_sc||0);$("snakeRewardNote").textContent="Voaray soa aman-tsara: +"+earned+" SC. Solde vaovao: "+Number(result?.new_balance_sc||0)+" SC.";status("🎉 Vita ny Stage "+completedStage+"! "+earned+" SC tafiditra ao amin'ny solde. Miandry 1 minitra vao manomboka ny stage manaraka.");}
 catch(error){$("snakeRewardNote").textContent="Tsy voaray ny valisoa: "+(error?.message||error);status("Tsy neken'ny serveur ny valisoa. "+(error?.message||error));return;}
-breakLeft=60;$("snakeStartBtn").disabled=true;clockTimer=setInterval(()=>{breakLeft--;status("🎉 Stage suivant dans "+breakLeft+" seconde(s)");if(breakLeft<=0){clearInterval(clockTimer);clockTimer=null;stage++;resetStage();status("Stage "+stage+" — vonona! Tsindrio PLAY.");$("snakeStartBtn").disabled=false;}},1000);
+breakLeft=60;$("snakeStartBtn").disabled=true;playBreakMusic();clockTimer=setInterval(()=>{breakLeft--;status("🎉 Stage suivant dans "+breakLeft+" seconde(s)");if(breakLeft<=0){clearInterval(clockTimer);clockTimer=null;stopBreakMusic();stage++;resetStage();status("Stage "+stage+" — vonona! Tsindrio PLAY.");$("snakeStartBtn").disabled=false;}},1000);
 }
 function step(){
  dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
@@ -33,7 +33,7 @@ function step(){
  if(head.x===food.x&&head.y===food.y){eaten++;pending+=.5;placeFood();hud();if(eaten>=target()){complete();return;}}
  else snake.pop();draw();
 }
-async function start(){if(running||clockTimer||starting)return;starting=true;$("snakeStartBtn").disabled=true;
+async function start(){if(running||clockTimer||starting)return;stopBreakMusic();starting=true;$("snakeStartBtn").disabled=true;
 try{const server=await window.roscaSnakeApi.startStage();stage=server.stage;serverStartedAt=new Date(server.startedAt).getTime();const elapsed=Math.max(0,Math.floor((Date.now()-serverStartedAt)/1000));if(elapsed>=stageDuration()){seconds=0;hud();starting=false;fail();return;}seconds=stageDuration()-elapsed;hud();}
 catch(error){starting=false;$("snakeStartBtn").disabled=false;status("Tsy afaka manomboka: "+(error?.message||error));return;}
 starting=false;running=true;paused=false;$("snakeStartBtn").disabled=true;$("snakePauseBtn").disabled=false;status("Stage "+stage+" — lanio ny sakafo "+target()+" ao anatin'ny fotoana sisa!");moveTimer=setInterval(step,Math.max(75,155-(stage-1)*1.2));clockTimer=setInterval(()=>{seconds=Math.max(0,stageDuration()-Math.floor((Date.now()-serverStartedAt)/1000));hud();if(seconds<=0)fail();},250);
