@@ -51,7 +51,7 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","profilePanel"].forEach(id=>show(id,false));
+  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","tapTapPanel","profilePanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
     const details=panel?.querySelector(":scope > details");
@@ -536,6 +536,15 @@ $("snakeGameCard").addEventListener("click",()=>{
 });
 $("closeSnakeGameBtn").addEventListener("click",()=>{
   if(currentProfile?.role==="admin") show("snakeGamePanel",false);
+  else closeMemberPage();
+});
+$("tapTapCard").addEventListener("click",()=>{
+  if(currentProfile?.role==="admin") show("tapTapPanel",true);
+  else openMemberPage("tapTapPanel");
+  $("tapTapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("closeTapTapBtn").addEventListener("click",()=>{
+  if(currentProfile?.role==="admin") show("tapTapPanel",false);
   else closeMemberPage();
 });
 $("challengeCard").addEventListener("click",async()=>{
