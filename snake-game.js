@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const canvas=$("snakeCanvas"); if(!canvas)return;
 const ctx=canvas.getContext("2d"), N=24, CELL=20;
-let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null;
+let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;
 const target=()=>10+(stage-1)*5;
 const fmt=n=>String(n).padStart(2,"0");
 function status(t){$("snakeStatus").textContent=t;}
@@ -18,8 +18,10 @@ function draw(){
 }
 function stop(){running=false;clearInterval(moveTimer);clearInterval(clockTimer);moveTimer=clockTimer=null;$("snakePauseBtn").disabled=true;$("snakeStartBtn").disabled=false;}
 function fail(){stop();status("Tsy vita ny Stage "+stage+". Very ny "+pending.toFixed(1)+" SC tao amin'ity stage ity. Averina amin'io stage io.");resetStage();}
-function complete(){stop();const earned=eaten*.5;status("🎉 Vita ny Stage "+stage+"! Valisoa "+earned.toFixed(1)+" SC no tokony ho azo. Miandry 1 minitra vao manomboka ny stage manaraka.");$("snakeRewardNote").textContent="SC mbola tsy tafiditra amin'ny solde: mila fanamarinana Supabase. Aza raisina ho crédit aloha.";
- breakLeft=60;$("snakeStartBtn").disabled=true;clockTimer=setInterval(()=>{breakLeft--;status("🎉 Stage suivant dans "+breakLeft+" seconde(s)");if(breakLeft<=0){clearInterval(clockTimer);clockTimer=null;stage++;resetStage();status("Stage "+stage+" — vonona! Tsindrio PLAY.");$("snakeStartBtn").disabled=false;}},1000);
+async function complete(){stop();const completedStage=stage;status("Manamarina ny valisoa amin'ny serveur...");
+try{const result=await window.roscaSnakeApi.completeStage(eaten);const earned=Number(result?.reward_sc||0);$("snakeRewardNote").textContent="Voaray soa aman-tsara: +"+earned+" SC. Solde vaovao: "+Number(result?.new_balance_sc||0)+" SC.";status("🎉 Vita ny Stage "+completedStage+"! "+earned+" SC tafiditra ao amin'ny solde. Miandry 1 minitra vao manomboka ny stage manaraka.");}
+catch(error){$("snakeRewardNote").textContent="Tsy voaray ny valisoa: "+(error?.message||error);status("Tsy neken'ny serveur ny valisoa. "+(error?.message||error));return;}
+breakLeft=60;$("snakeStartBtn").disabled=true;clockTimer=setInterval(()=>{breakLeft--;status("🎉 Stage suivant dans "+breakLeft+" seconde(s)");if(breakLeft<=0){clearInterval(clockTimer);clockTimer=null;stage++;resetStage();status("Stage "+stage+" — vonona! Tsindrio PLAY.");$("snakeStartBtn").disabled=false;}},1000);
 }
 function step(){
  dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
@@ -28,7 +30,11 @@ function step(){
  if(head.x===food.x&&head.y===food.y){eaten++;pending+=.5;placeFood();hud();if(eaten>=target()){complete();return;}}
  else snake.pop();draw();
 }
-function start(){if(running||clockTimer)return;running=true;paused=false;$("snakeStartBtn").disabled=true;$("snakePauseBtn").disabled=false;status("Stage "+stage+" — lanio ny sakafo "+target()+" ao anatin'ny 1 minitra!");moveTimer=setInterval(step,Math.max(75,155-(stage-1)*1.2));clockTimer=setInterval(()=>{seconds--;hud();if(seconds<=0)fail();},1000);}
+async function start(){if(running||clockTimer||starting)return;starting=true;$("snakeStartBtn").disabled=true;
+try{const server=await window.roscaSnakeApi.startStage();stage=server.stage;serverStartedAt=new Date(server.startedAt).getTime();const elapsed=Math.max(0,Math.floor((Date.now()-serverStartedAt)/1000));if(elapsed>=60){seconds=0;hud();starting=false;fail();return;}seconds=60-elapsed;hud();}
+catch(error){starting=false;$("snakeStartBtn").disabled=false;status("Tsy afaka manomboka: "+(error?.message||error));return;}
+starting=false;running=true;paused=false;$("snakeStartBtn").disabled=true;$("snakePauseBtn").disabled=false;status("Stage "+stage+" — lanio ny sakafo "+target()+" ao anatin'ny fotoana sisa!");moveTimer=setInterval(step,Math.max(75,155-(stage-1)*1.2));clockTimer=setInterval(()=>{seconds=Math.max(0,60-Math.floor((Date.now()-serverStartedAt)/1000));hud();if(seconds<=0)fail();},250);
+}
 function setDir(name){const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(!d||d.x===-dir.x&&d.y===-dir.y)return;nextDir=d;}
 document.addEventListener("keydown",e=>{if(!$("snakeGamePanel")||$("snakeGamePanel").classList.contains("hidden"))return;const k={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"}[e.key];if(k){e.preventDefault();setDir(k);}});
 document.querySelectorAll("[data-snake-dir]").forEach(b=>b.addEventListener("click",()=>setDir(b.dataset.snakeDir)));
