@@ -532,7 +532,7 @@ $("snakeGameCard").addEventListener("click",()=>{
   if(currentProfile?.role==="admin") show("snakeGamePanel",true);
   else openMemberPage("snakeGamePanel");
   $("snakeGamePanel").scrollIntoView({behavior:"smooth",block:"start"});
-  requestAnimationFrame(()=>window.renderSnakeBoard?.());
+  requestAnimationFrame(()=>{window.renderSnakeBoard?.();setTimeout(()=>window.renderSnakeBoard?.(),250);});
 });
 $("closeSnakeGameBtn").addEventListener("click",()=>{
   if(currentProfile?.role==="admin") show("snakeGamePanel",false);
