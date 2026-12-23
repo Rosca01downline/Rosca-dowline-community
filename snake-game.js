@@ -5,11 +5,12 @@ const canvas=$("snakeCanvas"); if(!canvas)return;
 const ctx=canvas.getContext("2d"), N=24, CELL=20;
 let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,seconds=60,pending=0,running=false,paused=false,breakLeft=0,moveTimer=null,clockTimer=null,serverStartedAt=null,starting=false;
 const target=()=>10+(stage-1)*5;
+const stageDuration=()=>60+(stage-1)*15;
 const fmt=n=>String(n).padStart(2,"0");
 function status(t){$("snakeStatus").textContent=t;}
 function hud(){$("snakeStage").textContent=stage;$("snakeFoodCount").textContent=eaten+" / "+target();$("snakeTimer").textContent=fmt(Math.floor(seconds/60))+":"+fmt(seconds%60);$("snakePendingSc").textContent=pending.toFixed(1);}
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));food=p;}
-function resetStage(){snake=[{x:7,y:12},{x:6,y:12},{x:5,y:12}];dir={x:1,y:0};nextDir={x:1,y:0};eaten=0;seconds=60;pending=0;placeFood();hud();draw();}
+function resetStage(){snake=[{x:7,y:12},{x:6,y:12},{x:5,y:12}];dir={x:1,y:0};nextDir={x:1,y:0};eaten=0;seconds=stageDuration();pending=0;placeFood();hud();draw();}
 function draw(){
  ctx.fillStyle="#102b24";ctx.fillRect(0,0,480,480);
  ctx.strokeStyle="#ffffff0c";for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(480,i*CELL);ctx.stroke();}
@@ -31,9 +32,9 @@ function step(){
  else snake.pop();draw();
 }
 async function start(){if(running||clockTimer||starting)return;starting=true;$("snakeStartBtn").disabled=true;
-try{const server=await window.roscaSnakeApi.startStage();stage=server.stage;serverStartedAt=new Date(server.startedAt).getTime();const elapsed=Math.max(0,Math.floor((Date.now()-serverStartedAt)/1000));if(elapsed>=60){seconds=0;hud();starting=false;fail();return;}seconds=60-elapsed;hud();}
+try{const server=await window.roscaSnakeApi.startStage();stage=server.stage;serverStartedAt=new Date(server.startedAt).getTime();const elapsed=Math.max(0,Math.floor((Date.now()-serverStartedAt)/1000));if(elapsed>=stageDuration()){seconds=0;hud();starting=false;fail();return;}seconds=stageDuration()-elapsed;hud();}
 catch(error){starting=false;$("snakeStartBtn").disabled=false;status("Tsy afaka manomboka: "+(error?.message||error));return;}
-starting=false;running=true;paused=false;$("snakeStartBtn").disabled=true;$("snakePauseBtn").disabled=false;status("Stage "+stage+" — lanio ny sakafo "+target()+" ao anatin'ny fotoana sisa!");moveTimer=setInterval(step,Math.max(75,155-(stage-1)*1.2));clockTimer=setInterval(()=>{seconds=Math.max(0,60-Math.floor((Date.now()-serverStartedAt)/1000));hud();if(seconds<=0)fail();},250);
+starting=false;running=true;paused=false;$("snakeStartBtn").disabled=true;$("snakePauseBtn").disabled=false;status("Stage "+stage+" — lanio ny sakafo "+target()+" ao anatin'ny fotoana sisa!");moveTimer=setInterval(step,Math.max(75,155-(stage-1)*1.2));clockTimer=setInterval(()=>{seconds=Math.max(0,stageDuration()-Math.floor((Date.now()-serverStartedAt)/1000));hud();if(seconds<=0)fail();},250);
 }
 function setDir(name){const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(!d||d.x===-dir.x&&d.y===-dir.y)return;nextDir=d;}
 document.addEventListener("keydown",e=>{if(!$("snakeGamePanel")||$("snakeGamePanel").classList.contains("hidden"))return;const k={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"}[e.key];if(k){e.preventDefault();setDir(k);}});
