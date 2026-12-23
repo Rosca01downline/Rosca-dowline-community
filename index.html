@@ -95,7 +95,7 @@
     </section>
     <div class="dashboard-feature-cards">
       <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
-      <button id="snakeGameCard" class="stat snake-game-card" type="button" aria-controls="snakeGamePanel" aria-label="Sokafy ny Snake Challenge"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>1 minitra isaky ny stage</small></button>
+      <button id="snakeGameCard" class="stat snake-game-card" type="button" aria-controls="snakeGamePanel" aria-label="Sokafy ny Snake Challenge"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>Miova loko isaky ny stage · fotoana mitombo 15s</small></button>
       <button id="challengeCard" class="stat challenge-card" type="button">
         <span>🏆 CHALLENGE MENSUEL</span>
         <strong>Challenge</strong>
@@ -115,7 +115,7 @@
       <div class="snake-board-wrap"><canvas id="snakeCanvas" width="480" height="480" aria-label="Terrain Snake Challenge"></canvas></div>
       <div class="snake-controls"><button type="button" data-snake-dir="up" aria-label="Miakatra">▲</button><div><button type="button" data-snake-dir="left" aria-label="Miankavia">◀</button><button type="button" data-snake-dir="down" aria-label="Midina">▼</button><button type="button" data-snake-dir="right" aria-label="Miankavanana">▶</button></div></div>
       <div class="snake-actions"><button id="snakeStartBtn" class="btn primary" type="button">▶ PLAY</button><button id="snakePauseBtn" class="btn secondary" type="button" disabled>⏸ PAUSE</button><button id="snakeRestartBtn" class="btn ghost" type="button">Avereno</button></div>
-      <p class="muted">Sakafo 10 no Stage 1, ary mitombo 5 isaky ny stage. 1 minitra ny stage. 0,5 SC isaky ny sakafo, fa tsy voamarina ho valisoa raha tsy vita ny stage manontolo.</p>
+      <p class="muted">Sakafo 10 no Stage 1, ary mitombo 5 isaky ny stage. Mitombo 15 segondra isaky ny stage ny fotoana. 0,5 SC isaky ny sakafo, fa tsy voamarina ho valisoa raha tsy vita ny stage manontolo.</p>
       <p id="snakeRewardNote" class="message" role="status">Ny crédit SC dia hifandray amin’ny fanamarinana azo antoka ao amin’ny Supabase.</p>
     </section>
     <section id="dailyTasksPanel" class="panel hidden">
@@ -682,6 +682,6 @@
 })();
 </script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
-<script src="snake-game.js?v=20261223-snake3"></script>
+<script src="snake-game.js?v=20261223-stage-colors1"></script>
 </body>
 </html>
