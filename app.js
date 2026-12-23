@@ -523,6 +523,15 @@ $("refreshBtn").addEventListener("click",loadMemberData);
 $("miningSoundBtn").addEventListener("click",toggleMiningSound);
 $("openPenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("penaltyPanel",true);$("penaltyPanel").scrollIntoView({behavior:"smooth",block:"start"});}else openMemberPage("penaltyPanel");});
 $("closePenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("penaltyPanel",false);else closeMemberPage();});
+$("snakeGameCard").addEventListener("click",()=>{
+  if(currentProfile?.role==="admin") show("snakeGamePanel",true);
+  else openMemberPage("snakeGamePanel");
+  $("snakeGamePanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("closeSnakeGameBtn").addEventListener("click",()=>{
+  if(currentProfile?.role==="admin") show("snakeGamePanel",false);
+  else closeMemberPage();
+});
 $("challengeCard").addEventListener("click",async()=>{
   if(currentProfile?.role==="admin")show("challengePanel",true);else openMemberPage("challengePanel");
   await loadChallengeData();
