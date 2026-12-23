@@ -96,6 +96,7 @@
     <div class="dashboard-feature-cards">
       <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
       <button id="snakeGameCard" class="stat snake-game-card" type="button" aria-controls="snakeGamePanel" aria-label="Sokafy ny Snake Challenge"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>Miova loko isaky ny stage · fotoana mitombo 15s</small></button>
+      <button id="tapTapCard" class="stat tap-tap-card" type="button"><span>⚡ TAP TAP — DÉFI RÉFLEXE</span><strong>Hanomboka lalao</strong><small>Fitsapana hafainganam-pihetsika · 5 manches</small></button>
       <button id="challengeCard" class="stat challenge-card" type="button">
         <span>🏆 CHALLENGE MENSUEL</span>
         <strong>Challenge</strong>
@@ -117,6 +118,15 @@
       <div class="snake-actions"><button id="snakeStartBtn" class="btn primary" type="button">▶ PLAY</button><button id="snakePauseBtn" class="btn secondary" type="button" disabled>⏸ PAUSE</button><button id="snakeRestartBtn" class="btn ghost" type="button">Avereno</button></div>
       <p class="muted">Sakafo 10 no Stage 1, ary mitombo 5 isaky ny stage. Mitombo 15 segondra isaky ny stage ny fotoana. 0,5 SC isaky ny sakafo, fa tsy voamarina ho valisoa raha tsy vita ny stage manontolo.</p>
       <p id="snakeRewardNote" class="message" role="status">Ny crédit SC dia hifandray amin’ny fanamarinana azo antoka ao amin’ny Supabase.</p>
+    </section>
+    <section id="tapTapPanel" class="panel tap-tap-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚡ TAP TAP — DÉFI RÉFLEXE</h2></div><button id="closeTapTapBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <p class="muted">Tsindrio ny PLAY, dia miandrasa mandra-pivadika maitso ilay faritra. Rehefa maitso izy vao kitihina haingana!</p>
+      <div class="tap-tap-stats"><div><small>MANCHE</small><strong id="tapTapRound">0 / 5</strong></div><div><small>FOTOANA FARANY</small><strong id="tapTapLast">—</strong></div><div><small>MEILLEUR TEMPS</small><strong id="tapTapBest">—</strong></div></div>
+      <button id="tapTapTarget" class="tap-tap-target tap-tap-idle" type="button">▶ PLAY</button>
+      <p id="tapTapStatus" class="snake-status" role="status">Tsindrio PLAY hanombohana.</p>
+      <div class="snake-actions"><button id="tapTapStartBtn" class="btn primary" type="button">▶ PLAY</button><button id="tapTapResetBtn" class="btn ghost" type="button">Avereno</button></div>
+      <p class="muted">Manana manches 5 ianao. Raha mikitika alohan'ny hiovan'ny loko ho maitso dia diso départ ka miverina amin'ny voalohany.</p>
     </section>
     <section id="dailyTasksPanel" class="panel hidden">
       <div class="daily-tasks-page-toolbar"><button id="closeDailyTasksPageBtn" class="btn ghost" type="button">← Hidio / Hiverina amin’ny tableau de bord</button></div>
@@ -683,5 +693,6 @@
 </script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
 <script src="snake-game.js?v=20261223-syntax-fix4"></script>
+<script src="tap-tap.js?v=20261223-taptap1"></script>
 </body>
 </html>
