@@ -95,6 +95,7 @@
     </section>
     <div class="dashboard-feature-cards">
       <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
+      <button id="snakeGameCard" class="stat snake-game-card" type="button" aria-controls="snakeGamePanel" aria-label="Sokafy ny Snake Challenge"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>1 minitra isaky ny stage</small></button>
       <button id="challengeCard" class="stat challenge-card" type="button">
         <span>🏆 CHALLENGE MENSUEL</span>
         <strong>Challenge</strong>
@@ -107,6 +108,11 @@
         <small>Mifandefa hafatra mivantana ny mpikambana rehetra</small>
       </button>
     </div>
+    <section id="snakeGamePanel" class="panel snake-game-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🐍 SNAKE CHALLENGE</h2></div><button id="closeSnakeGameBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <p class="muted">Eto no hisokatra ny Snake Challenge. Stage 1 no iaingana ary mitohy tsy misy farany: mitombo 5 ny sakafo takiana isaky ny stage, 1 minitra ny stage, ary 0,5 SC isaky ny sakafo rehefa vita ny stage.</p>
+      <p class="message" role="status">Eo am-panomanana ny lalao sy ny rafitra fandoavana SC azo antoka.</p>
+    </section>
     <section id="dailyTasksPanel" class="panel hidden">
       <div class="daily-tasks-page-toolbar"><button id="closeDailyTasksPageBtn" class="btn ghost" type="button">← Hidio / Hiverina amin’ny tableau de bord</button></div>
       <p id="dailyTasksMsg" class="message" role="status"></p>
