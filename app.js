@@ -538,10 +538,20 @@ $("closeSnakeGameBtn").addEventListener("click",()=>{
   if(currentProfile?.role==="admin") show("snakeGamePanel",false);
   else closeMemberPage();
 });
-$("tapTapCard").addEventListener("click",()=>{
-  if(currentProfile?.role==="admin") show("tapTapPanel",true);
-  else openMemberPage("tapTapPanel");
-  $("tapTapPanel").scrollIntoView({behavior:"smooth",block:"start"});
+$("tapTapCard").addEventListener("click",(event)=>{
+  event.preventDefault();
+  const panel=$("tapTapPanel");
+  if(!panel){console.error("TAP TAP panel tsy hita.");return;}
+  panel.classList.remove("hidden");
+  if(currentProfile?.role!=="admin"){
+    const opened=openMemberPage("tapTapPanel");
+    if(!opened){
+      document.querySelectorAll("#appView > *").forEach(el=>{if(el!==panel)el.classList.add("member-page-away");});
+      $("appView")?.classList.add("member-page-open");
+    }
+  }
+  panel.classList.remove("hidden");
+  requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
 });
 $("closeTapTapBtn").addEventListener("click",()=>{
   if(currentProfile?.role==="admin") show("tapTapPanel",false);
