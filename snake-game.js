@@ -7,12 +7,12 @@ let snake=[],food={x:12,y:12},dir={x:1,y:0},nextDir={x:1,y:0},stage=1,eaten=0,se
 const target=()=>10+(stage-1)*5;
 const stageDuration=()=>60+(stage-1)*15;
 const fmt=n=>String(n).padStart(2,"0");
-const stageBoardColors=["#172b4d","#40234f","#512b35","#174052","#49304f","#50321f","#263b55","#4b293e","#26334d","#50303a"];
+const stageBoardColors=["#123b70","#7136a8","#a83245","#087e8b","#9a4d12","#315b2b","#174f62","#873b68","#59419b","#8a5720"];
 const boardColor=()=>stageBoardColors[(stage-1)%stageBoardColors.length];
 function status(t){$("snakeStatus").textContent=t;}
 function hud(){$("snakeStage").textContent=stage;$("snakeFoodCount").textContent=eaten+" / "+target();$("snakeTimer").textContent=fmt(Math.floor(seconds/60))+":"+fmt(seconds%60);$("snakePendingSc").textContent=pending.toFixed(1);}
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));food=p;}
-function resetStage(){snake=[{x:7,y:12},{x:6,y:12},{x:5,y:12}];dir={x:1,y:0};nextDir={x:1,y:0};eaten=0;seconds=stageDuration();pending=0;placeFood();hud();draw();}
+function resetStage(){snake=[{x:7,y:12},{x:6,y:12},{x:5,y:12}];dir={x:1,y:0};nextDir={x:1,y:0};eaten=0;seconds=stageDuration();pending=0;placeFood();hud();draw();canvas.dataset.stage=String(stage);canvas.style.backgroundColor=boardColor();}
 function draw(){
  ctx.fillStyle=boardColor();ctx.fillRect(0,0,480,480);
  ctx.strokeStyle="#ffffff0c";for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(480,i*CELL);ctx.stroke();}
