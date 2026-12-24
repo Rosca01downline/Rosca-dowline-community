@@ -541,7 +541,7 @@ document.addEventListener("click",e=>{
   $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
 const fanorinaHelpToggle=$("fanorinaHelpToggle"),fanorinaHelpPanel=$("fanorinaHelpPanel");if(fanorinaHelpToggle&&fanorinaHelpPanel){fanorinaHelpToggle.addEventListener("click",()=>{const opening=fanorinaHelpPanel.classList.contains("hidden");fanorinaHelpPanel.classList.toggle("hidden",!opening);fanorinaHelpToggle.setAttribute("aria-expanded",String(opening));fanorinaHelpToggle.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";});}
-$("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
+$("fanorinaClose").addEventListener("click",()=>{if(typeof closeMemberPage==="function")closeMemberPage();else $("fanorinaPanel").classList.add("hidden");});
 $("fanorinaReset").hidden=true;
 $("fanorinaPass").hidden=true;
 $("fanorinaBoard").closest(".fanorina-board-wrap")?.classList.remove("fanorina-online-active");
