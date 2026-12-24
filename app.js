@@ -543,6 +543,7 @@ $("miningSoundBtn").addEventListener("click",toggleMiningSound);
 $("openPenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("penaltyPanel",true);$("penaltyPanel").scrollIntoView({behavior:"smooth",block:"start"});}else openMemberPage("penaltyPanel");});
 $("closePenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("penaltyPanel",false);else closeMemberPage();});
 
+$("rescueCloseBtn")?.addEventListener("click",()=>{if(currentProfile?.role==="admin")show("rescuePanel",false);else closeMemberPage();});
 $("rescueHeroCard").addEventListener("click",()=>{
   const panel=$("rescuePanel");if(!panel)return;
   panel.classList.remove("hidden");
