@@ -10,7 +10,7 @@ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#142b49");g.addColorStop(1,"#263c3d");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){rect(i*150+25,120,90,200,"#34495e");rect(i*150+45,145,14,22,"#f4c66a");rect(i*150+75,145,14,22,"#f4c66a")}
 rect(0,350,W,70,"#263238");for(let i=0;i<18;i++)rect(i*55,350,28,5,"#e0b85a");
-hostages.forEach((h,i)=>{if(h.saved)return;
+hostages.forEach((h,i)=>{if(h.saved){ctx.save();ctx.globalAlpha=.95;ctx.fillStyle="#f2c6a0";ctx.beginPath();ctx.arc(h.x,h.y-42,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#27384a";ctx.beginPath();ctx.arc(h.x,h.y-47,12,Math.PI,Math.PI*2);ctx.fill();rect(h.x-11,h.y-29,22,30,i===0?"#f4c542":"#f28b45");rect(h.x-10,h.y+1,8,17,"#243c5a");rect(h.x+2,h.y+1,8,17,"#243c5a");rect(h.x-19,h.y-22,9,5,"#f2c6a0");rect(h.x+10,h.y-22,9,5,"#f2c6a0");ctx.restore();return;}
 ctx.save();
 ctx.globalAlpha=.28;ctx.fillStyle="#ffdf70";ctx.beginPath();ctx.arc(h.x,h.y-12,37,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
 ctx.strokeStyle="#ffe082";ctx.lineWidth=4;ctx.beginPath();ctx.arc(h.x,h.y-12,29,0,Math.PI*2);ctx.stroke();
@@ -31,7 +31,7 @@ function finish(){running=false;cancelAnimationFrame(raf);status("Vita ny missio
 function update(t){if(!running)return;const dt=Math.min((t-last)/16.67,2);last=t;let dir=(keys.has("ArrowRight")||keys.has("d")?1:0)-(keys.has("ArrowLeft")||keys.has("a")?1:0);player.x=Math.max(18,Math.min(W-25,player.x+dir*3.1*dt));if(dir)player.face=dir;if((keys.has(" ")||keys.has("ArrowUp")||keys.has("w"))&&player.y>=350)player.vy=-10;
 player.vy+=.48*dt;player.y=Math.min(350,player.y+player.vy*dt);if(player.y>=350)player.vy=0;
 enemy.forEach(e=>{if(e.hp<=0)return;if(Math.abs(e.x-player.x)<34&&Math.abs(e.y-player.y)<38){player.hp=Math.max(0,player.hp-.13*dt);$("rescueHealth").textContent=Math.round(player.hp)+"%"}});
-hostages.forEach(h=>{if(!h.saved&&Math.abs(h.x-player.x)<28){h.saved=true;rescued++;$("rescueCount").textContent=rescued+" / 2";status("Voavonjy ny olona iray! Ento any amin'ny faritra maitso izy ireo.")}});
+hostages.forEach((h,i)=>{if(h.saved){const behind=player.face>=0?-1:1;const target=player.x+behind*(42+i*27);const dx=target-h.x;h.x+=Math.sign(dx)*Math.min(Math.abs(dx),4.2*dt);h.y+=Math.sign(player.y-h.y)*Math.min(Math.abs(player.y-h.y),3.5*dt);return;}if(Math.abs(h.x-player.x)<28){h.saved=true;rescued++;$("rescueCount").textContent=rescued+" / 2";status("Voavonjy! Manaraka anao ao aorianao ilay olona. Ento any amin'ny faritra maitso izy.")}});
 if(keys.has("j")||keys.has("J")){const e=enemy.find(e=>e.hp>0&&Math.abs(e.x-player.x)<65);if(e){e.hp=0;keys.delete("j");keys.delete("J")}}
 if(player.hp<=0){running=false;status("Resy ianao. Tsindrio AVERENO hanandrana indray.");$("rescueStartBtn").textContent="▶ AVERENO"}
 if(rescued===2&&player.x>790)finish();draw();if(running)raf=requestAnimationFrame(update)}
