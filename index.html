@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261224-gamespage1">
+  <link rel="stylesheet" href="styles.css?v=20261224-gamesicons1">
   <style>
     #dollarRain{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
     #dollarRain .ariary-note{position:absolute;top:-45vh;width:clamp(360px,68vw,600px);height:auto;max-width:none;filter:drop-shadow(0 12px 18px #0007);transform:translateX(-50%);animation:ariary-fall 15s cubic-bezier(.35,.05,.65,.95) forwards}
@@ -98,12 +98,12 @@
     <section id="gamesView" class="panel games-view hidden">
       <div class="section-head"><div><span class="eyebrow">DIVERTISSEMENT</span><h2>🎮 ESPACE JEUX</h2></div><button id="closeGamesViewBtn" class="btn ghost small" type="button">← Retour</button></div>
       <p class="muted">Safidio ny lalao tianao hatomboka.</p>
-      <div class="games-launch-grid">
-        <button id="ludoGameCard" class="stat ludo-game-card" type="button"><span>🎲 LUDO</span><strong>Hanomboka lalao</strong><small>Lalao ONLINE sy BOT · Chat communautaire</small></button>
-        <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
-        <button id="snakeGameCard" class="stat snake-game-card" type="button"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>Miova loko isaky ny stage · fotoana mitombo 15s</small></button>
-        <button id="rescueHeroCard" class="stat rescue-hero-card" type="button"><span>🦸 ROSCA HERO</span><strong>MISSION SAUVETAGE</strong><small>Vonjeo ireo takalon'aina · Solo sy Équipe</small></button>
-        <button id="tapTapCard" class="stat tap-tap-card" type="button"><span>⚡ TAP TAP — DÉFI RÉFLEXE</span><strong>Hanomboka lalao</strong><small>Fitsapana hafainganam-pihetsika · 5 manches</small></button>
+      <div class="games-launch-grid" aria-label="Choisir un jeu">
+        <button id="ludoGameCard" class="game-icon-card" type="button" aria-label="Ludo"><img src="icons/game-ludo.svg?v=1" alt="Ludo"/></button>
+        <button id="fanorinaCard" class="game-icon-card" type="button" aria-controls="fanorinaPanel" aria-label="Fanorina Fito"><img src="icons/game-fanorina.svg?v=1" alt="Fanorina Fito"/><span id="fanorinaCardBalance" class="ludo-header-balance" hidden>Solde : — SC</span></button>
+        <button id="snakeGameCard" class="game-icon-card" type="button" aria-label="Snake Challenge"><img src="icons/game-snake.svg?v=1" alt="Snake Challenge"/></button>
+        <button id="rescueHeroCard" class="game-icon-card" type="button" aria-label="ROSCA Hero"><img src="icons/game-hero.svg?v=1" alt="ROSCA Hero"/></button>
+        <button id="tapTapCard" class="game-icon-card" type="button" aria-label="Tap Tap"><img src="icons/game-taptap.svg?v=1" alt="Tap Tap"/></button>
       </div>
       <div id="gamesPagePanels"></div>
     </section>
@@ -732,7 +732,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261224-gamespage1";
+      app.src="app.js?v=20261224-gamesicons1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
@@ -761,7 +761,7 @@
 })();
 </script>
 <script src="rescue-game.js?v=20261224-rescue19"></script>
-<script src="fanorina-fito.js?v=20261224-gamespage1"></script>
+<script src="fanorina-fito.js?v=20261224-gamesicons1"></script>
 <script src="snake-game.js?v=20261224-help1"></script>
 <script src="tap-tap.js?v=20261224-help1"></script>
 </body>
