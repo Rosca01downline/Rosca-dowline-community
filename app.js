@@ -105,6 +105,7 @@ function openMemberPage(targetId, innerId=null){
   if(!target) return false;
   const root=memberTopLevel(target);
   if(!root) return false;
+  if(root.id==="gamesView") root.classList.add("games-page-game-open");
   document.querySelectorAll("#appView ."+memberPageAwayClass).forEach(el=>el.classList.remove(memberPageAwayClass));
   document.querySelectorAll("#appView > *").forEach(el=>{if(el!==root)el.classList.add(memberPageAwayClass);});
   if(innerId){
