@@ -24,6 +24,14 @@ window.roscaTapTapApi = {
 };
 
 const $ = (id) => document.getElementById(id);
+(function mountGamesPage(){
+  const host=$("gamesPagePanels");
+  if(!host)return;
+  ["ludoSocialPanel","fanorinaPanel","snakeGamePanel","rescuePanel","tapTapPanel"].forEach(id=>{
+    const panel=$(id);
+    if(panel)host.appendChild(panel);
+  });
+})();
 const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
 const msg = (id, text, error=false) => { $(id).textContent=text; $(id).classList.toggle("error",error); };
 // Ludo help: delegated click handling, reliable even when the accordion is opened/closed.
@@ -68,6 +76,7 @@ function memberTopLevel(node){
   return el && el.parentElement?.id==="appView" ? el : null;
 }
 function closeMemberPage(){
+  $("gamesView")?.classList.remove("games-page-game-open");
   if(currentProfile?.role==="admin") return;
   // Afeno aloha ilay pejy nosokafana mba hiverenan’ny dashboard tanteraka.
   const pageToClose=activeMemberPage;
@@ -4266,6 +4275,43 @@ db.auth.onAuthStateChange((event,session)=>{
     msg("authMsg","Ampidiro ny teny miafina vaovao.");
   }
   if(event==="SIGNED_OUT"){show("appView",false);show("authView",true);show("logoutBtn",false);}
+});
+const openGamesViewBtn=$("openGamesViewBtn"),closeGamesViewBtn=$("closeGamesViewBtn"),gamesView=$("gamesView");
+if(openGamesViewBtn&&closeGamesViewBtn&&gamesView){
+  openGamesViewBtn.addEventListener("click",()=>{
+    gamesView.classList.remove("hidden");
+    $("appView").classList.add("games-view-active");
+    window.scrollTo({top:0,behavior:"instant"});
+  });
+  closeGamesViewBtn.addEventListener("click",()=>{
+    $("appView").classList.remove("games-view-active","games-page-game-open","member-page-open");
+    document.querySelectorAll("#appView .member-page-away").forEach(el=>el.classList.remove("member-page-away"));
+    gamesView.classList.add("hidden");
+    window.scrollTo({top:0,behavior:"instant"});
+  });
+}
+$("ludoGameCard")?.addEventListener("click",()=>{
+  const panel=$("ludoSocialPanel");
+  if(!panel)return;
+  panel.classList.remove("hidden");
+  const details=panel.querySelector(":scope > details");
+  if(details)details.open=true;
+  if(currentProfile?.role!=="admin")openMemberPage("ludoSocialPanel");
+  else gamesView?.classList.add("games-page-game-open");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("closeLudoGameBtn")?.addEventListener("click",()=>{
+  if(currentProfile?.role==="admin"){
+    $("ludoSocialPanel")?.classList.add("hidden");
+    $("ludoSocialPanel")?.querySelector(":scope > details")?.removeAttribute("open");
+    gamesView?.classList.remove("games-page-game-open");
+  }else closeMemberPage();
+});
+document.addEventListener("click",event=>{
+  const card=event.target.closest("#fanorinaCard,#snakeGameCard,#rescueHeroCard,#tapTapCard");
+  if(card&&gamesView?.classList.contains("games-view-active"))gamesView.classList.add("games-page-game-open");
+  const close=event.target.closest("#fanorinaClose,#closeSnakeGameBtn,#rescueCloseBtn,#closeTapTapBtn");
+  if(close&&currentProfile?.role==="admin")gamesView?.classList.remove("games-page-game-open");
 });
 const openMoneyMachineBtn=$("openMoneyMachineBtn"),closeMoneyMachineBtn=$("closeMoneyMachineBtn"),moneyMachineView=$("moneyMachineView");
 if(openMoneyMachineBtn&&closeMoneyMachineBtn&&moneyMachineView){
