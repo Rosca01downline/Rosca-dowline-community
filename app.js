@@ -1348,6 +1348,7 @@ $("ludoStopBtn").addEventListener("click",async()=>{
   await loadLudoChat();
   msg("ludoSocialMsg","Niala tamin'ny room "+String(stoppedRoom||"").slice(0,8)+". Tsy voafafa ny tantara na ny solde SC.");
 });
+const ludoHelpToggle=$("ludoHelpToggle"),ludoHelpPanel=$("ludoHelpPanel");if(ludoHelpToggle&&ludoHelpPanel){ludoHelpToggle.addEventListener("click",()=>{const opening=ludoHelpPanel.classList.contains("hidden");ludoHelpPanel.classList.toggle("hidden",!opening);ludoHelpToggle.setAttribute("aria-expanded",String(opening));ludoHelpToggle.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";});}
 $("ludoRollBtn").addEventListener("click",rollLudoDice);
 $("ludoPauseBtn")?.addEventListener("click",()=>setLudoParticipationStatus("paused"));
 $("ludoPlayBtn")?.addEventListener("click",()=>setLudoParticipationStatus("active"));
