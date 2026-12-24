@@ -155,7 +155,16 @@
       <p id="rescueResult" class="message hidden">Mission vita!</p><p class="muted">Fanaraha-maso: ◀ ▶ mandeha · ▲ mitsambikina · ⚔️ miady. Mila mamonjy olona 2 ianao ary mitondra azy ireo any amin'ny faritra maitso.</p>
     </section>
     <section id="tapTapPanel" class="panel tap-tap-panel hidden">
-      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚡ TAP TAP — DÉFI RÉFLEXE</h2></div><button id="closeTapTapBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚡ TAP TAP — DÉFI RÉFLEXE</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="tapTapHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="closeTapTapBtn" class="btn ghost small" type="button">Hidio</button></div></div>
+      <div id="tapTapHelpPanel" class="hidden" style="margin:10px 0 14px;padding:14px;border:2px solid #d69e00;border-radius:12px;background:#ffeb3b;color:#202020;max-height:48vh;overflow-y:auto;line-height:1.6;color-scheme:light"><style>#tapTapHelpPanel,#tapTapHelpPanel p,#tapTapHelpPanel li,#tapTapHelpPanel h3,#tapTapHelpPanel b{color:#202020!important}#tapTapHelpPanel h3{margin:12px 0 5px;color:#5a3b00!important}#tapTapHelpPanel p{margin:6px 0}#tapTapHelpPanel ul{padding-left:22px}</style>
+        <h3>🎯 TANJON’NY LALAO</h3><p>TAP TAP dia lalao fitsapana ny hafainganam-pihetsika sy ny fifantohana. Miandry ny faritra hiova ho maitso ianao, dia mikitika azy haingana araka izay tratra.</p>
+        <h3>🎮 FOMBA FILALAO</h3><ul><li>Tsindrio PLAY hanombohana sy hampifandraisana ny lalao amin’ny serveur.</li><li>Miandrasa: miseho ny soratra MIANDRY… ary miovaova tsy ampoizina ny fotoana fiandrasana.</li><li>Rehefa lasa maitso ilay bokotra ary miseho ny KITIHINA!, dia tsindrio haingana ilay faritra.</li><li>Rehefa voaray ny valin’ny manche iray dia miandry kely ianao, dia manomboka ho azy ny manche manaraka.</li><li>Manana manches 5 misesy ianao. Rehefa vita ny fahadimy dia alefa any amin’ny serveur ny fotoana rehetra mba hikajiana ny valisoa.</li></ul>
+        <h3>⏱ FOTOANA FAMALIANA</h3><p>Refesina amin’ny millisecondes (ms) ny elanelan’ny fotoana manomboka amin’ny fisehoan’ny loko maitso ka hatramin’ny fikitihanao. Arakaraka ny maha-kely ny ms no maha-haingana ny réaction-nao. Aseho ny fotoana farany sy ny meilleur temps (fotoana haingana indrindra).</p>
+        <h3>⚠️ AZA KITIHINA ALOHAN’NY MAITSO</h3><p>Raha mikitika ianao mbola eo amin’ny MIANDRY… dia diso départ. Tapitra ilay andrana ary miverina amin’ny voalohany ianao. Tsy misy SC alaina noho izany.</p>
+        <h3>💰 VALISOA SC</h3><p>Rehefa vita ny manches 5 dia alefa any amin’ny serveur ny valin’ny manches rehetra. Ny serveur no manamarina sy mikajy ny valisoa, ary raha ekena dia ampidirina ao amin’ny solde SC. Hita eo amin’ny hafatra farany ny valisoa isaky ny manche, ny fitambarany ary ny solde vaovao. Raha misy erreur amin’ny fitahirizana dia aza averina alefa ilay valiny; mifandraisa amin’ny admin.</p>
+        <h3>🔄 AVERENO</h3><p>Ny bokotra Avereno dia mamerina ny lalao rehefa vita na najanona ny andrana. Tsy azo averina eo am-pilalaovana na eo am-pitehirizana ny valiny.</p>
+        <p><b>Soso-kevitra:</b> mifantoha amin’ny loko, aza maika mikitika raha mbola tsy maitso, ary ampiasao ny rantsantanana iray ihany mba hahazoana réaction haingana sy marina.</p>
+      </div>
       <p class="muted">Tsindrio ny PLAY, dia miandrasa mandra-pivadika maitso ilay faritra. Rehefa maitso izy vao kitihina haingana!</p>
       <div class="tap-tap-stats"><div><small>MANCHE</small><strong id="tapTapRound">0 / 5</strong></div><div><small>FOTOANA FARANY</small><strong id="tapTapLast">—</strong></div><div><small>MEILLEUR TEMPS</small><strong id="tapTapBest">—</strong></div></div>
       <button id="tapTapTarget" class="tap-tap-target tap-tap-idle" type="button">▶ PLAY</button>
@@ -729,6 +738,6 @@
 <script src="rescue-game.js?v=20261224-rescue19"></script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
 <script src="snake-game.js?v=20261224-help1"></script>
-<script src="tap-tap.js?v=20261223-taptap-sc1"></script>
+<script src="tap-tap.js?v=20261224-help1"></script>
 </body>
 </html>
