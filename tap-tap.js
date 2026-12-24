@@ -2,6 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const target=$("tapTapTarget"); if(!target)return;
+const helpToggle=$("tapTapHelpToggle"),helpPanel=$("tapTapHelpPanel");if(helpToggle&&helpPanel){helpToggle.addEventListener("click",()=>{const opening=helpPanel.classList.contains("hidden");helpPanel.classList.toggle("hidden",!opening);helpToggle.setAttribute("aria-expanded",String(opening));helpToggle.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";});}
 let round=0,best=null,last=null,state="idle",startedAt=0,timeout=null,results=[],previousWaitSeconds=0,gameId=null;
 const fmt=n=>Math.round(n)+" ms";
 function render(){$("tapTapRound").textContent=round+" / 5";$("tapTapLast").textContent=last===null?"—":fmt(last);$("tapTapBest").textContent=best===null?"—":fmt(best);}
