@@ -1093,3 +1093,20 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .rescue-board canvas{display:block;width:100%;height:auto;touch-action:none}
 .rescue-controls button{width:58px;height:48px;border:0;border-radius:11px;background:#173f5f;color:white;font-size:21px;font-weight:900;touch-action:none}
 .rescue-controls button:last-child{background:#a83232}
+
+
+/* Machine d'argent: one expandable entry for all financial summary cards. */
+.money-machine-accordion{margin:0 0 18px;border:2px solid #d6a329;border-radius:16px;overflow:hidden;background:#fff}
+.money-machine-toggle{display:flex;align-items:center;gap:13px;min-height:76px;padding:14px 17px;cursor:pointer;list-style:none;background:linear-gradient(115deg,#102a43,#1d4e89);color:#fff}
+.money-machine-toggle::-webkit-details-marker{display:none}
+.money-machine-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:#facc15;color:#172554;font-size:25px}
+.money-machine-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.money-machine-copy strong{font-size:15px;letter-spacing:.07em}
+.money-machine-copy small{font-size:11px;color:#dbeafe}
+.money-machine-arrow{margin-left:auto;font-size:25px;line-height:1;color:#facc15}
+.money-machine-accordion[open]>.money-machine-toggle{border-bottom:1px solid #d6a329}
+.money-machine-accordion[open]>.money-machine-toggle .money-machine-arrow{transform:rotate(45deg)}
+.money-machine-content{padding:14px}
+.money-machine-content .stats{margin-bottom:12px}
+.money-machine-content .stats:last-child{margin-bottom:0}
+@media(max-width:560px){.money-machine-content{padding:10px}.money-machine-toggle{min-height:70px;padding:12px}.money-machine-copy strong{font-size:14px}}
