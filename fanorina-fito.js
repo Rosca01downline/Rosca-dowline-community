@@ -539,6 +539,7 @@ document.addEventListener("click",e=>{
   if(!fanorinaOnline)status("Mba hilalaovana dia mamoròna room na midira room. Miandrasa mpilalao hafa.");
   $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
+const fanorinaHelpToggle=$("fanorinaHelpToggle"),fanorinaHelpPanel=$("fanorinaHelpPanel");if(fanorinaHelpToggle&&fanorinaHelpPanel){fanorinaHelpToggle.addEventListener("click",()=>{const opening=fanorinaHelpPanel.classList.contains("hidden");fanorinaHelpPanel.classList.toggle("hidden",!opening);fanorinaHelpToggle.setAttribute("aria-expanded",String(opening));fanorinaHelpToggle.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";});}
 $("fanorinaClose").addEventListener("click",()=>$("fanorinaPanel").classList.add("hidden"));
 $("fanorinaReset").hidden=true;
 $("fanorinaPass").hidden=true;
