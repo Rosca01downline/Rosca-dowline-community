@@ -10,7 +10,19 @@ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#142b49");g.addColorStop(1,"#263c3d");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){rect(i*150+25,120,90,200,"#34495e");rect(i*150+45,145,14,22,"#f4c66a");rect(i*150+75,145,14,22,"#f4c66a")}
 rect(0,350,W,70,"#263238");for(let i=0;i<18;i++)rect(i*55,350,28,5,"#e0b85a");
-hostages.forEach(h=>{if(h.saved)return;ctx.fillStyle="#f5d7b5";ctx.beginPath();ctx.arc(h.x,h.y-29,10,0,7);ctx.fill();rect(h.x-8,h.y-18,16,27,"#f4c542");rect(h.x-13,h.y+4,9,14,"#243c5a");rect(h.x+4,h.y+4,9,14,"#243c5a")});
+hostages.forEach((h,i)=>{if(h.saved)return;
+ctx.save();
+ctx.globalAlpha=.28;ctx.fillStyle="#ffdf70";ctx.beginPath();ctx.arc(h.x,h.y-12,37,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ctx.strokeStyle="#ffe082";ctx.lineWidth=4;ctx.beginPath();ctx.arc(h.x,h.y-12,29,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(h.x-48,h.y-91,96,27,8);ctx.fill();ctx.fillStyle="#9b2424";ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillText("VONJEOY!",h.x,h.y-72);
+ctx.fillStyle="#f2c6a0";ctx.beginPath();ctx.arc(h.x,h.y-42,15,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#27384a";ctx.beginPath();ctx.arc(h.x,h.y-47,15,Math.PI,Math.PI*2);ctx.fill();
+rect(h.x-13,h.y-27,26,34,i===0?"#f4c542":"#f28b45");
+rect(h.x-12,h.y+7,9,18,"#243c5a");rect(h.x+3,h.y+7,9,18,"#243c5a");
+rect(h.x-25,h.y-22,12,5,"#f2c6a0");rect(h.x+13,h.y-22,12,5,"#f2c6a0");
+ctx.strokeStyle="#e8d5c4";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(h.x-13,h.y-18);ctx.lineTo(h.x+13,h.y-18);ctx.stroke();
+ctx.restore();
+});
 enemy.forEach(e=>{if(e.hp<=0)return;ctx.fillStyle="#f0c4a2";ctx.beginPath();ctx.arc(e.x,e.y-29,11,0,7);ctx.fill();rect(e.x-12,e.y-18,24,30,"#b33b35");rect(e.x-13,e.y+10,10,14,"#202b39");rect(e.x+3,e.y+10,10,14,"#202b39");rect(e.x-18,e.y-12,36,5,"#202b39")});
 ctx.fillStyle="#f0c9a5";ctx.beginPath();ctx.arc(player.x,player.y-31,12,0,7);ctx.fill();rect(player.x-13,player.y-19,26,32,"#20a4a0");rect(player.x-14,player.y+12,11,18,"#e8edf2");rect(player.x+3,player.y+12,11,18,"#e8edf2");rect(player.x+player.face*7,player.y-12,player.face*23,7,"#e8edf2");
 rect(815,335,65,15,"#27ae60");ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.fillText("FARITRA AZO ANTOKA",785,325);
