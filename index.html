@@ -96,6 +96,8 @@
     <div class="dashboard-feature-cards">
       <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
       <button id="snakeGameCard" class="stat snake-game-card" type="button" aria-controls="snakeGamePanel" aria-label="Sokafy ny Snake Challenge"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>Miova loko isaky ny stage · fotoana mitombo 15s</small></button>
+
+      <button id="rescueHeroCard" class="stat rescue-hero-card" type="button"><span>🦸 ROSCA HERO</span><strong>MISSION SAUVETAGE</strong><small>Vonjeo ireo takalon'aina · Solo sy Équipe</small></button>
       <button id="tapTapCard" class="stat tap-tap-card" type="button"><span>⚡ TAP TAP — DÉFI RÉFLEXE</span><strong>Hanomboka lalao</strong><small>Fitsapana hafainganam-pihetsika · 5 manches</small></button>
       <button id="challengeCard" class="stat challenge-card" type="button">
         <span>🏆 CHALLENGE MENSUEL</span>
@@ -118,6 +120,18 @@
       <div class="snake-actions"><button id="snakeStartBtn" class="btn primary" type="button">▶ PLAY</button><button id="snakePauseBtn" class="btn secondary" type="button" disabled>⏸ PAUSE</button><button id="snakeRestartBtn" class="btn ghost" type="button">Avereno</button></div>
       <p class="muted">Sakafo 10 no Stage 1, ary mitombo 5 isaky ny stage. Mitombo 15 segondra isaky ny stage ny fotoana. 0,5 SC isaky ny sakafo, fa tsy voamarina ho valisoa raha tsy vita ny stage manontolo.</p>
       <p id="snakeRewardNote" class="message" role="status">Ny crédit SC dia hifandray amin’ny fanamarinana azo antoka ao amin’ny Supabase.</p>
+    </section>
+
+    <section id="rescuePanel" class="panel rescue-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🦸 ROSCA HERO — MISSION SAUVETAGE</h2></div><button id="rescueCloseBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <div class="rescue-modes"><button id="rescueModeSolo" class="btn primary active" type="button">👤 MODE SOLO</button><button id="rescueModeTeam" class="btn secondary" type="button">🤝 MODE ÉQUIPE</button></div>
+      <div id="rescueRoom" class="rescue-room hidden"><p class="muted">Mamoròna efitra na ampidiro ny kaody nomen'ny namanao.</p><button id="rescueCreateRoom" class="btn primary" type="button">Mamorona efitra</button><div class="rescue-room-code">KAODY: <strong id="rescueRoomCode">—</strong> · <span id="rescuePlayers">0 mpilalao</span></div><div class="rescue-join"><input id="rescueJoinCode" maxlength="5" placeholder="Kaody 5 litera"><button id="rescueJoinRoom" class="btn secondary" type="button">Hiditra</button></div></div>
+      <div class="rescue-stats"><div>OLONA VOAVONJY<strong id="rescueCount">0 / 2</strong></div><div>FAHASALAMANA<strong id="rescueHealth">100%</strong></div></div>
+      <p id="rescueStatus" class="snake-status">Vonjeo ireo olona ary ento any amin'ny faritra maitso.</p>
+      <div class="rescue-board"><canvas id="rescueCanvas" width="900" height="420" aria-label="Terrain Mission Sauvetage"></canvas></div>
+      <div class="rescue-controls"><button data-rescue-key="ArrowLeft">◀</button><button data-rescue-key="ArrowUp">▲</button><button data-rescue-key="ArrowRight">▶</button><button data-rescue-key="j">⚔️</button></div>
+      <div class="snake-actions"><button id="rescueStartBtn" class="btn primary" type="button">▶ PLAY</button></div>
+      <p id="rescueResult" class="message hidden">Mission vita!</p><p class="muted">Fanaraha-maso: ◀ ▶ mandeha · ▲ mitsambikina · ⚔️ miady. Mila mamonjy olona 2 ianao ary mitondra azy ireo any amin'ny faritra maitso.</p>
     </section>
     <section id="tapTapPanel" class="panel tap-tap-panel hidden">
       <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚡ TAP TAP — DÉFI RÉFLEXE</h2></div><button id="closeTapTapBtn" class="btn ghost small" type="button">Hidio</button></div>
@@ -691,6 +705,7 @@
   trySource(0);
 })();
 </script>
+<script src="rescue-game.js?v=20261224-rescue1"></script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
 <script src="snake-game.js?v=20261223-syntax-fix4"></script>
 <script src="tap-tap.js?v=20261223-taptap-sc1"></script>
