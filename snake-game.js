@@ -2,6 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const canvas=$("snakeCanvas"); if(!canvas)return;
+const helpToggle=$("snakeHelpToggle"),helpPanel=$("snakeHelpPanel");if(helpToggle&&helpPanel){helpToggle.addEventListener("click",()=>{const opening=helpPanel.classList.contains("hidden");helpPanel.classList.toggle("hidden",!opening);helpToggle.setAttribute("aria-expanded",String(opening));helpToggle.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";});}
 canvas.width=480;canvas.height=480;
 const N=24, CELL=20;
 let ctx=canvas.getContext("2d");
