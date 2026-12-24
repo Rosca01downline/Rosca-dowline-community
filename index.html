@@ -302,7 +302,17 @@
           <span class="ludo-toggle-state" aria-hidden="true"></span>
         </summary>
         <div class="ludo-accordion-content">
-      <div class="section-head"><div><span class="eyebrow">ESPACE LUDO</span><h2>🎲 Ludo & Chat communautaire</h2></div><button id="ludoRefreshBtn" class="btn ghost small" type="button">Havaozy</button></div>
+      <div class="section-head"><div><span class="eyebrow">ESPACE LUDO</span><h2>🎲 Ludo & Chat communautaire</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="ludoHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="ludoRefreshBtn" class="btn ghost small" type="button">Havaozy</button></div></div>
+      <div id="ludoHelpPanel" class="hidden" style="margin:10px 0 14px;padding:14px;border:2px solid #d69e00;border-radius:12px;background:#ffeb3b;color:#202020;max-height:48vh;overflow-y:auto;line-height:1.6;color-scheme:light"><style>#ludoHelpPanel,#ludoHelpPanel p,#ludoHelpPanel li,#ludoHelpPanel h3,#ludoHelpPanel b{color:#202020!important}#ludoHelpPanel h3{margin:12px 0 5px;color:#5a3b00!important}#ludoHelpPanel p{margin:6px 0}#ludoHelpPanel ul{padding-left:22px}</style>
+        <h3>🎯 TANJON’NY LALAO</h3><p>Ludo dia lalao ifaninanana amin’ny alalan’ny dés sy pion. Ny tanjona dia ny mampiditra ny pion-nao 4 rehetra any amin’ny toerana farany eo afovoan’ny plateau alohan’ny mpilalao hafa.</p>
+        <h3>👥 FAMORONANA ROOM</h3><ul><li>Fidio raha <b>ONLINE</b> (miara-milalao amin’ny olona) na <b>BOT MASTER</b>.</li><li>Fidio ny isan’ny mpilalao: 2, 3 na 4.</li><li>Apetraka ao amin’ny <b>Mise (SC)</b> ny sandan’ny room. Jereo tsara io vola io alohan’ny hamoronana na hidirana, satria mety hisy fiantraikany amin’ny solde Ludo araka ny fitsipiky ny room.</li><li>Rehefa mamorona room dia angatahina ny Code PIN Ludo misy tarehimarika 6.</li><li>Raha hiditra room ONLINE dia tadiavo amin’ny code na ID, fidio ilay room, ary tsindrio Rejoindre.</li></ul>
+        <h3>🎲 FOMBA FILALAO</h3><ul><li>Miandry ny anjaranao, dia tsindrio <b>🎲 Lancer</b> hanodina ny dés.</li><li>Rehefa miseho ny isa, tsindrio ny pion-nao azo afindra. Ny serveur no manamarina ny hetsika.</li><li>Manana pion 4 ny mpilalao tsirairay. Afindrao manaraka ny lalana miloko sy ny lalana mankany amin’ny afovoany izy ireo.</li><li>Raha tsy misy pion azo afindra amin’ilay isa azo, dia mandroso ho azy amin’ny mpilalao manaraka ny anjara.</li><li>Raha misambotra pion mpifanandrina ianao dia esorina amin’ny toerany izy; mety hahazo tour fanampiny ianao raha asehon’ny valin’ny lalao izany.</li><li>Misy toerana fiarovana eo amin’ny lalana; araho ny marika eo amin’ny plateau.</li></ul>
+        <h3>🏆 FANDRESENA SY TOHINY</h3><p>Mandresy izay mahavita mampiditra ny pion 4 rehetra any amin’ny afovoan’ny plateau. Rehefa vita ny manche dia azo tsindriana ny bokotra hanombohana manche vaovao ao amin’ilay room, raha avelan’ny sata misy azy.</p>
+        <h3>⏸ PAUSE SY OFF</h3><p><b>PAUSE</b> dia mampiato vetivety ny fandraisanao anjara; <b>PLAY</b> no mamerina anao ho ACTIVE. <b>OFF</b> dia manamarika fa tsy mandray anjara intsony ianao ao amin’ilay room.</p>
+        <h3>💰 SOLDE SC, CADEAU ARY RETRAIT</h3><ul><li>Ny solde Ludo dia solde virtoaly ampiasaina ao amin’ny sehatra Ludo; tsy afangaro amin’ny Commission ROSCA.</li><li>Afaka mangataka SC fanampiny ianao amin’ny alalan’ny formulaire; ny Admin no manamarina ny fangatahana.</li><li>Ao amin’ny chat room dia afaka mandefa cadeau amin’ny mpilalao hafa ianao. Hamarino ny mpandray sy ny sarany SC alohan’ny hanamafisana.</li><li>Ny conversion dia <b>1 000 SC = 1 USDT</b>; 1 000 SC ny retrait minimum ary 0 SC ny frais aseho. Alefa amin’ny FaucetPay ny USDT.</li></ul>
+        <h3>💬 CHAT SY HISTORIQUE</h3><p>Afaka mifampiresaka amin’ny olona ao amin’ny room ianao. Aseho koa ny tirage farany sy ny hetsika nataon’ny mpilalao.</p>
+        <p><b>Soso-kevitra:</b> diniho ny mise SC alohan’ny hanombohana, ampiasao tsara ny dés, arovy ny pion-nao, ary jereo ny solde alohan’ny handefasana cadeau na hangatahana retrait.</p>
+      </div>
       <p class="muted">Chat sy cadeau visuel ao amin'ny room. Tsy misy mise en jeu, retrait na famindrana SC amin'ity sehatra ity.</p>
       <details class="ludo-room-create-accordion">
         <summary class="ludo-room-create-toggle">
@@ -716,7 +726,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261223-taptap-sc1";
+      app.src="app.js?v=20261224-ludohelp1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
