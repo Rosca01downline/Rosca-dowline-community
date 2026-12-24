@@ -94,28 +94,28 @@
     </div>
       </div>
     </section>
+    <button id="openGamesViewBtn" class="games-view-launch" type="button"><span aria-hidden="true">🎮</span><span><strong>ESPACE JEUX</strong><small>Midira amin’ny lalao rehetra</small></span><span class="games-view-launch-arrow">›</span></button>
+    <section id="gamesView" class="panel games-view hidden">
+      <div class="section-head"><div><span class="eyebrow">DIVERTISSEMENT</span><h2>🎮 ESPACE JEUX</h2></div><button id="closeGamesViewBtn" class="btn ghost small" type="button">← Retour</button></div>
+      <p class="muted">Safidio ny lalao tianao hatomboka.</p>
+      <div class="games-launch-grid">
+        <button id="ludoGameCard" class="stat ludo-game-card" type="button"><span>🎲 LUDO</span><strong>Hanomboka lalao</strong><small>Lalao ONLINE sy BOT · Chat communautaire</small></button>
+        <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
+        <button id="snakeGameCard" class="stat snake-game-card" type="button"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>Miova loko isaky ny stage · fotoana mitombo 15s</small></button>
+        <button id="rescueHeroCard" class="stat rescue-hero-card" type="button"><span>🦸 ROSCA HERO</span><strong>MISSION SAUVETAGE</strong><small>Vonjeo ireo takalon'aina · Solo sy Équipe</small></button>
+        <button id="tapTapCard" class="stat tap-tap-card" type="button"><span>⚡ TAP TAP — DÉFI RÉFLEXE</span><strong>Hanomboka lalao</strong><small>Fitsapana hafainganam-pihetsika · 5 manches</small></button>
+      </div>
+      <div id="gamesPagePanels"></div>
+    </section>
     <section id="penaltyPanel" class="panel hidden">
       <div class="section-head"><h2>Historique des pénalités</h2><button id="closePenaltyHistoryBtn" class="btn ghost small" type="button">Hidio</button></div>
       <p id="penaltyMsg" class="muted" role="status">Chargement des pénalités...</p>
       <div id="myPenalties" class="table-wrap"><p class="muted">Ampidirina...</p></div>
     </section>
     <div class="dashboard-feature-cards">
-      <button id="fanorinaCard" class="stat fanorina-card" type="button" aria-controls="fanorinaPanel" aria-label="Sokafy ny Fanorina Fito"><img class="fanorina-card-logo" src="images/fanorina-fito-logo.svg?v=20261209-boxing7" alt="Gant boxer roa mifandona misy isa 7"><span>FANORINA FITO</span><strong>Hanomboka lalao</strong><small>2, 3 na 4 mpilalao · vato 7 avy</small><small id="fanorinaCardBalance" class="ludo-header-balance">Solde : — SC</small></button>
-      <button id="snakeGameCard" class="stat snake-game-card" type="button" aria-controls="snakeGamePanel" aria-label="Sokafy ny Snake Challenge"><span>🐍 SNAKE CHALLENGE</span><strong>Hanomboka lalao</strong><small>Stage tsy misy farany · Valisoa 0,5 SC isaky ny sakafo</small><small>Miova loko isaky ny stage · fotoana mitombo 15s</small></button>
-
-      <button id="rescueHeroCard" class="stat rescue-hero-card" type="button"><span>🦸 ROSCA HERO</span><strong>MISSION SAUVETAGE</strong><small>Vonjeo ireo takalon'aina · Solo sy Équipe</small></button>
-      <button id="tapTapCard" class="stat tap-tap-card" type="button"><span>⚡ TAP TAP — DÉFI RÉFLEXE</span><strong>Hanomboka lalao</strong><small>Fitsapana hafainganam-pihetsika · 5 manches</small></button>
-      <button id="challengeCard" class="stat challenge-card" type="button">
-        <span>🏆 CHALLENGE MENSUEL</span>
-        <strong>Challenge</strong>
-        <small>Classement sy mpandresy farany</small>
-      </button>
+      <button id="challengeCard" class="stat challenge-card" type="button"><span>🏆 CHALLENGE MENSUEL</span><strong>Challenge</strong><small>Classement sy mpandresy farany</small></button>
       <article id="dailyTasksCard" class="stat daily-tasks-card"><button id="openDailyTasksBtn" class="daily-tasks-open" type="button"><span>MISSIONS &amp; RÉCOMPENSES</span><strong>📝 Tâches du jour</strong><small>Asa, porofo ary valisoa</small></button></article>
-      <button id="communityChatCard" class="stat community-chat-card" type="button">
-        <span>💬 CHAT COMMUNAUTAIRE <b id="communityChatUnread" class="community-chat-unread" hidden>0</b></span>
-        <strong>Boîte à messages</strong>
-        <small>Mifandefa hafatra mivantana ny mpikambana rehetra</small>
-      </button>
+      <button id="communityChatCard" class="stat community-chat-card" type="button"><span>💬 CHAT COMMUNAUTAIRE <b id="communityChatUnread" class="community-chat-unread" hidden>0</b></span><strong>Boîte à messages</strong><small>Mifandefa hafatra mivantana ny mpikambana rehetra</small></button>
     </div>
     <section id="snakeGamePanel" class="panel snake-game-panel hidden">
       <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🐍 SNAKE CHALLENGE</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="snakeHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="closeSnakeGameBtn" class="btn ghost small" type="button">Hidio</button></div></div>
@@ -300,7 +300,7 @@
 
 </section>
 
-    <section id="ludoSocialPanel" class="panel ludo-panel">
+    <section id="ludoSocialPanel" class="panel ludo-panel hidden">
       <details class="ludo-accordion">
         <summary class="ludo-toggle">
           <img class="ludo-toggle-image" src="icons/ludo-icon.svg" alt="Sary Ludo" width="64" height="64">
@@ -308,7 +308,7 @@
           <span class="ludo-toggle-state" aria-hidden="true"></span>
         </summary>
         <div class="ludo-accordion-content">
-      <div class="section-head"><div><span class="eyebrow">ESPACE LUDO</span><h2>🎲 Ludo & Chat communautaire</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="ludoHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="ludoRefreshBtn" class="btn ghost small" type="button">Havaozy</button></div></div>
+      <div class="section-head"><div><span class="eyebrow">ESPACE LUDO</span><h2>🎲 Ludo & Chat communautaire</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="ludoHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="ludoRefreshBtn" class="btn ghost small" type="button">Havaozy</button><button id="closeLudoGameBtn" class="btn ghost small" type="button">Hidio</button></div></div>
       <div id="ludoHelpPanel" class="hidden" style="margin:10px 0 14px;padding:14px;border:2px solid #d69e00;border-radius:12px;background:#ffeb3b;color:#202020;max-height:48vh;overflow-y:auto;line-height:1.6;color-scheme:light"><style>#ludoHelpPanel,#ludoHelpPanel p,#ludoHelpPanel li,#ludoHelpPanel h3,#ludoHelpPanel b{color:#202020!important}#ludoHelpPanel h3{margin:12px 0 5px;color:#5a3b00!important}#ludoHelpPanel p{margin:6px 0}#ludoHelpPanel ul{padding-left:22px}</style>
         <h3>🎯 TANJON’NY LALAO</h3><p>Ludo dia lalao ifaninanana amin’ny alalan’ny dés sy pion. Ny tanjona dia ny mampiditra ny pion-nao 4 rehetra any amin’ny toerana farany eo afovoan’ny plateau alohan’ny mpilalao hafa.</p>
         <h3>👥 FAMORONANA ROOM</h3><ul><li>Fidio raha <b>ONLINE</b> (miara-milalao amin’ny olona) na <b>BOT MASTER</b>.</li><li>Fidio ny isan’ny mpilalao: 2, 3 na 4.</li><li>Apetraka ao amin’ny <b>Mise (SC)</b> ny sandan’ny room. Jereo tsara io vola io alohan’ny hamoronana na hidirana, satria mety hisy fiantraikany amin’ny solde Ludo araka ny fitsipiky ny room.</li><li>Rehefa mamorona room dia angatahina ny Code PIN Ludo misy tarehimarika 6.</li><li>Raha hiditra room ONLINE dia tadiavo amin’ny code na ID, fidio ilay room, ary tsindrio Rejoindre.</li></ul>
