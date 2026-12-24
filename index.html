@@ -112,7 +112,17 @@
       </button>
     </div>
     <section id="snakeGamePanel" class="panel snake-game-panel hidden">
-      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🐍 SNAKE CHALLENGE</h2></div><button id="closeSnakeGameBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🐍 SNAKE CHALLENGE</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="snakeHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="closeSnakeGameBtn" class="btn ghost small" type="button">Hidio</button></div></div>
+      <div id="snakeHelpPanel" class="hidden" style="margin:10px 0 14px;padding:14px;border:2px solid #d69e00;border-radius:12px;background:#ffeb3b;color:#202020;max-height:48vh;overflow-y:auto;line-height:1.6;color-scheme:light"><style>#snakeHelpPanel,#snakeHelpPanel p,#snakeHelpPanel li,#snakeHelpPanel h3,#snakeHelpPanel b{color:#202020!important}#snakeHelpPanel h3{margin:12px 0 5px;color:#5a3b00!important}#snakeHelpPanel p{margin:6px 0}#snakeHelpPanel ul{padding-left:22px}</style>
+        <h3>🎯 TANJON’NY LALAO</h3><p>Snake Challenge dia lalao itarihana bibilava hitelina sakafo mavo. Mitombo ny halavan’ny bibilava isaky ny mihinana sakafo izy. Tanjona ny hanangona ny sakafo takin’ny Stage nefa tsy mikasika ny sisin’ny plateau na ny vatany.</p>
+        <h3>🎮 FOMBA FAMILALAO SY FIBAikoana</h3><ul><li>▲ na W: miakatra.</li><li>▼ na S: midina.</li><li>◀ na A: miankavia.</li><li>▶ na D: miankavanana.</li><li>Azonao ampiasaina koa ireo bokotra zana-tsipìka eo ambanin’ny plateau, indrindra amin’ny finday.</li><li>⏸ PAUSE: mampiato vetivety ny lalao; tsindrio PLAY hanohizana.</li></ul>
+        <h3>🍎 SAKAFO SY STAGE</h3><p>Stage 1 dia mitaky sakafo 10. Mitombo 5 isaky ny Stage ny sakafo takiana: Stage 2 = 15, Stage 3 = 20, Stage 4 = 25, ary mitohy izany. Miova loko isaky ny Stage ny plateau. Mitombo 15 segondra koa ny fotoana isaky ny Stage: Stage 1 = 60 segondra, Stage 2 = 75 segondra, Stage 3 = 90 segondra, sns. Mihamoraingana tsikelikely ny fivezivezen’ny bibilava.</p>
+        <h3>💰 VALISOA SC</h3><p>Isaky ny sakafo iray dia mahazo 0,5 SC vonjimaika ianao. Rehefa voatelina avokoa ny sakafo takin’ny Stage ary voamarina amin’ny serveur ny fahavitana, vao ampidirina ao amin’ny solde SC tena izy ny valisoa. Tsy ampy ny manangona sakafo raha tsy vita manontolo ny Stage.</p>
+        <h3>⚠️ RAHA MIDONA NA TAPITRA NY FOTOANA</h3><p>Raha mikasika ny sisin’ny plateau na ny vatany ny lohan’ny bibilava, na lany ny fotoana, dia tsy vita ny Stage. Very ny SC vonjimaika tamin’io Stage io ary averina amin’io Stage io indray ny lalao.</p>
+        <h3>⏳ FIANDRASANA EO ANELANELAN’NY STAGE</h3><p>Rehefa vita ny Stage dia miandry 60 segondra vao afaka manomboka ny Stage manaraka. Mandeha mandritra izany ny hira fiandrasana. Rehefa tapitra ny fotoana dia tsindrio PLAY.</p>
+        <h3>↩️ AVERINA AMIN’NY STAGE TELOHANY</h3><p>Ny bokotra Avereno dia ahafahana miverina amin’ny Stage teo aloha raha efa mihoatra ny Stage 1 ianao. Misy sarany alaina amin’ny solde SC: 15 SC, ary mitombo 5 SC isaky ny folo Stage fanampiny. Haseho mialoha ny sarany ary mila manamarina ianao vao tanteraka izany. Tsy misy Stage teo aloha hiverenana raha mbola Stage 1.</p>
+        <p><b>Soso-kevitra:</b> jereo mialoha ny lalana halehan’ny bibilava, aza manao fihodinana tampoka hiverina amin’ny vatany, ary ampiasao ny PAUSE raha mila maka aina.</p>
+      </div>
       <div class="snake-stats"><div><small>STAGE</small><strong id="snakeStage">1</strong></div><div><small>SAKAFO</small><strong id="snakeFoodCount">0 / 10</strong></div><div><small>FOTOANA</small><strong id="snakeTimer">01:00</strong></div><div><small>SC AO ANATY LALAO</small><strong id="snakePendingSc">0.0</strong></div></div>
       <div class="snake-status" id="snakeStatus" role="status">Tsindrio PLAY hanombohana.</div>
       <div class="snake-board-wrap"><canvas id="snakeCanvas" width="480" height="480" aria-label="Terrain Snake Challenge"></canvas></div>
@@ -718,7 +728,7 @@
 </script>
 <script src="rescue-game.js?v=20261224-rescue19"></script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
-<script src="snake-game.js?v=20261223-syntax-fix4"></script>
+<script src="snake-game.js?v=20261224-help1"></script>
 <script src="tap-tap.js?v=20261223-taptap-sc1"></script>
 </body>
 </html>
