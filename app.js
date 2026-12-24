@@ -4267,6 +4267,12 @@ db.auth.onAuthStateChange((event,session)=>{
   }
   if(event==="SIGNED_OUT"){show("appView",false);show("authView",true);show("logoutBtn",false);}
 });
+const openMoneyMachineBtn=$("openMoneyMachineBtn"),closeMoneyMachineBtn=$("closeMoneyMachineBtn"),moneyMachineView=$("moneyMachineView");
+if(openMoneyMachineBtn&&closeMoneyMachineBtn&&moneyMachineView){
+  openMoneyMachineBtn.addEventListener("click",()=>{moneyMachineView.classList.remove("hidden");$("appView").classList.add("money-machine-page-active");window.scrollTo({top:0,behavior:"instant"});});
+  closeMoneyMachineBtn.addEventListener("click",()=>{$("appView").classList.remove("money-machine-page-active");moneyMachineView.classList.add("hidden");window.scrollTo({top:0,behavior:"instant"});});
+}
+
 boot();
 
 if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
