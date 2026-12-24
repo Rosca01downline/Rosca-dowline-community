@@ -123,7 +123,18 @@
     </section>
 
     <section id="rescuePanel" class="panel rescue-panel hidden">
-      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🦸 ROSCA HERO — MISSION SAUVETAGE</h2></div><button id="rescueCloseBtn" class="btn ghost small" type="button">Hidio</button></div>
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🦸 ROSCA HERO — MISSION SAUVETAGE</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="rescueHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="rescueCloseBtn" class="btn ghost small" type="button">Hidio</button></div></div>
+      <div id="rescueHelpPanel" class="hidden" style="margin:10px 0 14px;padding:14px;border:1px solid var(--border,#64748b);border-radius:12px;background:var(--card,#172033);max-height:48vh;overflow-y:auto;line-height:1.55">
+        <h3>🎯 TANJON’NY LALAO</h3><p>ROSCA HERO dia lalao famonjena olona. Reseo ny adversaire rehetra, vonjeo ireo olona 2 hita eo amin’ny plateau, ary ento any amin’ny faritra maitso “FARITRA AZO ANTOKA”. Tsy vita ny Mission raha mbola misy adversaire velona na mbola tsy tafiditra ao amin’ny faritra maitso ireo olona roa.</p>
+        <h3>🎮 FOMBA FILALAO</h3><ul><li>◀ / ▶ na A / D: mandeha miankavia sy miankavanana.</li><li>▲ na W na Espace: mitsambikina.</li><li>J na bokotra ⚔️: mikapa amin’ny sabatra rehefa mivoaka ny sabatra.</li><li>K na bokotra 🦵: mandaka.</li><li>🗡️ / ⚔️: bokotra mampiditra na mamoaka ny sabatra.</li><li>🧎: mihondrika na mitsangana indray. Rehefa mihondrika ianao dia tsy voan’ny sabatra, fa mbola voan’ny daka.</li></ul>
+        <p><b>Fiarovan-tenan’ny adversaire:</b> mety hiondrika na hitsambikina izy ireo mba hialana amin’ny kapoka. Miezaha hanatona azy tsara ary mifidiana fotoana hanafihana.</p>
+        <h3>🧍 FAMONJENA OLONA</h3><p>Manatòna ireo olona roa misy soratra “VONJEO!” mba hanaraka anao. Rehefa voavonjy izy roa dia ento mankany amin’ilay faritra maitso eo ankavanana. Reseo aloha ny adversaire rehetra vao afaka manohy Mission.</p>
+        <h3>👤 MODE SOLO SY 🤝 MODE ÉQUIPE</h3><p><b>Mode Solo:</b> milalao irery ianao. <b>Mode Équipe:</b> afaka mamorona efitra sy mizara kaody amin’ny namana, na miditra amin’ny kaodiny. Marihina fa amin’izao fotoana izao dia ny fidirana ao amin’ny efitra sy ny isan’ny mpilalao no aseho; mbola tsy mifampizara mivantana ny fihetsika sy ny ady ao amin’ny plateau ny mpilalao.</p>
+        <h3>🏅 GRADE, ADVERSAIRE ARY MISSION</h3><p>Mitombo 5 isaky ny Grade ny isan’ny adversaire tsy maintsy resena: Grade 1 = 10, Grade 2 = 15, Grade 3 = 20, Grade 4 = 25, ary mitohy izany. Mitondra adversaire fanampiny 2 ny Mission tsirairay: Mission 1 = 3 adversaire, Mission 2 = 4, Mission 3 = 5, sns. Mila mamita ny Mission vao isaina ho vita ny fandrosoana amin’izany dingana izany.</p>
+        <h3>💰 VALISOA SC</h3><p>Mahazo SC vonjimaika arakaraka ny Mission vita ianao: Mission 1 = 3 SC, Mission 2 = 4 SC, Mission 3 = 5 SC, ary mitombo 1 SC isaky ny Mission. Tsy miditra avy hatrany amin’ny solde tena izy ireo SC ireo. Rehefa tratra ny isan’ny adversaire takin’ny Grade ary vita koa ny Mission, vao afindra ao amin’ny solde tena izy ny SC vonjimaika rehetra. Raha mbola tsy tratra ny tanjon’ny Grade dia mitahiry ny SC vonjimaika ary manohy Mission.</p>
+        <h3>💔 RAHA MATY NY MPILALAO</h3><p>Raha lany ny fahasalamana dia very avokoa ny SC vonjimaika. Esorina amin’ny solde tena izy koa ny antsasaky ny SC vonjimaika nanananao, raha misy; tsy afaka mampidina ny solde ambanin’ny aotra izany. Miverina amin’ny Grade 1 sy Mission 1 ianao. Tandremo àry ny fahasalamanao!</p>
+        <p><b>Soso-kevitra:</b> vonjeo aloha ireo olona, tandremo ny fahasalamana, reseo ny adversaire rehetra, ary ento any amin’ny faritra maitso izy roa mba hahazoana manohy.</p>
+      </div>
       <div class="rescue-modes"><button id="rescueModeSolo" class="btn primary active" type="button">👤 MODE SOLO</button><button id="rescueModeTeam" class="btn secondary" type="button">🤝 MODE ÉQUIPE</button></div>
       <div id="rescueRoom" class="rescue-room hidden"><p class="muted">Mamoròna efitra na ampidiro ny kaody nomen'ny namanao.</p><button id="rescueCreateRoom" class="btn primary" type="button">Mamorona efitra</button><div class="rescue-room-code">KAODY: <strong id="rescueRoomCode">—</strong> · <span id="rescuePlayers">0 mpilalao</span></div><div class="rescue-join"><input id="rescueJoinCode" maxlength="5" placeholder="Kaody 5 litera"><button id="rescueJoinRoom" class="btn secondary" type="button">Hiditra</button></div></div>
       <div class="rescue-stats"><div>OLONA VOAVONJY<strong id="rescueCount">0 / 2</strong></div><div>FAHASALAMANA<strong id="rescueHealth">100%</strong></div></div>
@@ -705,7 +716,7 @@
   trySource(0);
 })();
 </script>
-<script src="rescue-game.js?v=20261224-rescue18"></script>
+<script src="rescue-game.js?v=20261224-rescue19"></script>
 <script src="fanorina-fito.js?v=20261222-member-avatars1"></script>
 <script src="snake-game.js?v=20261223-syntax-fix4"></script>
 <script src="tap-tap.js?v=20261223-taptap-sc1"></script>
