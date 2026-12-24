@@ -535,6 +535,7 @@ document.addEventListener("click",e=>{
   if(!card)return;
   e.preventDefault();
   $("fanorinaPanel").classList.remove("hidden");
+  if(typeof openMemberPage==="function")openMemberPage("fanorinaPanel");
   fanorinaRefreshDashboardBalance();
   if(!fanorinaOnline)status("Mba hilalaovana dia mamoròna room na midira room. Miandrasa mpilalao hafa.");
   $("fanorinaPanel").scrollIntoView({behavior:"smooth",block:"start"});
