@@ -3,6 +3,7 @@
 const SUPABASE_URL = "https://zdnlwgqodtiieewxzoda.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KgimutZrYi9tI4ixcbaTvA_0KwxihZ7";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+window.roscaRescueDb = db;
 window.roscaSnakeApi = {
  async startStage(){const {data,error}=await db.rpc("snake_start_stage");if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row||!row.stage_number||!row.started_at)throw new Error("Valiny tsy feno avy amin'ny serveur.");return {stage:Number(row.stage_number),startedAt:row.started_at};},
  async completeStage(foodCount){const {data,error}=await db.rpc("snake_complete_stage",{p_food_count:foodCount});if(error)throw error;return Array.isArray(data)?data[0]:data;},
@@ -64,7 +65,7 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","tapTapPanel","profilePanel"].forEach(id=>show(id,false));
+  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","tapTapPanel","rescuePanel","profilePanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
     const details=panel?.querySelector(":scope > details");
@@ -541,6 +542,13 @@ $("refreshBtn").addEventListener("click",loadMemberData);
 $("miningSoundBtn").addEventListener("click",toggleMiningSound);
 $("openPenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin"){show("penaltyPanel",true);$("penaltyPanel").scrollIntoView({behavior:"smooth",block:"start"});}else openMemberPage("penaltyPanel");});
 $("closePenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("penaltyPanel",false);else closeMemberPage();});
+
+$("rescueHeroCard").addEventListener("click",()=>{
+  const panel=$("rescuePanel");if(!panel)return;
+  panel.classList.remove("hidden");
+  if(currentProfile?.role!=="admin")openMemberPage("rescuePanel");
+  requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
+});
 $("snakeGameCard").addEventListener("click",()=>{
   if(currentProfile?.role==="admin") show("snakeGamePanel",true);
   else openMemberPage("snakeGamePanel");
