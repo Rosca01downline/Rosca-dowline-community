@@ -1110,3 +1110,10 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .money-machine-content .stats{margin-bottom:12px}
 .money-machine-content .stats:last-child{margin-bottom:0}
 @media(max-width:560px){.money-machine-content{padding:10px}.money-machine-toggle{min-height:70px;padding:12px}.money-machine-copy strong{font-size:14px}}
+
+
+/* Dedicated Machine d'argent page */
+.money-machine-launch{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;margin:14px 0 20px;border:1px solid #d6a63b;border-radius:16px;background:linear-gradient(135deg,#102a43,#183d5b);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 22px #102a4320}
+.money-machine-launch>span:first-child{font-size:30px}.money-machine-launch>span:nth-child(2){display:grid;gap:4px;flex:1}.money-machine-launch strong{font-size:15px;letter-spacing:.04em}.money-machine-launch small{color:#e6d8b7;font-size:12px}.money-machine-launch-arrow{font-size:30px;color:#f4c75e}
+.money-machine-page{margin:12px 0 24px}.money-machine-page .money-machine-content{padding-top:10px}.money-machine-page .summary-stats,.money-machine-page .balance-details{margin-top:12px}
+#appView.money-machine-page-active> :not(#moneyMachineView){display:none!important}
