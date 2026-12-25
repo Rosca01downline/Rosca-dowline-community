@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const W=24,H=16;
 let level=1,player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
-let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null,prisonAudioContext=null,prisonDrone=null,prisonSoundTimer=null;
+let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
 const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
@@ -47,47 +47,7 @@ function buildMap(){
  collected=0;hidden=false;alerted=false;won=false;dead=false;health=100;lastHit=0;
  resizeCanvas();updateStats();draw();
 }
-function stopPrisonNarration(){
- if("speechSynthesis" in window)window.speechSynthesis.cancel();
- if(prisonSoundTimer){clearInterval(prisonSoundTimer);prisonSoundTimer=null;}
- if(prisonAudioContext){try{prisonAudioContext.close();}catch(e){}prisonAudioContext=null;prisonDrone=null;}
- const btn=$("prisonNarrationBtn");if(btn)btn.textContent="🔊 Henoy ny fitantarana";
-}
-function playPrisonAmbience(){
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- try{
-  prisonAudioContext=new AC();
-  const master=prisonAudioContext.createGain();master.gain.value=.12;master.connect(prisonAudioContext.destination);
-  const osc=prisonAudioContext.createOscillator();const gain=prisonAudioContext.createGain();
-  osc.type="sawtooth";osc.frequency.value=48;gain.gain.value=.16;osc.connect(gain);gain.connect(master);osc.start();prisonDrone=osc;
-  // Feo metaly malefaka sy dian-tongotra tsindraindray, noforonina ao amin'ny navigateur.
-  const knock=()=>{
-   if(!prisonAudioContext)return;
-   const t=prisonAudioContext.currentTime;
-   const o=prisonAudioContext.createOscillator(),g=prisonAudioContext.createGain();
-   o.type="triangle";o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(62,t+.22);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
-   o.connect(g);g.connect(master);o.start(t);o.stop(t+.3);
-  };
-  prisonSoundTimer=setInterval(knock,4600);
- }catch(e){}
-}
-function startPrisonNarration(){
- const text="Voafonja ianao… voahidy ao anatin’ny fonja iray feno mpiambina sy fandrika. Tsy fantatrao izay hitranga, fa zavatra iray ihany no ao an-tsainao: tsy maintsy mandositra ianao! Masoandro miposaka… miambina ny garde. Tsy maintsy mitandrina ianao, mitady lalana miafina, ary manangona ireo karatra ilaina hanokafana ny varavarana. Tsy mora ny fandosirana. Raha mahita anao ny mpiambina, dia hanenjika anao izy ireo! Miafena, mandrosoa am-pitandremana, ary aza avela ho tratra. Tsy misy afa-tsy safidy roa: tafavoaka velona… na resy! Anjaranao izao no manandrana! Raha ianao ilay nandositra eto ka manavotra tena anatin’ity jeu ity…";
- const btn=$("prisonNarrationBtn");
- if(!("speechSynthesis" in window)){status("Tsy manohana fitantarana am-peo ity navigateur ity.");return;}
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);utterance.lang="mg-MG";utterance.rate=.9;utterance.pitch=.88;utterance.volume=1;
- const voices=window.speechSynthesis.getVoices();
- const mgVoice=voices.find(v=>/^mg([_-]|$)/i.test(v.lang));
- if(mgVoice)utterance.voice=mgVoice;
- playPrisonAmbience();
- window.speechSynthesis.speak(utterance);
- if(btn)btn.textContent="🔊 Mandeha ny fitantarana";
- status(mgVoice?"Mandeha ny fitantarana amin’ny teny malagasy.":"Mandeha ny feon’ny navigateur; mety tsy hisy feo Malagasy manokana amin’ity finday ity.");
-}
 function finishIntro(){
- stopPrisonNarration();
  if(introTimer){clearTimeout(introTimer);introTimer=null;}
  if(introPlayer){try{introPlayer.pauseVideo();}catch(e){}}
  const intro=$("prisonEscapeIntro"),gameplay=$("prisonEscapeGameplay");
@@ -331,7 +291,7 @@ function start(){
  else status("Niato vetivety ny mission.");
  updateStats();draw();
 }
-function stop(){stopPrisonNarration();running=false;if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.pauseVideo();introPlayer.seekTo(0,true);}catch(e){}}updateStats();}
+function stop(){running=false;if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.pauseVideo();introPlayer.seekTo(0,true);}catch(e){}}updateStats();}
 function requestFullScreen(){
  const panel=$("prisonEscapePanel");if(!panel)return;
  panel.classList.add("prison-fullscreen-active");
@@ -347,7 +307,6 @@ function bind(){
  }
  $("prisonPlayBtn")?.addEventListener("click",start);
  $("prisonIntroSkipBtn")?.addEventListener("click",finishIntro);
- $("prisonNarrationBtn")?.addEventListener("click",startPrisonNarration);
  $("prisonHideBtn")?.addEventListener("click",toggleHide);
  $("prisonFullscreenBtn")?.addEventListener("click",requestFullScreen);
  document.querySelectorAll("[data-prison-dir]").forEach(btn=>{const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[btn.dataset.prisonDir];btn.addEventListener("click",()=>move(d[0],d[1]));});
