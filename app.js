@@ -27,7 +27,7 @@ const $ = (id) => document.getElementById(id);
 (function mountGamesPage(){
   const host=$("gamesPagePanels");
   if(!host)return;
-  ["ludoSocialPanel","fanorinaPanel","snakeGamePanel","rescuePanel","tapTapPanel"].forEach(id=>{
+  ["ludoSocialPanel","fanorinaPanel","snakeGamePanel","rescuePanel","tapTapPanel","prisonEscapePanel"].forEach(id=>{
     const panel=$(id);
     if(panel)host.appendChild(panel);
   });
@@ -87,7 +87,7 @@ function closeMemberPage(){
   document.querySelectorAll(".member-inline-back").forEach(button=>button.remove());
   if($("transactionForms")) show("transactionForms",false);
   if($("historyPanel")) show("historyPanel",false);
-  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","tapTapPanel","rescuePanel","profilePanel"].forEach(id=>show(id,false));
+  ["penaltyPanel","challengePanel","holdingsWingsPanel","communityChatPanel","tapTapPanel","rescuePanel","prisonEscapePanel","profilePanel"].forEach(id=>show(id,false));
   ["ludoSocialPanel","communityListsPanel","communityRules"].forEach(id=>{
     const panel=$(id);
     const details=panel?.querySelector(":scope > details");
@@ -567,6 +567,20 @@ $("openPenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role
 $("closePenaltyHistoryBtn").addEventListener("click",()=>{if(currentProfile?.role==="admin")show("penaltyPanel",false);else closeMemberPage();});
 
 $("rescueCloseBtn")?.addEventListener("click",()=>{if(currentProfile?.role==="admin")show("rescuePanel",false);else closeMemberPage();});
+
+$("prisonEscapeCard")?.addEventListener("click",()=>{
+  const panel=$("prisonEscapePanel");if(!panel)return;
+  panel.classList.remove("hidden");
+  if(currentProfile?.role!=="admin")openMemberPage("prisonEscapePanel");
+  else gamesView?.classList.add("games-page-game-open");
+  requestAnimationFrame(()=>{panel.scrollIntoView({behavior:"smooth",block:"start"});window.initPrisonEscapeGame?.();});
+});
+$("closePrisonEscapeBtn")?.addEventListener("click",()=>{
+  window.stopPrisonEscapeGame?.();
+  if(currentProfile?.role==="admin"){show("prisonEscapePanel",false);gamesView?.classList.remove("games-page-game-open");}
+  else closeMemberPage();
+});
+
 $("rescueHeroCard").addEventListener("click",()=>{
   const panel=$("rescuePanel");if(!panel)return;
   panel.classList.remove("hidden");
@@ -4336,7 +4350,7 @@ $("closeLudoGameBtn")?.addEventListener("click",()=>{
 document.addEventListener("click",event=>{
   const card=event.target.closest("#fanorinaCard,#snakeGameCard,#rescueHeroCard,#tapTapCard");
   if(card&&gamesView?.classList.contains("games-view-active"))gamesView.classList.add("games-page-game-open");
-  const close=event.target.closest("#fanorinaClose,#closeSnakeGameBtn,#rescueCloseBtn,#closeTapTapBtn");
+  const close=event.target.closest("#fanorinaClose,#closeSnakeGameBtn,#rescueCloseBtn,#closeTapTapBtn,#closePrisonEscapeBtn");
   if(close&&currentProfile?.role==="admin")gamesView?.classList.remove("games-page-game-open");
 });
 const openMoneyMachineBtn=$("openMoneyMachineBtn"),closeMoneyMachineBtn=$("closeMoneyMachineBtn"),moneyMachineView=$("moneyMachineView");
