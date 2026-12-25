@@ -192,8 +192,9 @@ function toggleHide(){
 }
 function caught(){
  if(dead)return;
- health=Math.max(0,health-25);lastHit=Date.now();
- status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health+"%.");
+ const damage=50/Math.max(1,guards.length);
+ health=Math.max(0,health-damage);lastHit=Date.now();
+ status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health.toFixed(2)+"% (−"+damage.toFixed(2)+"%).");
  if(health<=0){
   dead=true;running=false;hidden=false;alerted=false;
   status("☠️ RESY! Lany ny fahasalamanao. Miverina ny mission...");
