@@ -38,9 +38,12 @@ function buildMap(){
  while(items.length<required){const spots=[[11,12],[19,5],[4,12],[20,12]];const [x,y]=spots[items.length];items.push({x,y,taken:false});}
  items=items.slice(0,required);
  layout.guards.forEach(([x,y],i)=>guards.push({x,y,alert:false,step:0,patrol:i%2===0?1:-1}));
- // Furniture and cover are always on walkable floor, not over important objects.
- crates=crates.filter(o=>!wall(o.x,o.y)&&!items.some(i=>i.x===o.x&&i.y===o.y)&&!(o.x===player.x&&o.y===player.y));
- beds=beds.filter(o=>!wall(o.x,o.y));
+ // Furniture occupies its tile: keep every object on a distinct, otherwise empty floor tile.
+ const occupied=new Set();
+ const reserved=[...items.map(o=>k(o.x,o.y)),...layout.guards.map(([x,y])=>k(x,y)),k(player.x,player.y),k(exit.x,exit.y)];
+ reserved.forEach(id=>occupied.add(id));
+ crates=crates.filter(o=>{const id=k(o.x,o.y);if(wall(o.x,o.y)||occupied.has(id))return false;occupied.add(id);return true;});
+ beds=beds.filter(o=>{const id=k(o.x,o.y);if(wall(o.x,o.y)||occupied.has(id))return false;occupied.add(id);return true;});
  collected=0;hidden=false;alerted=false;won=false;dead=false;health=100;lastHit=0;
  resizeCanvas();updateStats();draw();
 }
@@ -61,7 +64,7 @@ function resizeCanvas(){
  tile=Math.min(el.width/W,el.height/H);offsetX=(el.width-W*tile)/2;offsetY=(el.height-H*tile)/2;
  draw();
 }
-function blockedForGuard(x,y){return wall(x,y);}
+function blockedForGuard(x,y){return wall(x,y)||crates.some(o=>o.x===x&&o.y===y)||beds.some(o=>o.x===x&&o.y===y);}
 function pathStep(from,to){
  const q=[{x:from.x,y:from.y,first:null}],seen=new Set([k(from.x,from.y)]);
  while(q.length){
@@ -95,7 +98,7 @@ function canHide(){
 function move(dx,dy){
  if(!running||won||dead)return;
  const nx=player.x+dx,ny=player.y+dy;
- if(wall(nx,ny)){status("RINDRINA: tsy afaka mandalo eto.");return;}
+ if(wall(nx,ny)||crates.some(o=>o.x===nx&&o.y===ny)||beds.some(o=>o.x===nx&&o.y===ny)){status("SAKANA: rindrina na zavatra mipetraka eto, tsy afaka mandalo.");return;}
  player={x:nx,y:ny};hidden=false;
  const item=items.find(o=>!o.taken&&o.x===nx&&o.y===ny);
  if(item){item.taken=true;collected++;status("Nahazo badge "+collected+"/"+required+" ianao. Tadiavo ny fivoahana.");}
