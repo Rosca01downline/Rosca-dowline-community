@@ -7,7 +7,7 @@ let collected=0,required=1,hidden=false,running=false,won=false,alerted=false,la
 let tile=32,offsetX=0,offsetY=0,dpr=1;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
-const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
+const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const layouts=[
  {doors:[3,11,5,13],crates:[[4,4],[10,3],[18,11],[20,5]],beds:[[2,4],[4,2],[2,5]],cams:[[20,2]],key:[[10,12]],guards:[[20,3],[15,13]]},
@@ -110,7 +110,7 @@ function guardTick(){
   if(hidden){g.alert=false;return;}
   if(g.alert){
    const step=pathStep(g,player);if(step){g.x=step.x;g.y=step.y;}
-   if(dist(g,player)<=1){caught();return;}
+   if(dist(g,player)===0){caught();return;}
   }else{
    const dx=g.patrol,ny=g.y,nx=g.x+dx;
    if(!blockedForGuard(nx,ny)&&Math.random()<.7)g.x=nx;else g.patrol*=-1;
