@@ -573,10 +573,12 @@ $("prisonEscapeCard")?.addEventListener("click",()=>{
   panel.classList.remove("hidden");
   if(currentProfile?.role!=="admin")openMemberPage("prisonEscapePanel");
   else gamesView?.classList.add("games-page-game-open");
-  requestAnimationFrame(()=>{panel.scrollIntoView({behavior:"smooth",block:"start"});window.initPrisonEscapeGame?.();});
+  requestAnimationFrame(()=>window.initPrisonEscapeGame?.());
 });
 $("closePrisonEscapeBtn")?.addEventListener("click",()=>{
   window.stopPrisonEscapeGame?.();
+  $("prisonEscapePanel")?.classList.remove("prison-fullscreen-active");
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
   if(currentProfile?.role==="admin"){show("prisonEscapePanel",false);gamesView?.classList.remove("games-page-game-open");}
   else closeMemberPage();
 });
