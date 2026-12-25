@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const W=24,H=16;
 let level=1,missionLetter="R",player={x:2,y:13},walls=new Set(),letterTiles=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
-let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null;
+let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null,whistleAudio=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
 const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
@@ -52,7 +52,7 @@ function buildMap(){
  // Ensure number of mission cards matches the mission requirement.
  while(items.length<required){const spots=[[11,12],[19,5],[4,12],[20,12]];const [x,y]=spots[items.length];items.push({x,y,taken:false});}
  items=items.slice(0,required);
- layout.guards.forEach(([x,y],i)=>guards.push({x,y,alert:false,step:0,patrol:i%2===0?1:-1}));
+ layout.guards.forEach(([x,y],i)=>guards.push({x,y,alert:false,seeing:false,step:0,patrol:i%2===0?1:-1}));
  // Furniture and characters occupy distinct floor tiles.
  const occupied=new Set();
  const reserved=[...items.map(o=>k(o.x,o.y)),...layout.guards.map(([x,y])=>k(x,y)),k(player.x,player.y),k(exit.x,exit.y)];
@@ -74,7 +74,7 @@ function buildMap(){
  candidates.sort((a,b)=>b.d-a.d);
  while(guards.length<targetGuards&&candidates.length){
   const spot=candidates.shift();
-  guards.push({x:spot.x,y:spot.y,alert:false,step:0,patrol:guards.length%2===0?1:-1});
+  guards.push({x:spot.x,y:spot.y,alert:false,seeing:false,step:0,patrol:guards.length%2===0?1:-1});
   occupied.add(k(spot.x,spot.y));
  }
  collected=0;hidden=false;alerted=false;won=false;dead=false;health=100;lastHit=0;
@@ -174,6 +174,26 @@ function canHide(){
  return [...crates,...beds].some(o=>dist(o,player)<=1)||
   [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>wall(player.x+dx,player.y+dy));
 }
+function blowWhistle(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!whistleAudio)whistleAudio=new AudioCtx();
+  if(whistleAudio.state==="suspended")whistleAudio.resume();
+  const now=whistleAudio.currentTime;
+  const osc=whistleAudio.createOscillator(),gain=whistleAudio.createGain();
+  osc.type="sine";
+  osc.frequency.setValueAtTime(1750,now);
+  osc.frequency.linearRampToValueAtTime(2150,now+.16);
+  osc.frequency.linearRampToValueAtTime(1650,now+.38);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(.22,now+.035);
+  gain.gain.setValueAtTime(.18,now+.25);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
+  osc.connect(gain);gain.connect(whistleAudio.destination);
+  osc.start(now);osc.stop(now+.43);
+ }catch(e){}
+}
 function move(dx,dy){
  if(!running||won||dead)return;
  const nx=player.x+dx,ny=player.y+dy;
@@ -186,7 +206,6 @@ function move(dx,dy){
   if(collected<required){status("Mbola mila badge "+(required-collected)+" ianao vao afaka mivoaka.");draw();return;}
   completeMission();return;
  }
- if(guards.some(g=>dist(g,player)<=7)){alerted=true;guards.forEach(g=>g.alert=true);}
  updateStats();draw();
 }
 function toggleHide(){
@@ -235,12 +254,13 @@ function guardTick(){
  const now=Date.now();if(now-lastGuard<390)return;lastGuard=now;
  guards.forEach(g=>{
   const seesPlayer=guardCanSee(g);
-  if(hidden&&seesPlayer){
-   hidden=false;g.alert=true;alerted=true;
-   status("⚠️ Nahita anao ny garde! Manenjika anao izy izao.");
-  }else if(!hidden&&seesPlayer){
+  if(seesPlayer&&!g.seeing){
+   blowWhistle();
    g.alert=true;alerted=true;
+   if(hidden)hidden=false;
+   status("📯 PIIII! Nampaneno sifflet ny garde satria nahita anao! Manenjika anao izy izao.");
   }
+  g.seeing=seesPlayer;
   if(g.alert){
    const step=pathStep(g,player);if(step){g.x=step.x;g.y=step.y;}
   }else{
@@ -304,8 +324,20 @@ function draw(){
  crates.forEach(o=>{rr(c,o.x*tile+tile*.1,o.y*tile+tile*.1,tile*.8,tile*.8,tile*.1,"#986236","#58391f");c.strokeStyle="#d4a36a";c.lineWidth=tile*.07;c.beginPath();c.moveTo(o.x*tile+tile*.22,o.y*tile+tile*.22);c.lineTo(o.x*tile+tile*.78,o.y*tile+tile*.78);c.moveTo(o.x*tile+tile*.78,o.y*tile+tile*.22);c.lineTo(o.x*tile+tile*.22,o.y*tile+tile*.78);c.stroke();});
  // Cameras and their surveillance cones.
  cameras.forEach(o=>{c.fillStyle="#263746";c.beginPath();c.arc((o.x+.5)*tile,(o.y+.5)*tile,tile*.19,0,Math.PI*2);c.fill();c.fillStyle="#ef4444";c.beginPath();c.arc((o.x+.5)*tile,(o.y+.5)*tile,tile*.07,0,Math.PI*2);c.fill();c.fillStyle="#ef44441c";c.beginPath();c.moveTo((o.x+.5)*tile,(o.y+.5)*tile);c.lineTo((o.x-3)*tile,(o.y+3)*tile);c.lineTo((o.x+3)*tile,(o.y+3)*tile);c.closePath();c.fill();});
- // Mission cards.
- items.forEach(o=>{if(o.taken)return;const cx=(o.x+.5)*tile,cy=(o.y+.5)*tile;c.save();c.translate(cx,cy);c.rotate(-.15);rr(c,-tile*.22,-tile*.15,tile*.44,tile*.3,tile*.05,"#facc15","#805d0b");c.fillStyle="#5b4100";c.font="bold "+(tile*.22)+"px sans-serif";c.textAlign="center";c.fillText("ID",0,tile*.08);c.restore();});
+ // Lakile vy tranainy hanokafana ny varavarana.
+ items.forEach(o=>{
+  if(o.taken)return;
+  const cx=(o.x+.5)*tile,cy=(o.y+.5)*tile;
+  c.save();c.translate(cx,cy);c.rotate(-Math.PI/4);
+  c.strokeStyle="#704719";c.lineWidth=tile*.17;c.lineCap="round";
+  c.beginPath();c.arc(-tile*.19,0,tile*.19,0,Math.PI*2);c.stroke();
+  c.strokeStyle="#e5b957";c.lineWidth=tile*.105;
+  c.beginPath();c.arc(-tile*.19,0,tile*.19,0,Math.PI*2);c.stroke();
+  c.beginPath();c.moveTo(-tile*.01,0);c.lineTo(tile*.39,0);
+  c.lineTo(tile*.39,tile*.16);c.moveTo(tile*.23,0);c.lineTo(tile*.23,tile*.13);c.stroke();
+  c.fillStyle="#f7d77c";c.beginPath();c.arc(-tile*.19,0,tile*.075,0,Math.PI*2);c.fill();
+  c.restore();
+ });
  // Exit marker.
  rr(c,exit.x*tile+tile*.08,exit.y*tile+tile*.08,tile*.84,tile*.84,tile*.15,collected>=required?"#23834d":"#64748b","#e8f6ea");c.fillStyle="#fff";c.font="900 "+(tile*.25)+"px sans-serif";c.textAlign="center";c.fillText("EXIT",(exit.x+.5)*tile,(exit.y+.58)*tile);
  // Guard pursuit indicators and player health.
