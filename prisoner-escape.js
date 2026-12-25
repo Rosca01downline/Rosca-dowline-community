@@ -32,9 +32,10 @@ function crateAt(x,y){return (x===3&&y===6)||(x===9&&y===7)||(x===12&&y===2);}
 function move(dx,dy){
  if(!running||won)return;
  const nx=player.x+dx,ny=player.y+dy;
- if(wall(nx,ny))return;
- if(nx===6&&ny===5&&!keyTaken){status("Mbola mihidy ny varavarana. Tadiavo aloha ny lakile mavo.");return;}
- if(nx===6&&ny===5&&keyTaken){baseWalls.delete("6,5");status("Nisokatra ny varavarana! Mandrosoa any amin'ny fivoahana.");}
+ const isDoor=nx===6&&ny===5;
+ if(wall(nx,ny)&&!isDoor)return;
+ if(isDoor&&!keyTaken){status("Mbola mihidy ny varavarana. Tadiavo aloha ny lakile mavo.");return;}
+ if(isDoor&&keyTaken){baseWalls.delete("6,5");status("Nisokatra ny varavarana! Mandrosoa any amin'ny fivoahana.");}
  player={x:nx,y:ny};
  if(!keyTaken&&player.x===3&&player.y===3){keyTaken=true;status("Azonao ny lakile! Mankanesa amin'ny varavarana eo afovoany.");}
  if(player.x===13&&player.y===8){
