@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261224-gamesicons1">
+  <link rel="stylesheet" href="styles.css?v=20261225-prison1">
   <style>
     #dollarRain{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
     #dollarRain .ariary-note{position:absolute;top:-45vh;width:clamp(360px,68vw,600px);height:auto;max-width:none;filter:drop-shadow(0 12px 18px #0007);transform:translateX(-50%);animation:ariary-fall 15s cubic-bezier(.35,.05,.65,.95) forwards}
@@ -104,6 +104,7 @@
         <button id="snakeGameCard" class="game-icon-card" type="button" aria-label="Snake Challenge"><img src="icons/game-snake.svg?v=1" alt="Snake Challenge"/></button>
         <button id="rescueHeroCard" class="game-icon-card" type="button" aria-label="ROSCA Hero"><img src="icons/game-hero.svg?v=1" alt="ROSCA Hero"/></button>
         <button id="tapTapCard" class="game-icon-card" type="button" aria-label="Tap Tap"><img src="icons/game-taptap.svg?v=1" alt="Tap Tap"/></button>
+        <button id="prisonEscapeCard" class="game-icon-card" type="button" aria-label="Prison Escape"><img src="icons/game-prison-escape.svg?v=1" alt="Prison Escape"/></button>
       </div>
       <div id="gamesPagePanels"></div>
     </section>
@@ -159,6 +160,21 @@
       <div class="rescue-controls"><button data-rescue-key="ArrowLeft">◀</button><button data-rescue-key="ArrowUp">▲</button><button data-rescue-key="ArrowRight">▶</button><button data-rescue-key="j">⚔️</button><button data-rescue-key="k">🦵</button><button id="rescueSwordToggle" type="button" aria-label="Sabatra mivoaka">⚔️</button><button id="rescueCrouchToggle" type="button" aria-label="Mihondrika">🧎</button></div>
       <div class="snake-actions"><button id="rescueStartBtn" class="btn primary" type="button">▶ PLAY</button></div>
       <p id="rescueResult" class="message hidden">Mission vita!</p><p class="muted">Fanaraha-maso: ◀ ▶ mandeha · ▲ mitsambikina · ⚔️ miady. Mila mamonjy olona 2 ianao ary mitondra azy ireo any amin'ny faritra maitso.</p>
+    </section>
+    <section id="prisonEscapePanel" class="panel prison-escape-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>🔐 PRISON ESCAPE — MPITSOAKA FONJA</h2></div><button id="closePrisonEscapeBtn" class="btn ghost small" type="button">← Hiverina</button></div>
+      <p class="muted">Mitadiava lakile, ialao ny mpiambina, miafena ao ambadiky ny vata, ary tadiavo ny varavarana fivoahana.</p>
+      <div class="prison-escape-stats"><div><small>NIVEAU</small><strong id="prisonLevel">1</strong></div><div><small>LAKILE</small><strong id="prisonKeyStatus">Tsy mbola azo</strong></div><div><small>FIAFENANA</small><strong id="prisonHideStatus">Tsy miafina</strong></div></div>
+      <div id="prisonEscapeStatus" class="prison-escape-status" role="status">Tsindrio PLAY hanombohana ny fandosirana.</div>
+      <div class="prison-escape-board"><canvas id="prisonEscapeCanvas" width="750" height="500" aria-label="Sarin'ny fonja sy ny mpigadra, mpiambina ary varavarana"></canvas></div>
+      <div class="prison-escape-controls">
+        <div class="prison-escape-pad">
+          <button type="button" data-prison-dir="up" aria-label="Miakatra">▲</button>
+          <div><button type="button" data-prison-dir="left" aria-label="Miankavia">◀</button><button type="button" data-prison-dir="down" aria-label="Midina">▼</button><button type="button" data-prison-dir="right" aria-label="Miankavanana">▶</button></div>
+        </div>
+        <div class="prison-escape-actions"><button id="prisonHideBtn" class="btn secondary" type="button">🧎 Miafina</button><button id="prisonPlayBtn" class="btn primary" type="button">▶ PLAY</button></div>
+      </div>
+      <p class="muted">Fanaraha-maso: bokotra zana-tsipìka na WASD. Tsindrio MIAFINA rehefa eo akaikin'ny vata. Tsy misy SC na solde ampiasaina amin'ity lalao ity.</p>
     </section>
     <section id="tapTapPanel" class="panel tap-tap-panel hidden">
       <div class="section-head"><div><span class="eyebrow">LALAO VAOVAO</span><h2>⚡ TAP TAP — DÉFI RÉFLEXE</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="tapTapHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="closeTapTapBtn" class="btn ghost small" type="button">Hidio</button></div></div>
@@ -732,7 +748,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261224-gamesicons1";
+      app.src="app.js?v=20261225-prison1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
@@ -764,5 +780,6 @@
 <script src="fanorina-fito.js?v=20261224-gamesicons1"></script>
 <script src="snake-game.js?v=20261224-help1"></script>
 <script src="tap-tap.js?v=20261224-help1"></script>
+<script src="prisoner-escape.js?v=20261225-prison1"></script>
 </body>
 </html>
