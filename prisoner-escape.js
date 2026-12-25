@@ -187,8 +187,8 @@ function blowWhistle(){
   osc.frequency.linearRampToValueAtTime(2150,now+.16);
   osc.frequency.linearRampToValueAtTime(1650,now+.38);
   gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(.22,now+.035);
-  gain.gain.setValueAtTime(.18,now+.25);
+  gain.gain.exponentialRampToValueAtTime(1.32,now+.035);
+  gain.gain.setValueAtTime(1.08,now+.25);
   gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
   osc.connect(gain);gain.connect(whistleAudio.destination);
   osc.start(now);osc.stop(now+.43);
