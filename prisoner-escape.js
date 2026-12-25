@@ -45,6 +45,7 @@ function updateStats(){
  if(a)a.textContent=String(level);
  if(b)b.textContent=collected+"/"+required;
  if(c)c.textContent=hidden?"Miafina ✓":"Tsy miafina";
+ const guard=$("prisonGuardStatus");if(guard)guard.textContent=alerted?"Manenjika anao!":"Mbola tsy nahita";
  if(p)p.textContent=running?"⏸ MIATO":"▶ PLAY";
  if(h)h.textContent=hidden?"Mivoaha":"🧎 Miafina";
 }
