@@ -53,12 +53,30 @@ function buildMap(){
  while(items.length<required){const spots=[[11,12],[19,5],[4,12],[20,12]];const [x,y]=spots[items.length];items.push({x,y,taken:false});}
  items=items.slice(0,required);
  layout.guards.forEach(([x,y],i)=>guards.push({x,y,alert:false,step:0,patrol:i%2===0?1:-1}));
- // Furniture occupies its tile: keep every object on a distinct, otherwise empty floor tile.
+ // Furniture and characters occupy distinct floor tiles.
  const occupied=new Set();
  const reserved=[...items.map(o=>k(o.x,o.y)),...layout.guards.map(([x,y])=>k(x,y)),k(player.x,player.y),k(exit.x,exit.y)];
  reserved.forEach(id=>occupied.add(id));
  crates=crates.filter(o=>{const id=k(o.x,o.y);if(wall(o.x,o.y)||occupied.has(id))return false;occupied.add(id);return true;});
  beds=beds.filter(o=>{const id=k(o.x,o.y);if(wall(o.x,o.y)||occupied.has(id))return false;occupied.add(id);return true;});
+ crates.forEach(o=>occupied.add(k(o.x,o.y)));
+ beds.forEach(o=>occupied.add(k(o.x,o.y)));
+ // Isaky ny mission dia +1 ny garde: mission 1 = 2, mission 2 = 3, sns.
+ // Mitohy ny mission tsy misy farany; raha feno ny toerana azo aleha dia ampiasaina ny toerana malalaka sisa.
+ const targetGuards=level+1;
+ const candidates=[];
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+  const id=k(x,y);
+  if(!wall(x,y)&&!occupied.has(id)&&!crates.some(o=>o.x===x&&o.y===y)&&!beds.some(o=>o.x===x&&o.y===y)){
+   candidates.push({x,y,d:dist({x,y},player)});
+  }
+ }
+ candidates.sort((a,b)=>b.d-a.d);
+ while(guards.length<targetGuards&&candidates.length){
+  const spot=candidates.shift();
+  guards.push({x:spot.x,y:spot.y,alert:false,step:0,patrol:guards.length%2===0?1:-1});
+  occupied.add(k(spot.x,spot.y));
+ }
  collected=0;hidden=false;alerted=false;won=false;dead=false;health=100;lastHit=0;
  resizeCanvas();updateStats();draw();
 }
@@ -194,7 +212,7 @@ function caught(){
  if(dead)return;
  const damage=50/Math.max(1,guards.length);
  health=Math.max(0,health-damage);lastHit=Date.now();
- status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health.toFixed(2)+"% (−"+damage.toFixed(2)+"%).");
+ status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health.toFixed(2)+"% (−"+damage.toFixed(2)+"% / "+guards.length+" garde).");
  if(health<=0){
   dead=true;running=false;hidden=false;alerted=false;
   status("☠️ RESY! Lany ny fahasalamanao. Miverina ny mission...");
