@@ -324,18 +324,32 @@ function draw(){
  crates.forEach(o=>{rr(c,o.x*tile+tile*.1,o.y*tile+tile*.1,tile*.8,tile*.8,tile*.1,"#986236","#58391f");c.strokeStyle="#d4a36a";c.lineWidth=tile*.07;c.beginPath();c.moveTo(o.x*tile+tile*.22,o.y*tile+tile*.22);c.lineTo(o.x*tile+tile*.78,o.y*tile+tile*.78);c.moveTo(o.x*tile+tile*.78,o.y*tile+tile*.22);c.lineTo(o.x*tile+tile*.22,o.y*tile+tile*.78);c.stroke();});
  // Cameras and their surveillance cones.
  cameras.forEach(o=>{c.fillStyle="#263746";c.beginPath();c.arc((o.x+.5)*tile,(o.y+.5)*tile,tile*.19,0,Math.PI*2);c.fill();c.fillStyle="#ef4444";c.beginPath();c.arc((o.x+.5)*tile,(o.y+.5)*tile,tile*.07,0,Math.PI*2);c.fill();c.fillStyle="#ef44441c";c.beginPath();c.moveTo((o.x+.5)*tile,(o.y+.5)*tile);c.lineTo((o.x-3)*tile,(o.y+3)*tile);c.lineTo((o.x+3)*tile,(o.y+3)*tile);c.closePath();c.fill();});
- // Lakile vy tranainy hanokafana ny varavarana.
- items.forEach(o=>{
+ // Lakile mainty, voasodina fotsy, mamirapiratra ary mihetsika.
+ const keyTime=Date.now()/1000;
+ items.forEach((o,i)=>{
   if(o.taken)return;
-  const cx=(o.x+.5)*tile,cy=(o.y+.5)*tile;
-  c.save();c.translate(cx,cy);c.rotate(-Math.PI/4);
-  c.strokeStyle="#704719";c.lineWidth=tile*.17;c.lineCap="round";
-  c.beginPath();c.arc(-tile*.19,0,tile*.19,0,Math.PI*2);c.stroke();
-  c.strokeStyle="#e5b957";c.lineWidth=tile*.105;
+  const bob=Math.sin(keyTime*3.8+i*1.7)*tile*.09;
+  const spin=Math.sin(keyTime*2.4+i)*.16;
+  const cx=(o.x+.5)*tile,cy=(o.y+.5)*tile+bob;
+  c.save();c.translate(cx,cy);c.rotate(-Math.PI/4+spin);
+  c.shadowColor="#ffffff";c.shadowBlur=tile*(.22+.12*(.5+.5*Math.sin(keyTime*5+i)));
+  // Peratra lehibe sy tahony mainty misy sisiny fotsy mamirapiratra.
+  c.lineCap="round";c.lineJoin="round";
+  c.strokeStyle="#ffffff";c.lineWidth=tile*.20;
   c.beginPath();c.arc(-tile*.19,0,tile*.19,0,Math.PI*2);c.stroke();
   c.beginPath();c.moveTo(-tile*.01,0);c.lineTo(tile*.39,0);
   c.lineTo(tile*.39,tile*.16);c.moveTo(tile*.23,0);c.lineTo(tile*.23,tile*.13);c.stroke();
-  c.fillStyle="#f7d77c";c.beginPath();c.arc(-tile*.19,0,tile*.075,0,Math.PI*2);c.fill();
+  c.shadowBlur=0;
+  c.strokeStyle="#080b10";c.lineWidth=tile*.115;
+  c.beginPath();c.arc(-tile*.19,0,tile*.19,0,Math.PI*2);c.stroke();
+  c.beginPath();c.moveTo(-tile*.01,0);c.lineTo(tile*.39,0);
+  c.lineTo(tile*.39,tile*.16);c.moveTo(tile*.23,0);c.lineTo(tile*.23,tile*.13);c.stroke();
+  // Famirapiratana fotsy mihetsika eo ambonin'ny lakile.
+  const shine=(Math.sin(keyTime*4+i*2)+1)/2;
+  c.strokeStyle="rgba(255,255,255,"+(.35+.6*shine)+")";c.lineWidth=tile*.035;
+  c.beginPath();c.arc(-tile*.19,0,tile*.135,-Math.PI*.82,-Math.PI*.2);c.stroke();
+  c.beginPath();c.moveTo(tile*.05,-tile*.045);c.lineTo(tile*.28,-tile*.045);c.stroke();
+  c.fillStyle="#ffffff";c.beginPath();c.arc(-tile*.19,0,tile*.045,0,Math.PI*2);c.fill();
   c.restore();
  });
  // Exit marker.
