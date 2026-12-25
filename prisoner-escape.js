@@ -21,11 +21,10 @@ function buildMap(){
  walls=new Set();items=[];guards=[];crates=layout.crates.map(([x,y])=>({x,y}));beds=layout.beds.map(([x,y])=>({x,y}));cameras=layout.cams.map(([x,y])=>({x,y}));
  for(let x=0;x<W;x++){addWall(x,0);addWall(x,H-1);}
  for(let y=0;y<H;y++){addWall(0,y);addWall(W-1,y);}
- // Separate cell block, dining hall, security wing and exit yard with open guarded passages.
- for(let y=1;y<H-1;y++){if(y!==layout.doors[0]&&y!==layout.doors[1])addWall(7,y);if(y!==layout.doors[2]&&y!==layout.doors[3])addWall(15,y);}
- for(let x=1;x<23;x++){if(x!==3&&x!==11&&x!==19)addWall(x,7);}
- // Break the horizontal divider where it crosses the vertical passages.
- [7,15].forEach(x=>walls.delete(k(x,7)));
+ // Ny rindrina manodidina ny fonja ihany no sakana.
+ // Ny fizarazarana efitra dia loko/famolavolana fotsiny, fa tsy rindrina,
+ // mba hahafahan'ny joueur sy ny garde mandalo amin'ny lalana rehetra.
+ // Tsy mametraka rindrina anatiny izahay.
  // Keep all mission objects and spawn tiles walkable.
  player={x:2,y:2};exit={x:22,y:14};
  required=level%4===0?3:(level%4===2?2:1);
@@ -73,7 +72,7 @@ function canHide(){return crates.some(o=>dist(o,player)<=1);}
 function move(dx,dy){
  if(!running||won)return;
  const nx=player.x+dx,ny=player.y+dy;
- if(wall(nx,ny))return;
+ if(wall(nx,ny)){status("RINDRINA: tsy afaka mandalo eto.");return;}
  player={x:nx,y:ny};hidden=false;
  const item=items.find(o=>!o.taken&&o.x===nx&&o.y===ny);
  if(item){item.taken=true;collected++;status("Nahazo badge "+collected+"/"+required+" ianao. Tadiavo ny fivoahana.");}
