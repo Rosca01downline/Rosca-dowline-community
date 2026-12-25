@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const W=24,H=16;
 let level=1,player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
-let tile=32,offsetX=0,offsetY=0,dpr=1;
+let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
 const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
@@ -46,6 +46,46 @@ function buildMap(){
  beds=beds.filter(o=>{const id=k(o.x,o.y);if(wall(o.x,o.y)||occupied.has(id))return false;occupied.add(id);return true;});
  collected=0;hidden=false;alerted=false;won=false;dead=false;health=100;lastHit=0;
  resizeCanvas();updateStats();draw();
+}
+function finishIntro(){
+ if(introTimer){clearTimeout(introTimer);introTimer=null;}
+ if(introPlayer){try{introPlayer.destroy();}catch(e){}introPlayer=null;}
+ const intro=$("prisonEscapeIntro"),gameplay=$("prisonEscapeGameplay");
+ if(intro)intro.classList.add("hidden");
+ if(gameplay)gameplay.classList.remove("hidden");
+ resizeCanvas();
+ status("MISSION "+level+": "+missionName()+". Tsindrio PLAY hanombohana.");
+}
+function createIntroPlayer(){
+ const mount=$("prisonIntroPlayer");if(!mount||!window.YT?.Player)return;
+ introPlayer=new YT.Player("prisonIntroPlayer",{
+  videoId:"op1ZFTXScvg",
+  playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:0,end:51},
+  events:{
+   onReady:event=>{
+    try{event.target.mute();event.target.playVideo();}catch(e){}
+    if(introTimer)clearTimeout(introTimer);
+    introTimer=setTimeout(finishIntro,51000);
+   },
+   onStateChange:event=>{if(event.data===YT.PlayerState.ENDED)finishIntro();},
+   onError:()=>{const note=$("prisonEscapeIntro")?.querySelector("small");if(note)note.textContent="Tsy afaka nampiditra ilay vidéo. Tsindrio Hanomboka ny lalao.";}
+  }
+ });
+}
+function showIntro(){
+ const intro=$("prisonEscapeIntro"),gameplay=$("prisonEscapeGameplay");
+ if(!intro||!gameplay){return;}
+ intro.classList.remove("hidden");gameplay.classList.add("hidden");
+ const begin=()=>{if(window.YT?.Player)createIntroPlayer();};
+ if(window.YT?.Player){begin();return;}
+ if(!window.__prisonYouTubeApiLoading){
+  window.__prisonYouTubeApiLoading=true;
+  const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";
+  api.onerror=()=>{const note=intro.querySelector("small");if(note)note.textContent="Tsy tafiditra ny vidéo. Tsindrio Hanomboka ny lalao."};
+  document.head.appendChild(api);
+ }
+ const wait=setInterval(()=>{if(window.YT?.Player){clearInterval(wait);begin();}},150);
+ setTimeout(()=>clearInterval(wait),15000);
 }
 function updateStats(){
  const a=$("prisonLevel"),b=$("prisonKeyStatus"),c=$("prisonHideStatus"),p=$("prisonPlayBtn"),h=$("prisonHideBtn");
@@ -245,7 +285,7 @@ function start(){
  else status("Niato vetivety ny mission.");
  updateStats();draw();
 }
-function stop(){running=false;if(loop){clearInterval(loop);loop=null;}updateStats();}
+function stop(){running=false;if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.destroy();}catch(e){}introPlayer=null;}updateStats();}
 function requestFullScreen(){
  const panel=$("prisonEscapePanel");if(!panel)return;
  panel.classList.add("prison-fullscreen-active");
@@ -260,6 +300,7 @@ function bind(){
   );
  }
  $("prisonPlayBtn")?.addEventListener("click",start);
+ $("prisonIntroSkipBtn")?.addEventListener("click",finishIntro);
  $("prisonHideBtn")?.addEventListener("click",toggleHide);
  $("prisonFullscreenBtn")?.addEventListener("click",requestFullScreen);
  document.querySelectorAll("[data-prison-dir]").forEach(btn=>{const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[btn.dataset.prisonDir];btn.addEventListener("click",()=>move(d[0],d[1]));});
@@ -273,6 +314,6 @@ function bind(){
  window.addEventListener("resize",resizeCanvas);
  document.addEventListener("fullscreenchange",()=>{setTimeout(resizeCanvas,100);if(!document.fullscreenElement)$("prisonEscapePanel")?.classList.remove("prison-fullscreen-active");});
 }
-window.initPrisonEscapeGame=function(){if(!initialized){bind();initialized=true;}requestFullScreen();buildMap();status("MISSION 1: "+missionName()+". Tsindrio PLAY hanombohana.");if(!loop)loop=setInterval(guardTick,120);};
+window.initPrisonEscapeGame=function(){if(!initialized){bind();initialized=true;}requestFullScreen();buildMap();showIntro();if(!loop)loop=setInterval(guardTick,120);};
 window.stopPrisonEscapeGame=stop;
 })();
