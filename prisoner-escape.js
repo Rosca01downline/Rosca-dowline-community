@@ -250,6 +250,12 @@ function requestFullScreen(){
  setTimeout(resizeCanvas,80);
 }
 function bind(){
+ const gamePanel=$("prisonEscapePanel");
+ if(gamePanel){
+  ["contextmenu","selectstart","dragstart","copy","cut","paste"].forEach(type=>
+   gamePanel.addEventListener(type,e=>e.preventDefault())
+  );
+ }
  $("prisonPlayBtn")?.addEventListener("click",start);
  $("prisonHideBtn")?.addEventListener("click",toggleHide);
  $("prisonFullscreenBtn")?.addEventListener("click",requestFullScreen);
