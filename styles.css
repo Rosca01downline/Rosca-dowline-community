@@ -1178,3 +1178,12 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
  -webkit-user-drag:none!important;
  user-drag:none!important;
 }
+
+/* Prison Escape opening video: first 51 seconds, then reveal gameplay. */
+.prison-escape-intro{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;background:#081722;border:1px solid #365063;border-radius:12px;text-align:center;color:#fff}
+.prison-intro-player{width:min(100%,900px);aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.prison-intro-player iframe{width:100%!important;height:100%!important;border:0}
+.prison-escape-intro p{margin:0;color:#fff;font-weight:900}
+.prison-escape-intro small{color:#c5d5df;font-size:11px}
+.prison-escape-gameplay{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:5px}
+.prison-escape-gameplay.hidden{display:none!important}
