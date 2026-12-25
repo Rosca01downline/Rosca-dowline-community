@@ -7,7 +7,7 @@ let collected=0,required=1,hidden=false,running=false,won=false,alerted=false,la
 let tile=32,offsetX=0,offsetY=0,dpr=1;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
-const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H;
+const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const layouts=[
  {doors:[3,11,5,13],crates:[[4,4],[10,3],[18,11],[20,5]],beds:[[2,4],[4,2],[2,5]],cams:[[20,2]],key:[[10,12]],guards:[[20,3],[15,13]]},
@@ -21,11 +21,16 @@ function buildMap(){
  walls=new Set();items=[];guards=[];crates=layout.crates.map(([x,y])=>({x,y}));beds=layout.beds.map(([x,y])=>({x,y}));cameras=layout.cams.map(([x,y])=>({x,y}));
  for(let x=0;x<W;x++){addWall(x,0);addWall(x,H-1);}
  for(let y=0;y<H;y++){addWall(0,y);addWall(W-1,y);}
- // Ny rindrina manodidina ny fonja ihany no sakana.
- // Ny fizarazarana efitra dia loko/famolavolana fotsiny, fa tsy rindrina,
- // mba hahafahan'ny joueur sy ny garde mandalo amin'ny lalana rehetra.
- // Tsy mametraka rindrina anatiny izahay.
- // Keep all mission objects and spawn tiles walkable.
+ // Mametraka rindrina anatiny mitovy amin'ny hita eo amin'ny plateau.
+ // Ny varavarana (doors) ihany no banga ahafahana mandalo.
+ for(let y=1;y<H-1;y++){
+  if(y!==layout.doors[0]&&y!==layout.doors[1])addWall(7,y);
+  if(y!==layout.doors[2]&&y!==layout.doors[3])addWall(15,y);
+ }
+ for(let x=1;x<W-1;x++){
+  if(x!==3&&x!==11&&x!==19&&x!==7&&x!==15)addWall(x,7);
+ }
+ // Ny gorodona rehetra ankoatra ireo rindrina ireo dia azo aleha.
  player={x:2,y:13};exit={x:22,y:14};
  required=level%4===0?3:(level%4===2?2:1);
  layout.key.forEach(([x,y])=>items.push({x,y,taken:false}));
@@ -154,17 +159,7 @@ function draw(){
   c.moveTo(x*tile+tile*.1,y*tile+tile*.35);c.lineTo(x*tile+tile*.9,y*tile+tile*.35);
   c.moveTo(x*tile+tile*.5,y*tile+tile*.35);c.lineTo(x*tile+tile*.5,y*tile+tile*.95);c.stroke();
  }
- // Restore the original room-divider appearance, but DO NOT add these tiles
- // to the collision set: the player and guards can walk straight over them.
- const roomLayout=layouts[(level-1)%layouts.length];
- for(let y=1;y<H-1;y++){
-  if(y!==roomLayout.doors[0]&&y!==roomLayout.doors[1])paintWall(7,y);
-  if(y!==roomLayout.doors[2]&&y!==roomLayout.doors[3])paintWall(15,y);
- }
- for(let x=1;x<W-1;x++){
-  if(x!==3&&x!==11&&x!==19&&x!==7&&x!==15)paintWall(x,7);
- }
- // Only perimeter wall tiles are collision walls.
+ // Ny rindrina aseho eto ihany koa no tena manakana ny fivezivezena.
  walls.forEach(id=>{const [x,y]=id.split(",").map(Number);paintWall(x,y);});
  // Cell bars and doorways.
  for(let y=2;y<6;y++)for(let x=1;x<6;x+=1){if(x===1||x===5||y===2||y===5){c.strokeStyle="#687c86";c.lineWidth=Math.max(2,tile*.07);c.beginPath();c.moveTo(x*tile+tile*.5,y*tile);c.lineTo(x*tile+tile*.5,(y+1)*tile);c.stroke();}}
