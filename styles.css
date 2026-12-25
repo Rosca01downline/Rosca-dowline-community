@@ -1137,3 +1137,5 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 #gamesView.games-page-game-open .games-launch-grid{display:none!important}
 @media(max-width:560px){.games-launch-grid{grid-template-columns:repeat(3,76px);gap:12px}.game-icon-card{width:76px;height:76px;border-radius:15px}}
 @media(max-width:340px){.games-launch-grid{grid-template-columns:repeat(2,80px)}.game-icon-card{width:80px;height:80px}}
+
+.daily-tasks-card .daily-tasks-open .daily-tasks-count{display:block;width:100%;margin-top:5px;padding:7px 9px;border-radius:8px;background:#fff2c9;color:#533b08;font-size:11px;font-weight:900;line-height:1.35;white-space:normal}
