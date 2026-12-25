@@ -28,7 +28,7 @@ set search_path = public, extensions, pg_temp
 as $$
 declare
   v_member_id uuid;
-  v_balance integer;
+  v_balance numeric;
   v_daily_earned integer;
 begin
   if auth.uid() is null then
