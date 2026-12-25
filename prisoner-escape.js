@@ -76,7 +76,7 @@ function move(dx,dy){
  player={x:nx,y:ny};hidden=false;
  const item=items.find(o=>!o.taken&&o.x===nx&&o.y===ny);
  if(item){item.taken=true;collected++;status("Nahazo badge "+collected+"/"+required+" ianao. Tadiavo ny fivoahana.");}
- if(guards.some(g=>dist(g,player)===0)){caught();return;}
+ // Les gardes ne bloquent pas le déplacement du joueur.
  if(player.x===exit.x&&player.y===exit.y){
   if(collected<required){status("Mbola mila badge "+(required-collected)+" ianao vao afaka mivoaka.");draw();return;}
   completeMission();return;
@@ -110,7 +110,7 @@ function guardTick(){
   if(hidden){g.alert=false;return;}
   if(g.alert){
    const step=pathStep(g,player);if(step){g.x=step.x;g.y=step.y;}
-   if(dist(g,player)===0){caught();return;}
+   // La poursuite reste visuelle; elle ne bloque pas les déplacements du joueur.
   }else{
    const dx=g.patrol,ny=g.y,nx=g.x+dx;
    if(!blockedForGuard(nx,ny)&&Math.random()<.7)g.x=nx;else g.patrol*=-1;
