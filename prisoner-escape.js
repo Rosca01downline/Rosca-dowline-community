@@ -59,7 +59,7 @@ function finishIntro(){
 function createIntroPlayer(){
  const mount=$("prisonIntroPlayer");if(!mount||!window.YT?.Player)return;
  if(introPlayer){
-  try{introPlayer.mute();introPlayer.seekTo(0,true);introPlayer.playVideo();}catch(e){}
+  try{introPlayer.unMute();introPlayer.setVolume(100);introPlayer.seekTo(0,true);introPlayer.playVideo();}catch(e){}
   if(introTimer)clearTimeout(introTimer);
   introTimer=setTimeout(finishIntro,51000);
   return;
@@ -69,7 +69,7 @@ function createIntroPlayer(){
   playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:0,end:51},
   events:{
    onReady:event=>{
-    try{event.target.mute();event.target.playVideo();}catch(e){}
+    try{event.target.unMute();event.target.setVolume(100);event.target.playVideo();}catch(e){}
     if(introTimer)clearTimeout(introTimer);
     introTimer=setTimeout(finishIntro,51000);
    },
