@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const W=24,H=16;
-let level=1,missionLetter="R",player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
+let level=1,missionLetter="R",player={x:2,y:13},walls=new Set(),letterTiles=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
 let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
@@ -39,21 +39,11 @@ function buildMap(){
  for(let x=1;x<W-1;x++){
   if(x!==3&&x!==11&&x!==19&&x!==7&&x!==15)addWall(x,7);
  }
- // Mamorona litera ROSCA amin'ny rindrina anatiny isaky ny mission.
- // Tsy apetraka eo ambonin'ny badge, garde, fanaka na fivoahana ny rindrina.
- const reservedLetterTiles=new Set([
-  ...layout.key.map(([x,y])=>k(x,y)),
-  ...layout.guards.map(([x,y])=>k(x,y)),
-  ...crates.map(o=>k(o.x,o.y)),
-  ...beds.map(o=>k(o.x,o.y)),
-  k(2,13),k(22,14)
- ]);
- const pattern=letterPatterns[missionLetter];
- pattern.forEach((line,dy)=>[...line].forEach((bit,dx)=>{
-  if(bit==="1"){
-   const x=9+dx,y=8+dy,id=k(x,y);
-   if(!reservedLetterTiles.has(id))addWall(x,y);
-  }
+ // Ny litera ROSCA dia aseho amin'ny lokon'ny gorodona fotsiny.
+ // Tsy mamorona rindrina na sakana vaovao izy.
+ letterTiles=new Set();
+ letterPatterns[missionLetter].forEach((line,dy)=>[...line].forEach((bit,dx)=>{
+  if(bit==="1")letterTiles.add(k(9+dx,8+dy));
  }));
  // Ny gorodona rehetra ankoatra ireo rindrina ireo dia azo aleha.
  player={x:2,y:13};exit={x:22,y:14};
@@ -272,7 +262,7 @@ function draw(){
  // Floor tiles and room colour variations.
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const room=x<7?"#b6c2bd":x<15?"#c4c1ad":"#b7c4c7";
-  c.fillStyle=(x+y)%2?room:"#aab8b3";c.fillRect(x*tile,y*tile,tile,tile);
+  c.fillStyle=letterTiles.has(k(x,y))?"#f4c542":((x+y)%2?room:"#aab8b3");c.fillRect(x*tile,y*tile,tile,tile);
   c.strokeStyle="#71817d55";c.lineWidth=1;c.strokeRect(x*tile,y*tile,tile,tile);
  }
  // Room labels.
