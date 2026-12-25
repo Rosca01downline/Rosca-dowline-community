@@ -120,7 +120,7 @@ function guardTick(){
 }
 function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=Math.max(1,tile*.045);c.stroke();}}
 function drawPerson(c,o,type){
- const x=offsetX+o.x*tile,y=offsetY+o.y*tile,s=tile,cx=x+s/2,cy=y+s/2;
+ const x=o.x*tile,y=o.y*tile,s=tile,cx=x+s/2,cy=y+s/2;
  c.save();c.fillStyle="#0006";c.beginPath();c.ellipse(cx,cy+s*.34,s*.28,s*.1,0,0,Math.PI*2);c.fill();
  if(type==="player"){
   c.fillStyle="#ed7b3c";rr(c,cx-s*.25,cy-s*.03,s*.5,s*.48,s*.12,"#ed7b3c","#743a20");
