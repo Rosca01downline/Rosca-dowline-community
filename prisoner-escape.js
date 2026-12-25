@@ -2,13 +2,21 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const W=24,H=16;
-let level=1,player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
+let level=1,missionLetter="R",player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
 let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
 const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const missionLetters=["R","O","S","C","A"];
+const letterPatterns={
+ R:["11110","10001","10001","11110","10100","10010","10001"],
+ O:["01110","10001","10001","10001","10001","10001","01110"],
+ S:["01111","10000","10000","01110","00001","00001","11110"],
+ C:["01111","10000","10000","10000","10000","10000","01111"],
+ A:["01110","10001","10001","11111","10001","10001","10001"]
+};
 const layouts=[
  {doors:[3,11,5,13],crates:[[4,4],[10,3],[18,11],[20,5]],beds:[[2,4],[4,2],[2,5]],cams:[[20,2]],key:[[10,12]],guards:[[20,3],[15,13]]},
  {doors:[5,12,3,10],crates:[[3,10],[5,4],[11,11],[17,3],[20,10]],beds:[[2,3],[3,3],[4,3],[18,12]],cams:[[9,2],[20,13]],key:[[4,12],[18,4]],guards:[[20,2],[12,13],[20,12]]},
@@ -18,6 +26,7 @@ const layouts=[
 function addWall(x,y){walls.add(k(x,y));}
 function buildMap(){
  const layout=layouts[(level-1)%layouts.length];
+ missionLetter=missionLetters[(level-1)%missionLetters.length];
  walls=new Set();items=[];guards=[];crates=layout.crates.map(([x,y])=>({x,y}));beds=layout.beds.map(([x,y])=>({x,y}));cameras=layout.cams.map(([x,y])=>({x,y}));
  for(let x=0;x<W;x++){addWall(x,0);addWall(x,H-1);}
  for(let y=0;y<H;y++){addWall(0,y);addWall(W-1,y);}
@@ -30,6 +39,22 @@ function buildMap(){
  for(let x=1;x<W-1;x++){
   if(x!==3&&x!==11&&x!==19&&x!==7&&x!==15)addWall(x,7);
  }
+ // Mamorona litera ROSCA amin'ny rindrina anatiny isaky ny mission.
+ // Tsy apetraka eo ambonin'ny badge, garde, fanaka na fivoahana ny rindrina.
+ const reservedLetterTiles=new Set([
+  ...layout.key.map(([x,y])=>k(x,y)),
+  ...layout.guards.map(([x,y])=>k(x,y)),
+  ...crates.map(o=>k(o.x,o.y)),
+  ...beds.map(o=>k(o.x,o.y)),
+  k(2,13),k(22,14)
+ ]);
+ const pattern=letterPatterns[missionLetter];
+ pattern.forEach((line,dy)=>[...line].forEach((bit,dx)=>{
+  if(bit==="1"){
+   const x=9+dx,y=8+dy,id=k(x,y);
+   if(!reservedLetterTiles.has(id))addWall(x,y);
+  }
+ }));
  // Ny gorodona rehetra ankoatra ireo rindrina ireo dia azo aleha.
  player={x:2,y:13};exit={x:22,y:14};
  required=level%4===0?3:(level%4===2?2:1);
@@ -253,6 +278,7 @@ function draw(){
  // Room labels.
  c.fillStyle="#334155aa";c.font="900 "+Math.max(8,tile*.28)+"px sans-serif";c.textAlign="center";
  c.fillText("CELLULES",3.5*tile,.65*tile);c.fillText("RÉFECTOIRE",11*tile,.65*tile);c.fillText("POSTE DE GARDE",19*tile,.65*tile);c.fillText("COUR",19*tile,15.55*tile);
+ c.fillStyle="#f8fafc";c.font="900 "+Math.max(9,tile*.3)+"px sans-serif";c.textAlign="center";c.fillText("ROSCA : "+missionLetter,11.5*tile,7.65*tile);
  // Real boundary walls block movement. Interior partitions are visual only.
  function paintWall(x,y){
   rr(c,x*tile+1,y*tile+1,tile-2,tile-2,tile*.08,"#43525b","#263640");
