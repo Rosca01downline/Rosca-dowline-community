@@ -4064,9 +4064,9 @@ async function loadAdminWeeklyContributions(members){
       const existing=paidByWeek.get(key);
       if(!existing||new Date(c.paid_at||c.created_at||0)>new Date(existing.paid_at||existing.created_at||0))paidByWeek.set(key,c);
     }
-    return [member?.full_name||"—",wk?dateOnly(wk):"—",fmt(c.amount),date(c.paid_at||c.created_at)||"—"];
+    return [member?.full_name||"—",wk?dateOnly(wk):"—",fmt(c.amount),date(c.paid_at||c.created_at)||"—",wk||"",c.paid_at||c.created_at||""];
   });
-  paidRows.sort((a,b)=>String(b[1]).localeCompare(String(a[1]))||String(a[0]).localeCompare(String(b[0])));
+  paidRows.sort((a,b)=>String(b[4]).localeCompare(String(a[4]))||String(a[0]).localeCompare(String(b[0]))||String(b[5]).localeCompare(String(a[5])));
   if(!paidRows.length){
     paidHost.innerHTML='<p class="muted">Tsy mbola misy contribution voaloa.</p>';
   }else{
@@ -4074,7 +4074,7 @@ async function loadAdminWeeklyContributions(members){
     const weekKeys=[...new Set(paidRows.map(row=>String(row[1])))].sort((a,b)=>b.localeCompare(a));
     weekKeys.forEach((week,index)=>weekColors.set(week,index%2===0?"weekly-week-a":"weekly-week-b"));
     paidHost.innerHTML="<table><thead><tr>"+["Mpikambana","Herinandro / Tour","Contribution","Daty nandoavana"].map(h=>'<th>'+esc(h)+'</th>').join("")+"</tr></thead><tbody>"+
-      paidRows.map(row=>'<tr class="'+weekColors.get(String(row[1]))+'">'+row.map(value=>'<td>'+esc(String(value??""))+'</td>').join("")+"</tr>").join("")+
+      paidRows.map(row=>'<tr class="'+weekColors.get(String(row[1]))+'">'+row.slice(0,4).map(value=>'<td>'+esc(String(value??""))+'</td>').join("")+"</tr>").join("")+
       "</tbody></table>";
   }
 
