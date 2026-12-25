@@ -244,9 +244,27 @@ function caught(){
  }
  updateStats();draw();
 }
-function completeMission(){
- running=false;won=true;level++;status("🏆 Mission vita! Tafavoaka ianao. Miomàna amin'ny sarintany vaovao.");updateStats();draw();
- setTimeout(()=>{if($("prisonEscapePanel")&&!$("prisonEscapePanel").classList.contains("hidden")){buildMap();status("MISSION "+level+": "+missionName()+". Sarintany vaovao, mpiambina vaovao!");}},1800);
+async function completeMission(){
+ const completedLevel=level;
+ running=false;won=true;status("🏆 Mission vita! Eo am-panamarinana ny valisoa SC...");
+ updateStats();draw();
+ let rewardMessage="🏆 Mission vita! Tafavoaka ianao.";
+ try{
+  if(typeof window.claimPrisonEscapeReward!=="function")throw new Error("Tsy mbola vonona ny rafitra valisoa SC.");
+  const claimId=window.crypto?.randomUUID?window.crypto.randomUUID():null;
+  if(!claimId)throw new Error("Tsy afaka mamorona kaody fiarovana ho an'ny valisoa.");
+  const result=await window.claimPrisonEscapeReward(completedLevel,claimId);
+  if(result?.status==="credited")rewardMessage="🏆 Mission vita! +"+Number(result.reward_sc||10)+" SC voaray. Solde: "+Number(result.balance_sc||0).toLocaleString("fr-FR")+" SC.";
+  else if(result?.status==="daily_limit")rewardMessage="🏆 Mission vita! Tafavoaka ianao, saingy tratra ny fetra 100 SC isan'andro.";
+  else if(result?.status==="already_claimed")rewardMessage="🏆 Mission vita! Efa voaray ity valisoa ity.";
+  else rewardMessage="🏆 Mission vita! Tsy nisy crédit SC azo tamin'ity indray mitoraka ity.";
+ }catch(error){
+  console.error("Prison Escape reward error:",error);
+  rewardMessage="🏆 Mission vita! Tsy tafiditra ny SC noho ny olana tamin'ny fanamarinana. "+(error?.message||"");
+ }
+ level++;
+ status(rewardMessage);updateStats();draw();
+ setTimeout(()=>{if($("prisonEscapePanel")&&!$("prisonEscapePanel").classList.contains("hidden")){buildMap();status("MISSION "+level+": "+missionName()+". Sarintany vaovao, mpiambina vaovao!");}},2200);
 }
 function missionName(){return ["Maka badge iray ary mitsoaka","Maka badge roa ao amin'ny efitra roa","Miala amin'ny faritra fiambenana","Manangona badge telo alohan'ny fivoahana"][(level-1)%4];}
 function guardTick(){
