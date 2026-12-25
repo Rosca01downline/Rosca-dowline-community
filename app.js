@@ -1459,6 +1459,19 @@ async function loadLudoHeaderBalance(){
   await loadLudoVipRecipients();
 }
 
+// Prison Escape: credit SC rewards through a server-side, daily-capped RPC.
+window.claimPrisonEscapeReward=async function(missionNumber,claimId){
+  if(!currentMember?.id)throw new Error("Midira amin'ny kaontinao aloha.");
+  if(String(currentMember.status).toLowerCase()!=="active")throw new Error("Mpikambana ACTIVE ihany no mahazo valisoa SC.");
+  const {data,error}=await db.rpc("claim_prison_escape_reward",{
+    p_mission_number:Number(missionNumber),
+    p_claim_id:claimId
+  });
+  if(error)throw error;
+  if(data?.status==="credited")await loadLudoHeaderBalance();
+  return data;
+};
+
 async function initializeLudoVirtualBalance(){
   if(!currentMember?.id || String(currentMember.status).toLowerCase()!=="active"){
     throw new Error("Mpikambana ACTIVE ihany no mahazo bonus Ludo.");
