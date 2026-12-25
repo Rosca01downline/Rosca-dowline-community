@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const W=24,H=16;
-let level=1,player={x:2,y:2},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
+let level=1,player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,alerted=false,lastGuard=0,loop=null,initialized=false;
 let tile=32,offsetX=0,offsetY=0,dpr=1;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
@@ -26,7 +26,7 @@ function buildMap(){
  // mba hahafahan'ny joueur sy ny garde mandalo amin'ny lalana rehetra.
  // Tsy mametraka rindrina anatiny izahay.
  // Keep all mission objects and spawn tiles walkable.
- player={x:2,y:2};exit={x:22,y:14};
+ player={x:2,y:13};exit={x:22,y:14};
  required=level%4===0?3:(level%4===2?2:1);
  layout.key.forEach(([x,y])=>items.push({x,y,taken:false}));
  // Ensure number of mission cards matches the mission requirement.
@@ -93,7 +93,7 @@ function toggleHide(){
  updateStats();draw();
 }
 function caught(){
- running=false;hidden=false;alerted=false;player={x:2,y:2};collected=0;items.forEach(o=>o.taken=false);guards.forEach(g=>g.alert=false);
+ running=false;hidden=false;alerted=false;player={x:2,y:13};collected=0;items.forEach(o=>o.taken=false);guards.forEach(g=>g.alert=false);
  status("🚨 Tratra ianao! Naverina tao amin'ny cellule. Avereno ny mission.");updateStats();draw();
 }
 function completeMission(){
