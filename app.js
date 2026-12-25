@@ -4066,7 +4066,7 @@ async function loadAdminWeeklyContributions(members){
     }
     return [member?.full_name||"—",wk?dateOnly(wk):"—",fmt(c.amount),date(c.paid_at||c.created_at)||"—",wk||"",c.paid_at||c.created_at||""];
   });
-  paidRows.sort((a,b)=>String(b[4]).localeCompare(String(a[4]))||String(a[0]).localeCompare(String(b[0]))||String(b[5]).localeCompare(String(a[5])));
+  paidRows.sort((a,b)=>String(b[5]).localeCompare(String(a[5]))||String(b[4]).localeCompare(String(a[4]))||String(a[0]).localeCompare(String(b[0])));
   if(!paidRows.length){
     paidHost.innerHTML='<p class="muted">Tsy mbola misy contribution voaloa.</p>';
   }else{
