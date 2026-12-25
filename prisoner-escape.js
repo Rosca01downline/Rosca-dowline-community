@@ -57,7 +57,7 @@ function resizeCanvas(){
  tile=Math.min(el.width/W,el.height/H);offsetX=(el.width-W*tile)/2;offsetY=(el.height-H*tile)/2;
  draw();
 }
-function blockedForGuard(x,y){return wall(x,y)||crates.some(o=>o.x===x&&o.y===y);}
+function blockedForGuard(x,y){return wall(x,y);}
 function pathStep(from,to){
  const q=[{x:from.x,y:from.y,first:null}],seen=new Set([k(from.x,from.y)]);
  while(q.length){
@@ -73,7 +73,7 @@ function canHide(){return crates.some(o=>dist(o,player)<=1);}
 function move(dx,dy){
  if(!running||won)return;
  const nx=player.x+dx,ny=player.y+dy;
- if(wall(nx,ny)||crates.some(o=>o.x===nx&&o.y===ny))return;
+ if(wall(nx,ny))return;
  player={x:nx,y:ny};hidden=false;
  const item=items.find(o=>!o.taken&&o.x===nx&&o.y===ny);
  if(item){item.taken=true;collected++;status("Nahazo badge "+collected+"/"+required+" ianao. Tadiavo ny fivoahana.");}
