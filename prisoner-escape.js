@@ -73,7 +73,25 @@ function pathStep(from,to){
  }
  return null;
 }
-function canHide(){return crates.some(o=>dist(o,player)<=1);}
+function blocksVision(x,y){
+ return wall(x,y)||crates.some(o=>o.x===x&&o.y===y)||beds.some(o=>o.x===x&&o.y===y);
+}
+function hasLineOfSight(from,to){
+ let x=from.x,y=from.y,dx=Math.abs(to.x-x),sx=x<to.x?1:-1,dy=-Math.abs(to.y-y),sy=y<to.y?1:-1,err=dx+dy;
+ while(true){
+  if(!(x===from.x&&y===from.y)&&!(x===to.x&&y===to.y)&&blocksVision(x,y))return false;
+  if(x===to.x&&y===to.y)break;
+  const e2=2*err;
+  if(e2>=dy){err+=dy;x+=sx;}
+  if(e2<=dx){err+=dx;y+=sy;}
+ }
+ return true;
+}
+function guardCanSee(g){return dist(g,player)<=9&&hasLineOfSight(g,player);}
+function canHide(){
+ return [...crates,...beds].some(o=>dist(o,player)<=1)||
+  [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>wall(player.x+dx,player.y+dy));
+}
 function move(dx,dy){
  if(!running||won||dead)return;
  const nx=player.x+dx,ny=player.y+dy;
@@ -90,11 +108,22 @@ function move(dx,dy){
  updateStats();draw();
 }
 function toggleHide(){
- if(!running)return;
- if(!hidden&&!canHide()){status("Manatòna vata hazo aloha vao afaka miafina.");return;}
- hidden=!hidden;
- if(hidden){alerted=false;guards.forEach(g=>g.alert=false);status("Miafina ianao. Very ny dianao ny mpiambina raha tsy mahita anao.");}
- else status("Nivoaka ny toerana niafenana ianao. Tandremo fa mety hahita anao ny garde!");
+ if(!running||won||dead)return;
+ if(!hidden){
+  if(guards.some(guardCanSee)){
+   status("Tsy afaka miafina ianao: mbola mahita anao mivantana ny garde!");
+   return;
+  }
+  if(!canHide()){
+   status("Mila miafina ao ambadiky ny rindrina, vata hazo na fandriana ianao.");
+   return;
+  }
+  hidden=true;alerted=false;guards.forEach(g=>g.alert=false);
+  status("Miafina ianao. Tsy hahita anao ny garde raha mbola voasakana ny fahitany.");
+ }else{
+  hidden=false;
+  status("Nivoaka ny toerana niafenana ianao. Mitandrema sao hitan'ny garde!");
+ }
  updateStats();draw();
 }
 function caught(){
@@ -122,12 +151,15 @@ function guardTick(){
  if(!running||dead)return;
  const now=Date.now();if(now-lastGuard<390)return;lastGuard=now;
  guards.forEach(g=>{
-  const d=dist(g,player);
-  if(!hidden&&d<=9){g.alert=true;alerted=true;}
-  if(hidden){g.alert=false;return;}
+  const seesPlayer=guardCanSee(g);
+  if(hidden&&seesPlayer){
+   hidden=false;g.alert=true;alerted=true;
+   status("⚠️ Nahita anao ny garde! Manenjika anao izy izao.");
+  }else if(!hidden&&seesPlayer){
+   g.alert=true;alerted=true;
+  }
   if(g.alert){
    const step=pathStep(g,player);if(step){g.x=step.x;g.y=step.y;}
- 
   }else{
    const dx=g.patrol,ny=g.y,nx=g.x+dx;
    if(!blockedForGuard(nx,ny)&&Math.random()<.7)g.x=nx;else g.patrol*=-1;
