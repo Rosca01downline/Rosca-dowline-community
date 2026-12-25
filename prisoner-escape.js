@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const W=24,H=16;
 let level=1,player={x:2,y:13},walls=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
-let collected=0,required=1,hidden=false,running=false,won=false,alerted=false,lastGuard=0,loop=null,initialized=false;
+let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
 let tile=32,offsetX=0,offsetY=0,dpr=1;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
@@ -41,7 +41,7 @@ function buildMap(){
  // Furniture and cover are always on walkable floor, not over important objects.
  crates=crates.filter(o=>!wall(o.x,o.y)&&!items.some(i=>i.x===o.x&&i.y===o.y)&&!(o.x===player.x&&o.y===player.y));
  beds=beds.filter(o=>!wall(o.x,o.y));
- collected=0;hidden=false;alerted=false;won=false;
+ collected=0;hidden=false;alerted=false;won=false;dead=false;health=100;lastHit=0;
  resizeCanvas();updateStats();draw();
 }
 function updateStats(){
@@ -75,7 +75,7 @@ function pathStep(from,to){
 }
 function canHide(){return crates.some(o=>dist(o,player)<=1);}
 function move(dx,dy){
- if(!running||won)return;
+ if(!running||won||dead)return;
  const nx=player.x+dx,ny=player.y+dy;
  if(wall(nx,ny)){status("RINDRINA: tsy afaka mandalo eto.");return;}
  player={x:nx,y:ny};hidden=false;
@@ -98,8 +98,20 @@ function toggleHide(){
  updateStats();draw();
 }
 function caught(){
- running=false;hidden=false;alerted=false;player={x:2,y:13};collected=0;items.forEach(o=>o.taken=false);guards.forEach(g=>g.alert=false);
- status("🚨 Tratra ianao! Naverina tao amin'ny cellule. Avereno ny mission.");updateStats();draw();
+ if(dead)return;
+ health=Math.max(0,health-25);lastHit=Date.now();
+ status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health+"%.");
+ if(health<=0){
+  dead=true;running=false;hidden=false;alerted=false;
+  status("☠️ RESY! Lany ny fahasalamanao. Miverina ny mission...");
+  updateStats();draw();
+  setTimeout(()=>{
+   if(!$("prisonEscapePanel")||$("prisonEscapePanel").classList.contains("hidden"))return;
+   buildMap();status("MISSION "+level+": "+missionName()+". Miverina milalao ianao — tsindrio PLAY.");
+  },2200);
+  return;
+ }
+ updateStats();draw();
 }
 function completeMission(){
  running=false;won=true;level++;status("🏆 Mission vita! Tafavoaka ianao. Miomàna amin'ny sarintany vaovao.");updateStats();draw();
@@ -107,7 +119,7 @@ function completeMission(){
 }
 function missionName(){return ["Maka badge iray ary mitsoaka","Maka badge roa ao amin'ny efitra roa","Miala amin'ny faritra fiambenana","Manangona badge telo alohan'ny fivoahana"][(level-1)%4];}
 function guardTick(){
- if(!running)return;
+ if(!running||dead)return;
  const now=Date.now();if(now-lastGuard<390)return;lastGuard=now;
  guards.forEach(g=>{
   const d=dist(g,player);
@@ -115,12 +127,13 @@ function guardTick(){
   if(hidden){g.alert=false;return;}
   if(g.alert){
    const step=pathStep(g,player);if(step){g.x=step.x;g.y=step.y;}
-   // La poursuite reste visuelle; elle ne bloque pas les déplacements du joueur.
+ 
   }else{
    const dx=g.patrol,ny=g.y,nx=g.x+dx;
    if(!blockedForGuard(nx,ny)&&Math.random()<.7)g.x=nx;else g.patrol*=-1;
   }
  });
+ if(!hidden&&!dead&&guards.some(g=>dist(g,player)<=1)&&now-lastHit>=850)caught();
  draw();
 }
 function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=Math.max(1,tile*.045);c.stroke();}}
@@ -128,9 +141,16 @@ function drawPerson(c,o,type){
  const x=o.x*tile,y=o.y*tile,s=tile,cx=x+s/2,cy=y+s/2;
  c.save();c.fillStyle="#0006";c.beginPath();c.ellipse(cx,cy+s*.34,s*.28,s*.1,0,0,Math.PI*2);c.fill();
  if(type==="player"){
-  c.fillStyle="#ed7b3c";rr(c,cx-s*.25,cy-s*.03,s*.5,s*.48,s*.12,"#ed7b3c","#743a20");
-  c.fillStyle="#f3c49c";c.beginPath();c.arc(cx,cy-s*.18,s*.19,0,Math.PI*2);c.fill();
-  c.fillStyle="#243849";c.fillRect(cx-s*.14,cy-s*.24,s*.1,s*.035);c.fillRect(cx+s*.04,cy-s*.24,s*.1,s*.035);
+  if(dead){
+   c.save();c.translate(cx,cy);c.rotate(Math.PI/2);
+   c.fillStyle="#ed7b3c";rr(c,-s*.25,-s*.03,s*.5,s*.48,s*.12,"#ed7b3c","#743a20");
+   c.fillStyle="#f3c49c";c.beginPath();c.arc(0,-s*.34,s*.19,0,Math.PI*2);c.fill();
+   c.restore();
+  }else{
+   c.fillStyle="#ed7b3c";rr(c,cx-s*.25,cy-s*.03,s*.5,s*.48,s*.12,"#ed7b3c","#743a20");
+   c.fillStyle="#f3c49c";c.beginPath();c.arc(cx,cy-s*.18,s*.19,0,Math.PI*2);c.fill();
+   c.fillStyle="#243849";c.fillRect(cx-s*.14,cy-s*.24,s*.1,s*.035);c.fillRect(cx+s*.04,cy-s*.24,s*.1,s*.035);
+  }
  }else{
   c.fillStyle=o.alert?"#b91c1c":"#24517a";rr(c,cx-s*.27,cy-s*.02,s*.54,s*.48,s*.1,o.alert?"#b91c1c":"#24517a","#102b43");
   c.fillStyle="#eac19c";c.beginPath();c.arc(cx,cy-s*.18,s*.19,0,Math.PI*2);c.fill();
@@ -172,14 +192,19 @@ function draw(){
  items.forEach(o=>{if(o.taken)return;const cx=(o.x+.5)*tile,cy=(o.y+.5)*tile;c.save();c.translate(cx,cy);c.rotate(-.15);rr(c,-tile*.22,-tile*.15,tile*.44,tile*.3,tile*.05,"#facc15","#805d0b");c.fillStyle="#5b4100";c.font="bold "+(tile*.22)+"px sans-serif";c.textAlign="center";c.fillText("ID",0,tile*.08);c.restore();});
  // Exit marker.
  rr(c,exit.x*tile+tile*.08,exit.y*tile+tile*.08,tile*.84,tile*.84,tile*.15,collected>=required?"#23834d":"#64748b","#e8f6ea");c.fillStyle="#fff";c.font="900 "+(tile*.25)+"px sans-serif";c.textAlign="center";c.fillText("EXIT",(exit.x+.5)*tile,(exit.y+.58)*tile);
- // Guard pursuit indicators.
+ // Guard pursuit indicators and player health.
  guards.forEach(g=>{if(g.alert){c.strokeStyle="#ef4444";c.lineWidth=tile*.07;c.beginPath();c.arc((g.x+.5)*tile,(g.y+.5)*tile,tile*.46,0,Math.PI*2);c.stroke();}});
+ c.fillStyle="#142b37";rr(c,tile*.35,tile*1.12,tile*4.2,tile*.48,tile*.12,"#142b37","#263640");
+ c.fillStyle="#e5e7eb";c.font="bold "+(tile*.22)+"px sans-serif";c.textAlign="left";c.fillText("HP "+health+"%",tile*.48,tile*1.43);
+ c.fillStyle=health>50?"#22c55e":health>25?"#f59e0b":"#ef4444";
+ rr(c,tile*1.55,tile*1.23,tile*2.75*(health/100),tile*.2,tile*.08,health>50?"#22c55e":health>25?"#f59e0b":"#ef4444");
  drawPerson(c,player,"player");guards.forEach(g=>drawPerson(c,g,"guard"));
+ if(dead){c.fillStyle="#991b1b";c.font="900 "+(tile*.9)+"px sans-serif";c.textAlign="center";c.fillText("RESY",(W/2)*tile,(H/2)*tile);}
  if(hidden){c.fillStyle="#14532d";c.font="bold "+(tile*.24)+"px sans-serif";c.textAlign="center";c.fillText("HIDDEN",(player.x+.5)*tile,(player.y+.1)*tile);}
  c.restore();
 }
 function start(){
- if(won)return;
+ if(won||dead)return;
  running=!running;
  if(running){lastGuard=Date.now();status("MISSION "+level+": "+missionName()+". Mankanesa amin'ny badge, ialao ny garde, dia tadiavo ny EXIT.");}
  else status("Niato vetivety ny mission.");
