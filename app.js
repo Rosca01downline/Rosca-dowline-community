@@ -3171,6 +3171,7 @@ async function boot(requireAuthenticatedUser=false){
   document.body.classList.toggle("admin-mode",profile.role==="admin");
   const {data:member}=await db.from("members").select("id,full_name,phone,status,membership_fee_paid").eq("auth_user_id",user.id).maybeSingle();
   currentMember=member;
+  await updateDailyTaskDashboardCount();
   show("authView",false);show("appView",true);show("logoutBtn",true);
   $("welcomeName").textContent=profile.full_name||user.email;
   renderMyProfileAvatar(profile.avatar_url||"");
@@ -3700,6 +3701,29 @@ $("withdrawForm").addEventListener("submit",async e=>{
 // =========================================
 // TACHES DU JOUR — membre + administration
 // =========================================
+function renderDailyTaskCounts(tasks,submissions){
+  const badge=$("dailyTasksCount");
+  if(!badge)return;
+  const latestByTask=new Map();
+  (submissions||[]).forEach(sub=>{
+    if(!latestByTask.has(sub.task_id))latestByTask.set(sub.task_id,sub);
+  });
+  const completed=(tasks||[]).filter(task=>String(latestByTask.get(task.id)?.status||"").toLowerCase()==="approved").length;
+  const remaining=Math.max(0,(tasks||[]).length-completed);
+  badge.textContent="Mbola tsy vita: "+remaining+" · Vita: "+completed;
+}
+async function updateDailyTaskDashboardCount(){
+  const badge=$("dailyTasksCount");
+  if(!badge)return;
+  if(!currentUser||!currentMember?.id){badge.textContent="Mbola tsy vita: — · Vita: —";return;}
+  const {data:tasks,error}=await db.from("daily_tasks").select("id").eq("is_active",true);
+  if(error){badge.textContent="Isa tsy azo";return;}
+  const {data:submissions,error:submissionError}=await db.from("daily_task_submissions")
+    .select("task_id,status,submitted_at").eq("member_id",currentMember.id).order("submitted_at",{ascending:false});
+  if(submissionError){badge.textContent="Isa tsy azo";return;}
+  renderDailyTaskCounts(tasks||[],submissions||[]);
+}
+
 async function loadDailyTasks(){
   const host=$("dailyTasksList");
   if(!host || !currentUser)return;
@@ -3711,6 +3735,7 @@ async function loadDailyTasks(){
   const {data:submissions,error:submissionError}=await db.from("daily_task_submissions")
     .select("id,task_id,status,admin_message,submitted_at,reviewed_at")
     .eq("member_id",currentMember?.id||"00000000-0000-0000-0000-000000000000");
+  renderDailyTaskCounts(tasks||[],submissions||[]);
   if(submissionError){host.innerHTML='<p class="error">Tsy afaka mamaky ny satan’ny porofo: '+esc(submissionError.message)+'</p>';return;}
   const byTask=new Map((submissions||[]).map(s=>[s.task_id,s]));
   if(!tasks?.length){host.innerHTML='<p class="muted">Tsy mbola misy asa azo atao amin’izao fotoana izao.</p>';return;}
