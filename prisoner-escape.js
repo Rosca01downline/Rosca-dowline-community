@@ -49,7 +49,7 @@ function buildMap(){
 }
 function finishIntro(){
  if(introTimer){clearTimeout(introTimer);introTimer=null;}
- if(introPlayer){try{introPlayer.destroy();}catch(e){}introPlayer=null;}
+ if(introPlayer){try{introPlayer.pauseVideo();}catch(e){}}
  const intro=$("prisonEscapeIntro"),gameplay=$("prisonEscapeGameplay");
  if(intro)intro.classList.add("hidden");
  if(gameplay)gameplay.classList.remove("hidden");
@@ -58,6 +58,12 @@ function finishIntro(){
 }
 function createIntroPlayer(){
  const mount=$("prisonIntroPlayer");if(!mount||!window.YT?.Player)return;
+ if(introPlayer){
+  try{introPlayer.mute();introPlayer.seekTo(0,true);introPlayer.playVideo();}catch(e){}
+  if(introTimer)clearTimeout(introTimer);
+  introTimer=setTimeout(finishIntro,51000);
+  return;
+ }
  introPlayer=new YT.Player("prisonIntroPlayer",{
   videoId:"op1ZFTXScvg",
   playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:0,end:51},
@@ -285,7 +291,7 @@ function start(){
  else status("Niato vetivety ny mission.");
  updateStats();draw();
 }
-function stop(){running=false;if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.destroy();}catch(e){}introPlayer=null;}updateStats();}
+function stop(){running=false;if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.pauseVideo();introPlayer.seekTo(0,true);}catch(e){}}updateStats();}
 function requestFullScreen(){
  const panel=$("prisonEscapePanel");if(!panel)return;
  panel.classList.add("prison-fullscreen-active");
