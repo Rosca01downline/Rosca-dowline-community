@@ -147,8 +147,25 @@ function draw(){
  // Room labels.
  c.fillStyle="#334155aa";c.font="900 "+Math.max(8,tile*.28)+"px sans-serif";c.textAlign="center";
  c.fillText("CELLULES",3.5*tile,.65*tile);c.fillText("RÉFECTOIRE",11*tile,.65*tile);c.fillText("POSTE DE GARDE",19*tile,.65*tile);c.fillText("COUR",19*tile,15.55*tile);
- // Walls with masonry pattern.
- walls.forEach(id=>{const [x,y]=id.split(",").map(Number);rr(c,x*tile+1,y*tile+1,tile-2,tile-2,tile*.08,"#43525b","#263640");c.strokeStyle="#71818a";c.beginPath();c.moveTo(x*tile+tile*.1,y*tile+tile*.35);c.lineTo(x*tile+tile*.9,y*tile+tile*.35);c.moveTo(x*tile+tile*.5,y*tile+tile*.35);c.lineTo(x*tile+tile*.5,y*tile+tile*.95);c.stroke();});
+ // Real boundary walls block movement. Interior partitions are visual only.
+ function paintWall(x,y){
+  rr(c,x*tile+1,y*tile+1,tile-2,tile-2,tile*.08,"#43525b","#263640");
+  c.strokeStyle="#71818a";c.beginPath();
+  c.moveTo(x*tile+tile*.1,y*tile+tile*.35);c.lineTo(x*tile+tile*.9,y*tile+tile*.35);
+  c.moveTo(x*tile+tile*.5,y*tile+tile*.35);c.lineTo(x*tile+tile*.5,y*tile+tile*.95);c.stroke();
+ }
+ // Restore the original room-divider appearance, but DO NOT add these tiles
+ // to the collision set: the player and guards can walk straight over them.
+ const roomLayout=layouts[(level-1)%layouts.length];
+ for(let y=1;y<H-1;y++){
+  if(y!==roomLayout.doors[0]&&y!==roomLayout.doors[1])paintWall(7,y);
+  if(y!==roomLayout.doors[2]&&y!==roomLayout.doors[3])paintWall(15,y);
+ }
+ for(let x=1;x<W-1;x++){
+  if(x!==3&&x!==11&&x!==19&&x!==7&&x!==15)paintWall(x,7);
+ }
+ // Only perimeter wall tiles are collision walls.
+ walls.forEach(id=>{const [x,y]=id.split(",").map(Number);paintWall(x,y);});
  // Cell bars and doorways.
  for(let y=2;y<6;y++)for(let x=1;x<6;x+=1){if(x===1||x===5||y===2||y===5){c.strokeStyle="#687c86";c.lineWidth=Math.max(2,tile*.07);c.beginPath();c.moveTo(x*tile+tile*.5,y*tile);c.lineTo(x*tile+tile*.5,(y+1)*tile);c.stroke();}}
  // Beds, lockers and wooden hiding crates.
