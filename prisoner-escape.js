@@ -419,6 +419,20 @@ function requestFullScreen(){
  setTimeout(resizeCanvas,80);
 }
 function bind(){
+ const helpButton=$("prisonHelpToggle");
+ if(helpButton&&!helpButton.dataset.bound){
+  helpButton.dataset.bound="1";
+  helpButton.addEventListener("click",e=>{
+   e.preventDefault();
+   e.stopPropagation();
+   const help=$("prisonHelpPanel");
+   if(!help)return;
+   const opening=help.classList.contains("hidden");
+   help.classList.toggle("hidden",!opening);
+   helpButton.setAttribute("aria-expanded",String(opening));
+   helpButton.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";
+  });
+ }
  const gamePanel=$("prisonEscapePanel");
  if(gamePanel){
   ["contextmenu","selectstart","dragstart","copy","cut","paste"].forEach(type=>
