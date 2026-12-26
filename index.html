@@ -761,12 +761,27 @@
   let splashSequenceStarted=false;
   let splashAudio=null;
   let splashAudioStarted=false;
-  const splashAudioUrl="https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/App%20audio/Wendy_Cathalina_-_Ameza_vola__Officiel_Clip_(256k).mp3";
+  const splashAudioTracks=[
+    {file:"ELIDIOT_-_MIMI__Nouveaute_gasy_2026_(256k).mp3",start:44},
+    {file:"ARNAAH_-_VOLA__CLIP_VIDEO_(256k).mp3",start:51},
+    {file:"ONE_FY_NART___VOLA__(256k).mp3",start:50},
+    {file:"MILY_CLEMENT_TSY_MORAMORA_MITADY_VOLA(256k).mp3",start:39},
+    {file:"CEASAR_ZAZA_MILA_VOLA.mp3",start:30},
+    {file:"Wendy_Cathalina_-_Ameza_vola__Officiel_Clip_(256k).mp3",start:0}
+  ];
   function startSplashAudio(){
     if(splashAudioStarted||splashSequenceDone)return;
-    if(!splashAudio){splashAudio=new Audio(splashAudioUrl);splashAudio.preload="auto";splashAudio.volume=0.65;}
+    const slot=Math.floor(Date.now()/1800000)%splashAudioTracks.length;
+    const track=splashAudioTracks[slot];
+    const audioUrl="https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/App%20audio/"+encodeURIComponent(track.file);
+    if(!splashAudio){
+      splashAudio=new Audio(audioUrl);
+      splashAudio.preload="auto";
+      splashAudio.volume=0.65;
+      splashAudio.addEventListener("loadedmetadata",()=>{try{splashAudio.currentTime=track.start;}catch(error){console.warn("Splash audio seek:",error?.message||error);}},{once:true});
+    }
     const playPromise=splashAudio.play();
-    if(playPromise&&typeof playPromise.then==="function")playPromise.then(()=>{splashAudioStarted=true;}).catch(()=>{});
+    if(playPromise&&typeof playPromise.then==="function")playPromise.then(()=>{splashAudioStarted=true;}).catch(error=>{console.warn("Splash audio playback:",error?.message||error);});
   }
   function stopSplashAudio(){if(splashAudio){splashAudio.pause();splashAudio.currentTime=0;}}
   let dollarRainShown=false;
