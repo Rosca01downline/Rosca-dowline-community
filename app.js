@@ -636,6 +636,8 @@ $("tapTapCard").addEventListener("click",(event)=>{
     }
   }
   panel.classList.remove("hidden");
+  // Vakio ny solde vao miseho ny pejy TAP TAP.
+  if(window.roscaTapTapRefreshBalance)window.roscaTapTapRefreshBalance();
   requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
 });
 $("closeTapTapBtn").addEventListener("click",()=>{
