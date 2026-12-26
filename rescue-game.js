@@ -88,6 +88,7 @@ $("rescueCloseBtn").addEventListener("click",()=>{running=false;cancelAnimationF
 document.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key))e.preventDefault();keys.add(e.key)});document.addEventListener("keyup",e=>keys.delete(e.key));
 document.querySelectorAll("[data-rescue-key]").forEach(b=>{const k=b.dataset.rescueKey;const down=e=>{e.preventDefault();keys.add(k)},up=e=>{e.preventDefault();keys.delete(k)};b.addEventListener("pointerdown",down);["pointerup","pointerleave","pointercancel"].forEach(n=>b.addEventListener(n,up))});
 setupMission();
+refreshHeroBalance();
 const crouchToggle=$("rescueCrouchToggle");if(crouchToggle){crouchToggle.addEventListener("click",()=>{if(player.y<350){status("Tsy afaka mihondrika rehefa mitsambikina.");return;}player.crouching=!player.crouching;crouchToggle.textContent=player.crouching?"🧍":"🧎";crouchToggle.setAttribute("aria-label",player.crouching?"Mitsangana":"Mihondrika");status(player.crouching?"Mihondrika ianao: tsy voan'ny sabatra, fa voan'ny daka.":"Mitsangana ianao.");draw()});crouchToggle.textContent="🧎";}
 const swordToggle=$("rescueSwordToggle");if(swordToggle){swordToggle.addEventListener("click",()=>{swordDrawn=!swordDrawn;swordToggle.textContent=swordDrawn?"⚔️":"🗡️";swordToggle.setAttribute("aria-label",swordDrawn?"Sabatra mivoaka":"Sabatra voapirina");status(swordDrawn?"Navoaka ny sabatra. Afaka miady amin'ny J ianao.":"Nampidirina anaty tranony ny sabatra.");draw()});swordToggle.textContent="⚔️";}
 })();
