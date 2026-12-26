@@ -1454,7 +1454,10 @@ async function loadLudoHeaderBalance(){
     console.warn("Ludo header balance not readable:",error.message);
     return;
   }
-  host.textContent="Solde : "+Number(data?.balance_sc||0).toLocaleString("fr-FR")+" SC";
+  const formattedBalance=Number(data?.balance_sc||0).toLocaleString("fr-FR");
+  host.textContent="Solde : "+formattedBalance+" SC";
+  const prisonBalance=document.getElementById("prisonEscapeBalance");
+  if(prisonBalance)prisonBalance.textContent="💰 SOLDE SC : "+formattedBalance+" SC";
   await loadLudoCrownGiftStats();
   await loadLudoVipRecipients();
 }
