@@ -1204,4 +1204,5 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 
 /* Isan'ny fangatahana mbola tsy voavaly ao amin'ny bokotra Admin */
 #adminView .admin-section-count{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:25px;height:25px;padding:0 7px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;line-height:1;box-shadow:0 2px 7px rgba(220,38,38,.28)}
+#adminView .admin-section-count.is-zero{background:#16a34a;box-shadow:0 2px 7px rgba(22,163,74,.28)}
 #adminView .admin-section-count[hidden]{display:none!important}
