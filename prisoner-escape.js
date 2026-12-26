@@ -102,12 +102,13 @@ function createIntroPlayer(){
   playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,start:0,end:51},
   events:{
    onReady:event=>{
+    if($("prisonEscapeIntro")?.classList.contains("hidden")){try{event.target.pauseVideo();}catch(e){}return;}
     try{event.target.unMute();event.target.setVolume(100);event.target.playVideo();}catch(e){}
     if(introTimer)clearTimeout(introTimer);
     introTimer=setTimeout(finishIntro,51000);
    },
    onStateChange:event=>{if(event.data===YT.PlayerState.ENDED)finishIntro();},
-   onError:()=>{const note=$("prisonEscapeIntro")?.querySelector("small");if(note)note.textContent="Tsy afaka nampiditra ilay vidéo. Tsindrio Hanomboka ny lalao.";}
+   onError:()=>{const note=$("prisonEscapeIntro")?.querySelector("small");if(note)note.textContent="Tsy afaka nampiditra ilay vidéo. Tsindrio SKIP VIDÉO.";}
   }
  });
 }
@@ -115,12 +116,12 @@ function showIntro(){
  const intro=$("prisonEscapeIntro"),gameplay=$("prisonEscapeGameplay");
  if(!intro||!gameplay){return;}
  intro.classList.remove("hidden");gameplay.classList.add("hidden");
- const begin=()=>{if(window.YT?.Player)createIntroPlayer();};
+ const begin=()=>{if(!intro.classList.contains("hidden")&&window.YT?.Player)createIntroPlayer();};
  if(window.YT?.Player){begin();return;}
  if(!window.__prisonYouTubeApiLoading){
   window.__prisonYouTubeApiLoading=true;
   const api=document.createElement("script");api.src="https://www.youtube.com/iframe_api";
-  api.onerror=()=>{const note=intro.querySelector("small");if(note)note.textContent="Tsy tafiditra ny vidéo. Tsindrio Hanomboka ny lalao."};
+  api.onerror=()=>{const note=intro.querySelector("small");if(note)note.textContent="Tsy tafiditra ny vidéo. Tsindrio SKIP VIDÉO."};
   document.head.appendChild(api);
  }
  const wait=setInterval(()=>{if(window.YT?.Player){clearInterval(wait);begin();}},150);
