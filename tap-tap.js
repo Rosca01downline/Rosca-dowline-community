@@ -6,13 +6,15 @@ const helpToggle=$("tapTapHelpToggle"),helpPanel=$("tapTapHelpPanel");if(helpTog
 let round=0,best=null,last=null,state="idle",startedAt=0,timeout=null,results=[],previousWaitSeconds=0,gameId=null;
 const balanceHost=$("tapTapBalance");
 const tapMusic=new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/Taptap%20jeux/couleur%20vert%20et%20rouge%20.mp3");
-tapMusic.loop=true;tapMusic.volume=0.45;
+tapMusic.loop=true;tapMusic.volume=0.75;tapMusic.preload="auto";tapMusic.setAttribute("playsinline","");
 const musicButton=$("tapTapMusicToggle");
 let musicEnabled=true;
 function syncMusicButton(){if(musicButton){musicButton.textContent=musicEnabled?"🔊 Mozika ON":"🔇 Mozika OFF";musicButton.setAttribute("aria-pressed",String(musicEnabled));}}
-async function startMusic(){if(!musicEnabled)return;try{await tapMusic.play();}catch(error){setStatus("Tsindrio indray ny bokotra Mozika raha tsy mandeha ny feo.");}}
+async function startMusic(){if(!musicEnabled)return false;try{tapMusic.load();await tapMusic.play();return true;}catch(error){console.warn("Tap Tap audio playback failed:",error);setStatus("Tsy afaka nandefa hira. Tsindrio ny bokotra ▶ ANDRAMO NY HIRA.");return false;}}
+tapMusic.addEventListener("error",()=>{console.warn("Tap Tap audio file error",tapMusic.error);setStatus("Nisy olana tamin'ny famakiana ilay audio.");});
 function stopMusic(){tapMusic.pause();tapMusic.currentTime=0;}
 if(musicButton){syncMusicButton();musicButton.addEventListener("click",()=>{musicEnabled=!musicEnabled;if(musicEnabled){startMusic();}else{stopMusic();}syncMusicButton();});}
+const musicTestButton=$("tapTapMusicTest");if(musicTestButton){musicTestButton.addEventListener("click",()=>{musicEnabled=true;syncMusicButton();tapMusic.currentTime=0;startMusic();});}
 const closeTapTap=$("closeTapTapBtn");if(closeTapTap)closeTapTap.addEventListener("click",stopMusic);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)tapMusic.pause();else if(musicEnabled&&["waiting","go","result","saving"].includes(state))startMusic();});
 async function refreshBalance(){if(!balanceHost)return;balanceHost.textContent="💰 SOLDE SC : FAKANA...";let lastError=null;for(let attempt=0;attempt<12;attempt++){try{if(!window.roscaTapTapApi?.getBalance)throw new Error("Service SC mbola mi-loading");const balance=await window.roscaTapTapApi.getBalance();balanceHost.textContent="💰 SOLDE SC : "+Number(balance||0).toLocaleString("fr-FR")+" SC";return Number(balance||0);}catch(error){lastError=error;if(attempt<11)await new Promise(resolve=>setTimeout(resolve,300));}}balanceHost.textContent="💰 SOLDE SC : TSY VOAVAKY";console.warn("TAP TAP balance:",lastError?.message||lastError);return null;}
