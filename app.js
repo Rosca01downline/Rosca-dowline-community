@@ -25,6 +25,12 @@ window.roscaTapTapApi = {
   const {data,error}=await db.rpc("tap_tap_false_start",{p_game_id:gameId});
   if(error)throw error;
   return data;
+ },
+ async getBalance(){
+  if(!currentMember?.id)throw new Error("Tsy mbola fantatra ny kaonty membre.");
+  const {data,error}=await db.from("ludo_virtual_balances").select("balance_sc").eq("member_id",currentMember.id).maybeSingle();
+  if(error)throw error;
+  return Number(data?.balance_sc||0);
  }
 };
 
@@ -4401,6 +4407,7 @@ $("closeLudoGameBtn")?.addEventListener("click",()=>{
 document.addEventListener("click",event=>{
   const card=event.target.closest("#fanorinaCard,#snakeGameCard,#rescueHeroCard,#tapTapCard");
   if(card&&gamesView?.classList.contains("games-view-active"))gamesView.classList.add("games-page-game-open");
+  if(event.target.closest("#tapTapCard"))window.roscaTapTapRefreshBalance?.();
   const close=event.target.closest("#fanorinaClose,#closeSnakeGameBtn,#rescueCloseBtn,#closeTapTapBtn,#closePrisonEscapeBtn");
   if(close&&currentProfile?.role==="admin")gamesView?.classList.remove("games-page-game-open");
 });
