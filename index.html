@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/rosca-logo.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="icons/rosca-logo.svg">
   <title>ROSCA & DOWNLINE COMMUNITY</title>
-  <link rel="stylesheet" href="styles.css?v=20261225-prisonintro1">
+  <link rel="stylesheet" href="styles.css?v=20261226-admin-zero-green-v1">
   <style>
     #dollarRain{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
     #dollarRain .ariary-note{position:absolute;top:-45vh;width:clamp(360px,68vw,600px);height:auto;max-width:none;filter:drop-shadow(0 12px 18px #0007);transform:translateX(-50%);animation:ariary-fall 15s cubic-bezier(.35,.05,.65,.95) forwards}
@@ -705,6 +705,8 @@
       const label=count>99?"99+":String(Math.max(0,count));
       if(badge.textContent!==label)badge.textContent=label;
       badge.classList.toggle("is-zero",count===0);
+      badge.style.setProperty("background-color",count===0?"#16a34a":"#dc2626","important");
+      badge.style.setProperty("box-shadow",count===0?"0 2px 7px rgba(22,163,74,.28)":"0 2px 7px rgba(220,38,38,.28)","important");
       badge.hidden=!alwaysShow&&count===0;
       button.setAttribute("aria-label",(button.querySelector(".admin-section-card-title")?.textContent||"Admin")+" — "+label+" mbola miandry");
     }
@@ -857,7 +859,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261226-admin-pending-counts-v2";
+      app.src="app.js?v=20261226-admin-pending-counts-v3";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
