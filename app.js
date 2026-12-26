@@ -28,9 +28,11 @@ window.roscaTapTapApi = {
  },
  async getBalance(){
   if(!currentMember?.id)throw new Error("Tsy mbola fantatra ny kaonty membre.");
-  const {data,error}=await db.from("ludo_virtual_balances").select("balance_sc").eq("member_id",currentMember.id).maybeSingle();
+  const memberId=currentMember.id;
+  const {data,error}=await db.from("ludo_virtual_balances").select("balance_sc").eq("member_id",memberId).maybeSingle();
   if(error)throw error;
-  return Number(data?.balance_sc||0);
+  if(!data)throw new Error("Mbola tsy misy solde SC voasoratra ho an’ity kaonty ity.");
+  return Number(data.balance_sc||0);
  }
 };
 
