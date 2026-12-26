@@ -34,6 +34,19 @@ const $ = (id) => document.getElementById(id);
 })();
 const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
 const msg = (id, text, error=false) => { $(id).textContent=text; $(id).classList.toggle("error",error); };
+// Prison Escape help: delegated click handler.
+document.addEventListener("click",(event)=>{
+  const button=event.target.closest("#prisonHelpToggle");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  const panel=$("prisonHelpPanel");
+  if(!panel)return;
+  const opening=panel.classList.contains("hidden");
+  panel.classList.toggle("hidden",!opening);
+  button.setAttribute("aria-expanded",String(opening));
+  button.textContent=opening?"✖ Afeno":"ⓘ Fanazavana";
+});
 // Ludo help: delegated click handling, reliable even when the accordion is opened/closed.
 document.addEventListener("click",(event)=>{
   const button=event.target.closest("#ludoHelpToggle");
