@@ -1201,3 +1201,7 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 #adminView .admin-section-toolbar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-start;padding:0 0 12px;background:inherit}
 #adminView .admin-section-toolbar .btn{min-height:42px}
 @media(max-width:600px){#adminView .admin-section-menu{grid-template-columns:1fr 1fr;gap:9px}#adminView .admin-section-card{min-height:76px;padding:12px;font-size:12px}#adminView.admin-section-open{padding-left:10px!important;padding-right:10px!important}#adminView.admin-section-open > .admin-block.admin-section-active{padding:12px!important}}
+
+/* Isan'ny fangatahana mbola tsy voavaly ao amin'ny bokotra Admin */
+#adminView .admin-section-count{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:25px;height:25px;padding:0 7px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;font-weight:900;line-height:1;box-shadow:0 2px 7px rgba(220,38,38,.28)}
+#adminView .admin-section-count[hidden]{display:none!important}
