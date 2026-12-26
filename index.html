@@ -702,7 +702,8 @@
         const count=[...block.querySelectorAll("tbody tr")].filter(row=>
           row.querySelector('button[data-action],button.action')
         ).length;
-        badge.textContent=count>99?"99+":String(count);
+        const label=count>99?"99+":String(count);
+        if(badge.textContent!==label)badge.textContent=label;
         badge.hidden=count===0;
         button.setAttribute("aria-label",(button.querySelector(".admin-section-card-title")?.textContent||"Admin")+" — "+count+" mbola miandry");
       });
