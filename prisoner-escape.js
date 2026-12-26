@@ -420,6 +420,6 @@ function bind(){
  window.addEventListener("resize",resizeCanvas);
  document.addEventListener("fullscreenchange",()=>{setTimeout(resizeCanvas,100);if(!document.fullscreenElement)$("prisonEscapePanel")?.classList.remove("prison-fullscreen-active");});
 }
-window.initPrisonEscapeGame=function(){if(!initialized){bind();initialized=true;}requestFullScreen();buildMap();showIntro();if(!loop)loop=setInterval(guardTick,120);};
+window.initPrisonEscapeGame=function(){if(!initialized){bind();initialized=true;}if(typeof window.loadLudoHeaderBalance==="function")window.loadLudoHeaderBalance();requestFullScreen();buildMap();showIntro();if(!loop)loop=setInterval(guardTick,120);};
 window.stopPrisonEscapeGame=stop;
 })();
