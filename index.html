@@ -10,6 +10,7 @@
   <title>ROSCA & DOWNLINE COMMUNITY</title>
   <link rel="stylesheet" href="styles.css?v=20261226-admin-zero-green-v1">
   <style>
+    .tap-tap-balance{margin:12px 0;padding:13px 16px;border:1px solid #16a34a;border-radius:12px;background:linear-gradient(110deg,#052e1a,#14532d);color:#bbf7d0;font-size:1.15rem;font-weight:900;text-align:center;letter-spacing:.03em;box-shadow:0 5px 18px #16a34a33}
     #dollarRain{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none}
     #dollarRain .ariary-note{position:absolute;top:-45vh;width:clamp(360px,68vw,600px);height:auto;max-width:none;filter:drop-shadow(0 12px 18px #0007);transform:translateX(-50%);animation:ariary-fall 15s cubic-bezier(.35,.05,.65,.95) forwards}
     #dollarRain .ariary-note{will-change:transform,opacity}
@@ -197,6 +198,7 @@
         <p><b>Soso-kevitra:</b> mifantoha amin’ny loko, aza maika mikitika raha mbola tsy maitso, ary ampiasao ny rantsantanana iray ihany mba hahazoana réaction haingana sy marina.</p>
       </div>
       <p class="muted">Tsindrio ny PLAY, dia miandrasa mandra-pivadika maitso ilay faritra. Rehefa maitso izy vao kitihina haingana!</p>
+      <div id="tapTapBalance" class="tap-tap-balance" role="status" aria-live="polite">💰 SOLDE SC : — SC</div>
       <div class="tap-tap-stats"><div><small>MANCHE</small><strong id="tapTapRound">0 / 5</strong></div><div><small>FOTOANA FARANY</small><strong id="tapTapLast">—</strong></div><div><small>MEILLEUR TEMPS</small><strong id="tapTapBest">—</strong></div></div>
       <button id="tapTapTarget" class="tap-tap-target tap-tap-idle" type="button">▶ PLAY</button>
       <p id="tapTapStatus" class="snake-status" role="status">Tsindrio PLAY hanombohana.</p>
@@ -880,7 +882,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261226-prison-penalty-live2";
+      app.src="app.js?v=20261226-taptap-balance-v1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
@@ -911,7 +913,7 @@
 <script src="rescue-game.js?v=20261224-rescue19"></script>
 <script src="fanorina-fito.js?v=20261224-gamesicons1"></script>
 <script src="snake-game.js?v=20261224-help1"></script>
-<script src="tap-tap.js?v=20261224-help1"></script>
+<script src="tap-tap.js?v=20261226-balance-v1"></script>
 <script src="prisoner-escape.js?v=20261226-prison-penalty-live2"></script>
 </body>
 </html>
