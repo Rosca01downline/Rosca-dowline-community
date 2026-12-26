@@ -694,23 +694,56 @@
       button.insertBefore(badge,button.querySelector(".admin-section-card-arrow"));
       menu.appendChild(button);
     });
+    const zeroCountHosts=new Set([
+      "adminServiceInboxBtn","adminPasswordRecoveryRequests","adminDeposits",
+      "adminWithdrawals","adminContributionsUnpaid","adminLudoWithdrawals","adminLudoSCRequests"
+    ]);
+    function setSectionCount(index,count,alwaysShow=false){
+      const button=menu.children[index];
+      const badge=button?.querySelector(".admin-section-count");
+      if(!badge)return;
+      const label=count>99?"99+":String(Math.max(0,count));
+      if(badge.textContent!==label)badge.textContent=label;
+      badge.hidden=!alwaysShow&&count===0;
+      button.setAttribute("aria-label",(button.querySelector(".admin-section-card-title")?.textContent||"Admin")+" — "+label+" mbola miandry");
+    }
     function refreshAdminSectionCounts(){
       blocks.forEach((block,index)=>{
-        const button=menu.children[index];
-        const badge=button?.querySelector(".admin-section-count");
-        if(!badge)return;
-        const count=[...block.querySelectorAll("tbody tr")].filter(row=>
-          row.querySelector('button[data-action],button.action')
-        ).length;
-        const label=count>99?"99+":String(count);
-        if(badge.textContent!==label)badge.textContent=label;
-        badge.hidden=count===0;
-        button.setAttribute("aria-label",(button.querySelector(".admin-section-card-title")?.textContent||"Admin")+" — "+count+" mbola miandry");
+        const host=block.querySelector(".table-wrap");
+        const hostId=host?.id||"";
+        let count=0;
+        if(hostId==="adminContributionsUnpaid"){
+          count=host.querySelectorAll("tbody tr").length;
+        }else if(hostId==="adminPasswordRecoveryRequests"){
+          count=[...host.querySelectorAll("tbody tr")].filter(row=>/\\bpending\\b/i.test(row.textContent)).length;
+        }else if(hostId==="adminDeposits"||hostId==="adminWithdrawals"){
+          count=[...host.querySelectorAll("tbody tr")].filter(row=>/\\bpending\\b/i.test(row.textContent)).length;
+        }else if(hostId==="adminLudoWithdrawals"){
+          count=[...host.querySelectorAll("tbody tr")].filter(row=>/\\bpending\\b/i.test(row.cells?.[4]?.textContent||"")).length;
+        }else if(hostId==="adminLudoSCRequests"){
+          count=[...host.querySelectorAll("tbody tr")].filter(row=>/\\bpending\\b/i.test(row.cells?.[3]?.textContent||"")).length;
+        }else{
+          count=[...block.querySelectorAll("tbody tr")].filter(row=>row.querySelector('button[data-action],button.action')).length;
+        }
+        setSectionCount(index,count,zeroCountHosts.has(hostId)||block.querySelector("#adminServiceInboxBtn")!==null);
       });
+    }
+    async function refreshAdminServiceCount(){
+      try{
+        if(typeof db==="undefined"||typeof currentUser==="undefined"||!currentUser)return;
+        const since=typeof communityChatReadAt==="function"?communityChatReadAt("service"):"1970-01-01T00:00:00.000Z";
+        const {count,error}=await db.from("community_service_messages").select("id",{count:"exact",head:true})
+          .neq("sender_user_id",currentUser.id).gt("created_at",since);
+        if(error)throw error;
+        const serviceIndex=blocks.findIndex(block=>block.querySelector("#adminServiceInboxBtn"));
+        if(serviceIndex>=0)setSectionCount(serviceIndex,count||0,true);
+      }catch(error){console.warn("Admin service badge:",error?.message||error);}
     }
     const countObserver=new MutationObserver(refreshAdminSectionCounts);
     countObserver.observe(admin,{childList:true,subtree:true,attributes:true,attributeFilter:["data-action","disabled"]});
     refreshAdminSectionCounts();
+    refreshAdminServiceCount();
+    setInterval(()=>{refreshAdminSectionCounts();refreshAdminServiceCount();},15000);
     showMenu();
   })();
   </script>
@@ -823,7 +856,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261226-admin-pending-counts";
+      app.src="app.js?v=20261226-admin-pending-counts-v2";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
