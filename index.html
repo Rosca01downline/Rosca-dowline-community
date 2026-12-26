@@ -704,6 +704,7 @@
       if(!badge)return;
       const label=count>99?"99+":String(Math.max(0,count));
       if(badge.textContent!==label)badge.textContent=label;
+      badge.classList.toggle("is-zero",count===0);
       badge.hidden=!alwaysShow&&count===0;
       button.setAttribute("aria-label",(button.querySelector(".admin-section-card-title")?.textContent||"Admin")+" — "+label+" mbola miandry");
     }
