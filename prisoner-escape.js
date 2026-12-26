@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const W=24,H=16;
 let level=1,missionLetter="R",player={x:2,y:13},walls=new Set(),letterTiles=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
-let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false;
+let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false,deathPenaltyProcessed=false;
 let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null,whistleAudio=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
@@ -25,6 +25,7 @@ const layouts=[
 ];
 function addWall(x,y){walls.add(k(x,y));}
 function buildMap(){
+ deathPenaltyProcessed=false;
  const layout=layouts[(level-1)%layouts.length];
  missionLetter=missionLetters[(level-1)%missionLetters.length];
  walls=new Set();items=[];guards=[];crates=layout.crates.map(([x,y])=>({x,y}));beds=layout.beds.map(([x,y])=>({x,y}));cameras=layout.cams.map(([x,y])=>({x,y}));
@@ -235,7 +236,19 @@ function caught(){
  status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health.toFixed(2)+"% (−"+damage.toFixed(2)+"% / "+guards.length+" garde).");
  if(health<=0){
   dead=true;running=false;hidden=false;alerted=false;
-  status("☠️ RESY! Lany ny fahasalamanao. Miverina ny mission...");
+  status("☠️ RESY! Lany ny fahasalamanao. Sazy 8 SC no ampiharina...");
+  if(!deathPenaltyProcessed){
+   deathPenaltyProcessed=true;
+   const deathId=window.crypto?.randomUUID?window.crypto.randomUUID():null;
+   if(deathId&&typeof window.penalizePrisonEscapeDeath==="function"){
+    window.penalizePrisonEscapeDeath(level,deathId).then(result=>{
+     if(result?.status==="penalized")status("☠️ RESY! −"+Number(result.penalty_sc||0)+" SC. Solde: "+Number(result.balance_sc||0).toLocaleString("fr-FR")+" SC. Miverina ny mission...");
+     else if(result?.status==="already_penalized")status("☠️ Efa voasazy ity fahafatesana ity.");
+    }).catch(error=>{console.error("Prison Escape penalty error:",error);status("☠️ RESY! Tsy tafiditra ny sazy noho ny olana: "+(error?.message||""));});
+   }else{
+    status("☠️ RESY! Tsy afaka nampihatra ny sazy SC.");
+   }
+  }
   updateStats();draw();
   setTimeout(()=>{
    if(!$("prisonEscapePanel")||$("prisonEscapePanel").classList.contains("hidden"))return;
