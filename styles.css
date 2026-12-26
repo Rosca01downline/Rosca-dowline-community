@@ -1187,3 +1187,17 @@ body.admin-mode #appView > :not(.welcome):not(#adminView):not(#communityChatPane
 .prison-escape-intro small{color:#c5d5df;font-size:11px}
 .prison-escape-gameplay{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:5px}
 .prison-escape-gameplay.hidden{display:none!important}
+
+
+/* Admin sections: one card per section, open each section as a full-screen page. */
+#adminView .admin-section-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+#adminView .admin-section-card{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:15px 16px;border:1px solid #cbd5e1;border-radius:14px;background:linear-gradient(145deg,#fff,#f1f5f9);color:#142536;font:800 14px/1.35 inherit;text-align:left;box-shadow:0 4px 14px rgba(15,23,42,.08);cursor:pointer}
+#adminView .admin-section-card:active{transform:scale(.985)}
+#adminView .admin-section-card-arrow{font-size:28px;line-height:1;color:#2563eb}
+#adminView .admin-section-menu[hidden],#adminView > .admin-block[hidden],#adminView > .warning[hidden]{display:none!important}
+#adminView.admin-section-open{position:fixed!important;inset:0!important;z-index:1200!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;overflow-y:auto!important;background:var(--panel-bg,#fff)!important}
+#adminView.admin-section-open > .section-head{display:none!important}
+#adminView.admin-section-open > .admin-block.admin-section-active{display:block!important;width:100%;min-height:calc(100dvh - 32px);margin:0 auto!important;padding:16px!important;border-radius:14px}
+#adminView .admin-section-toolbar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-start;padding:0 0 12px;background:inherit}
+#adminView .admin-section-toolbar .btn{min-height:42px}
+@media(max-width:600px){#adminView .admin-section-menu{grid-template-columns:1fr 1fr;gap:9px}#adminView .admin-section-card{min-height:76px;padding:12px;font-size:12px}#adminView.admin-section-open{padding-left:10px!important;padding-right:10px!important}#adminView.admin-section-open > .admin-block.admin-section-active{padding:12px!important}}
