@@ -3738,14 +3738,16 @@ function renderDailyTaskCounts(tasks,submissions){
     if(!latestByTask.has(sub.task_id))latestByTask.set(sub.task_id,sub);
   });
   const completed=(tasks||[]).filter(task=>String(latestByTask.get(task.id)?.status||"").toLowerCase()==="approved").length;
-  const remaining=Math.max(0,(tasks||[]).length-completed);
-  badge.textContent="Mbola tsy vita: "+remaining+" · Vita: "+completed;
+  const unfinished=(tasks||[]).filter(task=>String(latestByTask.get(task.id)?.status||"").toLowerCase()!=="approved");
+  const remaining=unfinished.length;
+  const rewardRemaining=unfinished.reduce((sum,task)=>sum+Math.max(0,Number(task.reward_sc)||0),0);
+  badge.textContent="Mbola tsy vita: "+remaining+" · Vita: "+completed+" · Valisoa: "+rewardRemaining.toLocaleString("fr-FR")+" SC";
 }
 async function updateDailyTaskDashboardCount(){
   const badge=$("dailyTasksCount");
   if(!badge)return;
   if(!currentUser||!currentMember?.id){badge.textContent="Mbola tsy vita: — · Vita: —";return;}
-  const {data:tasks,error}=await db.from("daily_tasks").select("id").eq("is_active",true);
+  const {data:tasks,error}=await db.from("daily_tasks").select("id,reward_sc").eq("is_active",true);
   if(error){badge.textContent="Isa tsy azo";return;}
   const {data:submissions,error:submissionError}=await db.from("daily_task_submissions")
     .select("task_id,status,submitted_at").eq("member_id",currentMember.id).order("submitted_at",{ascending:false});
