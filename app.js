@@ -20,6 +20,11 @@ window.roscaTapTapApi = {
   const {data,error}=await db.rpc("finish_tap_tap_game",{p_game_id:gameId,p_round_times:roundTimes});
   if(error)throw error;
   return data;
+ },
+ async falseStart(gameId){
+  const {data,error}=await db.rpc("tap_tap_false_start",{p_game_id:gameId});
+  if(error)throw error;
+  return data;
  }
 };
 
