@@ -1463,6 +1463,19 @@ async function loadLudoHeaderBalance(){
 }
 
 // Prison Escape: credit SC rewards through a server-side, daily-capped RPC.
+// Prison Escape: charge the fixed death penalty on the server (idempotent per death).
+window.penalizePrisonEscapeDeath=async function(missionNumber,deathId){
+  if(!currentMember?.id)throw new Error("Midira amin'ny kaontinao aloha.");
+  if(String(currentMember.status).toLowerCase()!=="active")throw new Error("Mpikambana ACTIVE ihany no iharan'ity rafitra ity.");
+  const {data,error}=await db.rpc("claim_prison_escape_death_penalty",{
+    p_mission_number:Number(missionNumber),
+    p_death_id:deathId
+  });
+  if(error)throw error;
+  await loadLudoHeaderBalance();
+  return data;
+};
+
 window.claimPrisonEscapeReward=async function(missionNumber,claimId){
   if(!currentMember?.id)throw new Error("Midira amin'ny kaontinao aloha.");
   if(String(currentMember.status).toLowerCase()!=="active")throw new Error("Mpikambana ACTIVE ihany no mahazo valisoa SC.");
