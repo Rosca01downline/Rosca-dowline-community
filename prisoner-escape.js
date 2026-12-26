@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const W=24,H=16;
 let level=1,missionLetter="R",player={x:2,y:13},walls=new Set(),letterTiles=new Set(),items=[],exit={x:22,y:14},guards=[],crates=[],beds=[],cameras=[];
 let collected=0,required=1,hidden=false,running=false,won=false,dead=false,health=100,alerted=false,lastGuard=0,lastHit=0,loop=null,initialized=false,deathPenaltyProcessed=false;
-let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null,whistleAudio=null;
+let tile=32,offsetX=0,offsetY=0,dpr=1,introTimer=null,introPlayer=null,whistleAudio=null,prisonMusic=null;
 const canvas=()=>$("prisonEscapeCanvas"),ctx=()=>canvas()?.getContext("2d");
 const status=t=>{const el=$("prisonEscapeStatus");if(el)el.textContent=t;};
 const k=(x,y)=>x+","+y,wall=(x,y)=>x<0||y<0||x>=W||y>=H||walls.has(k(x,y));
@@ -235,7 +235,7 @@ function caught(){
  health=Math.max(0,health-damage);lastHit=Date.now();
  status("💥 Kapohan'ny garde ianao! Fahasalamana: "+health.toFixed(2)+"% (−"+damage.toFixed(2)+"% / "+guards.length+" garde).");
  if(health<=0){
-  dead=true;running=false;hidden=false;alerted=false;
+  dead=true;running=false;pausePrisonMusic();hidden=false;alerted=false;
   status("☠️ RESY! Lany ny fahasalamanao. Sazy 8 SC no ampiharina...");
   if(!deathPenaltyProcessed){
    deathPenaltyProcessed=true;
@@ -260,7 +260,7 @@ function caught(){
 }
 async function completeMission(){
  const completedLevel=level;
- running=false;won=true;status("🏆 Mission vita! Eo am-panamarinana ny valisoa SC...");
+ running=false;pausePrisonMusic();won=true;status("🏆 Mission vita! Eo am-panamarinana ny valisoa SC...");
  updateStats();draw();
  let rewardMessage="🏆 Mission vita! Tafavoaka ianao.";
  try{
@@ -397,14 +397,21 @@ function draw(){
  if(hidden){c.fillStyle="#14532d";c.font="bold "+(tile*.24)+"px sans-serif";c.textAlign="center";c.fillText("HIDDEN",(player.x+.5)*tile,(player.y+.1)*tile);}
  c.restore();
 }
+function playPrisonMusic(){
+ try{
+  if(!prisonMusic){prisonMusic=new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/Prison%20audio/Prison_Break_Theme_Song_-_Ramin_Djawadi(256k).mp3");prisonMusic.loop=true;prisonMusic.preload="auto";prisonMusic.volume=0.65;}
+  const p=prisonMusic.play();if(p&&p.catch)p.catch(error=>console.warn("Prison Escape music playback:",error));
+ }catch(error){console.warn("Prison Escape music error:",error);}
+}
+function pausePrisonMusic(reset=false){if(!prisonMusic)return;prisonMusic.pause();if(reset){try{prisonMusic.currentTime=0;}catch(e){}}}
 function start(){
  if(won||dead)return;
  running=!running;
- if(running){lastGuard=Date.now();status("MISSION "+level+": "+missionName()+". Mankanesa amin'ny badge, ialao ny garde, dia tadiavo ny EXIT.");}
- else status("Niato vetivety ny mission.");
+ if(running){lastGuard=Date.now();playPrisonMusic();status("MISSION "+level+": "+missionName()+". Mankanesa amin'ny badge, ialao ny garde, dia tadiavo ny EXIT.");}
+ else {pausePrisonMusic();status("Niato vetivety ny mission.");}
  updateStats();draw();
 }
-function stop(){running=false;if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.pauseVideo();introPlayer.seekTo(0,true);}catch(e){}}updateStats();}
+function stop(){running=false;pausePrisonMusic(true);if(loop){clearInterval(loop);loop=null;}if(introTimer){clearTimeout(introTimer);introTimer=null;}if(introPlayer){try{introPlayer.pauseVideo();introPlayer.seekTo(0,true);}catch(e){}}updateStats();}
 function requestFullScreen(){
  const panel=$("prisonEscapePanel");if(!panel)return;
  panel.classList.add("prison-fullscreen-active");
