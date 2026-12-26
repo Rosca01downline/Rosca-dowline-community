@@ -687,8 +687,29 @@
           block.insertBefore(toolbar,block.firstChild);
         }
       });
+      const badge=document.createElement("span");
+      badge.className="admin-section-count";
+      badge.hidden=true;
+      badge.setAttribute("aria-label","Fangatahana mbola miandry");
+      button.insertBefore(badge,button.querySelector(".admin-section-card-arrow"));
       menu.appendChild(button);
     });
+    function refreshAdminSectionCounts(){
+      blocks.forEach((block,index)=>{
+        const button=menu.children[index];
+        const badge=button?.querySelector(".admin-section-count");
+        if(!badge)return;
+        const count=[...block.querySelectorAll("tbody tr")].filter(row=>
+          row.querySelector('button[data-action],button.action')
+        ).length;
+        badge.textContent=count>99?"99+":String(count);
+        badge.hidden=count===0;
+        button.setAttribute("aria-label",(button.querySelector(".admin-section-card-title")?.textContent||"Admin")+" — "+count+" mbola miandry");
+      });
+    }
+    const countObserver=new MutationObserver(refreshAdminSectionCounts);
+    countObserver.observe(admin,{childList:true,subtree:true,attributes:true,attributeFilter:["data-action","disabled"]});
+    refreshAdminSectionCounts();
     showMenu();
   })();
   </script>
@@ -801,7 +822,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261226-admin-pages";
+      app.src="app.js?v=20261226-admin-pending-counts";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
