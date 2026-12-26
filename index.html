@@ -642,6 +642,56 @@
       <p class="warning">Fampitandremana: ny fanekena dépôt eto dia manova ny sata ho “approved” fotsiny. Tsy manamarina TxID ary tsy mampiditra vola amin’ny épargne. Aza manamarina vola raha tsy efa voamarina amin’ny rafitra ofisialy.</p>
     </section>
   </section>
+  <script>
+  (function(){
+    const admin=document.getElementById("adminView");
+    if(!admin)return;
+    const head=admin.querySelector(":scope > .section-head");
+    const blocks=[...admin.querySelectorAll(":scope > .admin-block")];
+    if(!head||!blocks.length)return;
+    const menu=document.createElement("div");
+    menu.id="adminSectionMenu";
+    menu.className="admin-section-menu";
+    menu.setAttribute("aria-label","Fizarana fitantanana");
+    head.insertAdjacentElement("afterend",menu);
+    const warning=admin.querySelector(":scope > .warning");
+    function showMenu(){
+      head.classList.remove("admin-subpage-head");
+      menu.hidden=false;
+      blocks.forEach(block=>{block.hidden=true;block.classList.remove("admin-section-active");});
+      if(warning)warning.hidden=true;
+      admin.classList.remove("admin-section-open");
+    }
+    blocks.forEach((block,index)=>{
+      const title=block.querySelector("h3")?.textContent?.trim()||("Fizarana "+(index+1));
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="admin-section-card";
+      button.innerHTML='<span class="admin-section-card-title"></span><span class="admin-section-card-arrow" aria-hidden="true">›</span>';
+      button.querySelector(".admin-section-card-title").textContent=title;
+      button.addEventListener("click",()=>{
+        menu.hidden=true;
+        blocks.forEach(item=>{item.hidden=item!==block;item.classList.toggle("admin-section-active",item===block);});
+        if(warning)warning.hidden=true;
+        admin.classList.add("admin-section-open");
+        head.classList.add("admin-subpage-head");
+        let toolbar=block.querySelector(":scope > .admin-section-toolbar");
+        if(!toolbar){
+          toolbar=document.createElement("div");
+          toolbar.className="admin-section-toolbar";
+          const back=document.createElement("button");
+          back.type="button";back.className="btn ghost";
+          back.textContent="← Hiverina amin’ny ADMIN";
+          back.addEventListener("click",showMenu);
+          toolbar.appendChild(back);
+          block.insertBefore(toolbar,block.firstChild);
+        }
+      });
+      menu.appendChild(button);
+    });
+    showMenu();
+  })();
+  </script>
   <p id="globalMsg" class="message" role="status"></p>
 </main>
 <footer>© ROSCA & DOWNLINE COMMUNITY · USDT</footer>
@@ -751,7 +801,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261225-payment-date-sort";
+      app.src="app.js?v=20261226-admin-pages";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
