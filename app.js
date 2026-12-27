@@ -4391,6 +4391,40 @@ if(openGamesViewBtn&&closeGamesViewBtn&&gamesView){
     window.scrollTo({top:0,behavior:"instant"});
   });
 }
+// Ludo music: play only the first 33 seconds and repeat from 00:00.
+const ludoMusic = new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/Ludo%20audi/ludo.mp3");
+ludoMusic.preload = "auto";
+ludoMusic.volume = 0.6;
+let ludoMusicEnabled = false;
+function startLudoMusic(){
+  ludoMusicEnabled = true;
+  try { if (ludoMusic.currentTime < 0 || ludoMusic.currentTime >= 33) ludoMusic.currentTime = 0; } catch (_) {}
+  const play = ludoMusic.play();
+  if (play && typeof play.catch === "function") play.catch(error => {
+    ludoMusicEnabled = false;
+    const button = $("ludoMusicToggle");
+    if (button) button.textContent = "▶ ALEFASO NY HIRA";
+    console.warn("Ludo music playback:", error?.message || error);
+  });
+  const button = $("ludoMusicToggle");
+  if (button) button.textContent = "⏸ ATSAHARO NY HIRA";
+}
+function stopLudoMusic(){
+  ludoMusicEnabled = false;
+  ludoMusic.pause();
+  const button = $("ludoMusicToggle");
+  if (button) button.textContent = "▶ ALEFASO NY HIRA";
+}
+ludoMusic.addEventListener("timeupdate", () => {
+  if (ludoMusicEnabled && ludoMusic.currentTime >= 33) {
+    ludoMusic.currentTime = 0;
+    ludoMusic.play().catch(() => {});
+  }
+});
+$("ludoMusicToggle")?.addEventListener("click", () => {
+  if (ludoMusicEnabled && !ludoMusic.paused) stopLudoMusic();
+  else startLudoMusic();
+});
 $("ludoGameCard")?.addEventListener("click",()=>{
   const panel=$("ludoSocialPanel");
   if(!panel)return;
