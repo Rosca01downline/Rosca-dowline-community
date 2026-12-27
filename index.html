@@ -335,7 +335,7 @@
           <span class="ludo-toggle-state" aria-hidden="true"></span>
         </summary>
         <div class="ludo-accordion-content">
-      <div class="section-head"><div><span class="eyebrow">ESPACE LUDO</span><h2>🎲 Ludo & Chat communautaire</h2></div><div style="display:flex;gap:6px;align-items:center"><button id="ludoHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="ludoRefreshBtn" class="btn ghost small" type="button">Havaozy</button><button id="closeLudoGameBtn" class="btn ghost small" type="button">Hidio</button></div></div>
+      <div class="section-head"><div><span class="eyebrow">ESPACE LUDO</span><h2>🎲 Ludo & Chat communautaire</h2></div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button id="ludoMusicToggle" class="btn primary small" type="button">▶ ALEFASO NY HIRA</button><button id="ludoHelpToggle" class="btn secondary small" type="button" aria-expanded="false">ⓘ Fanazavana</button><button id="ludoRefreshBtn" class="btn ghost small" type="button">Havaozy</button><button id="closeLudoGameBtn" class="btn ghost small" type="button">Hidio</button></div></div>
       <div id="ludoHelpPanel" class="hidden" style="margin:10px 0 14px;padding:14px;border:2px solid #d69e00;border-radius:12px;background:#ffeb3b;color:#202020;max-height:48vh;overflow-y:auto;line-height:1.6;color-scheme:light"><style>#ludoHelpPanel,#ludoHelpPanel p,#ludoHelpPanel li,#ludoHelpPanel h3,#ludoHelpPanel b{color:#202020!important}#ludoHelpPanel h3{margin:12px 0 5px;color:#5a3b00!important}#ludoHelpPanel p{margin:6px 0}#ludoHelpPanel ul{padding-left:22px}</style>
         <h3>🎯 TANJON’NY LALAO</h3><p>Ludo dia lalao ifaninanana amin’ny alalan’ny dés sy pion. Ny tanjona dia ny mampiditra ny pion-nao 4 rehetra any amin’ny toerana farany eo afovoan’ny plateau alohan’ny mpilalao hafa.</p>
         <h3>👥 FAMORONANA ROOM</h3><ul><li>Fidio raha <b>ONLINE</b> (miara-milalao amin’ny olona) na <b>BOT MASTER</b>.</li><li>Fidio ny isan’ny mpilalao: 2, 3 na 4.</li><li>Apetraka ao amin’ny <b>Mise (SC)</b> ny sandan’ny room. Jereo tsara io vola io alohan’ny hamoronana na hidirana, satria mety hisy fiantraikany amin’ny solde Ludo araka ny fitsipiky ny room.</li><li>Rehefa mamorona room dia angatahina ny Code PIN Ludo misy tarehimarika 6.</li><li>Raha hiditra room ONLINE dia tadiavo amin’ny code na ID, fidio ilay room, ary tsindrio Rejoindre.</li></ul>
@@ -882,7 +882,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261226-taptap-balance-v3";
+      app.src="app.js?v=20261227-ludo-audio-33s1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
