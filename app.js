@@ -4434,8 +4434,10 @@ $("ludoGameCard")?.addEventListener("click",()=>{
   if(currentProfile?.role!=="admin")openMemberPage("ludoSocialPanel");
   else gamesView?.classList.add("games-page-game-open");
   panel.scrollIntoView({behavior:"smooth",block:"start"});
+  startLudoMusic();
 });
 $("closeLudoGameBtn")?.addEventListener("click",()=>{
+  stopLudoMusic();
   if(currentProfile?.role==="admin"){
     $("ludoSocialPanel")?.classList.add("hidden");
     $("ludoSocialPanel")?.querySelector(":scope > details")?.removeAttribute("open");
