@@ -4402,15 +4402,15 @@ async function loadMemberStories(){
  const names=new Map((members||[]).map(m=>[m.id,m.full_name||"Membre ROSCA"]));
  const cards=await Promise.all(stories.map(async s=>{
   const {data:signed,error:signedError}=await db.storage.from("member-stories").createSignedUrl(s.media_path,3600);
-  if(signedError)throw signedError;
-  const safeUrl=(signed?.signedUrl||"").replace(/"/g,"&quot;");
+  if(signedError||!signed?.signedUrl)return "";
+  const safeUrl=signed.signedUrl.replace(/"/g,"&quot;");
   const media=s.media_type==="video"?'<video class="member-story-media" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<img class="member-story-media" loading="lazy" src="'+safeUrl+'" alt="Story ROSCA">';
   const caption=(s.caption||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const name=String(names.get(s.member_id)||"Membre").replace(/[&<>"']/g,"");
   const when=new Date(s.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"});
   return '<article class="member-story-card">'+media+'<div class="member-story-meta"><strong>'+name+'</strong><p>'+caption+'</p><small>'+when+'</small>'+(Number(s.reward_sc)>0?'<p><span class="member-story-reward">+'+s.reward_sc+' SC</span></p>':"")+'</div></article>';
  }));
- feed.innerHTML=cards.join("");
+ feed.innerHTML=cards.filter(Boolean).join("")||'<p class="muted">Tsy misy Story azo aseho amin’izao.</p>';
 }
 async function publishMemberStory(event){
  event.preventDefault();const file=$("memberStoryFile")?.files?.[0];if(!file)return;
