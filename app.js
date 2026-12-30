@@ -4494,7 +4494,23 @@ async function publishMemberStory(event){
 }
 $("memberStoryForm")?.addEventListener("submit",publishMemberStory);
 $("refreshMemberStoriesBtn")?.addEventListener("click",loadMemberStories);
-$("openMemberStoriesBtn")?.addEventListener("click",async()=>{if(currentProfile?.role!=="admin")openMemberPage("memberStoriesPanel");else $("memberStoriesPanel")?.classList.remove("hidden");await loadMemberStories();});
+$("openMemberStoriesBtn")?.addEventListener("click",async(event)=>{
+ event.preventDefault();
+ const panel=$("memberStoriesPanel");
+ if(!panel)return;
+ if(currentProfile?.role!=="admin"){
+  const opened=openMemberPage("memberStoriesPanel");
+  if(!opened){
+   document.querySelectorAll("#appView > *").forEach(el=>{if(el!==panel)el.classList.add(memberPageAwayClass);});
+   panel.classList.remove("hidden");
+   $("appView")?.classList.add("member-page-open");
+  }
+ }else{
+  panel.classList.remove("hidden");
+ }
+ await loadMemberStories();
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("closeMemberStoriesBtn")?.addEventListener("click",()=>{if(currentProfile?.role!=="admin")closeMemberPage();else $("memberStoriesPanel")?.classList.add("hidden");});
 
 // Ludo music: play only the first 33 seconds and repeat from 00:00.
