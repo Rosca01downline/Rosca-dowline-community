@@ -4400,15 +4400,17 @@ async function loadMemberStories(){
  if(!stories?.length){feed.innerHTML='<p class="muted">Mbola tsy misy Story.</p>';return;}
  const ids=[...new Set(stories.map(s=>s.member_id))];const {data:members}=await db.from("members").select("id,full_name").in("id",ids);
  const names=new Map((members||[]).map(m=>[m.id,m.full_name||"Membre ROSCA"]));
- feed.innerHTML=stories.map(s=>{
-  const url=db.storage.from("member-stories").getPublicUrl(s.media_path).data.publicUrl;
-  const safeUrl=url.replace(/"/g,"&quot;");
+ const cards=await Promise.all(stories.map(async s=>{
+  const {data:signed,error:signedError}=await db.storage.from("member-stories").createSignedUrl(s.media_path,3600);
+  if(signedError)throw signedError;
+  const safeUrl=(signed?.signedUrl||"").replace(/"/g,"&quot;");
   const media=s.media_type==="video"?'<video class="member-story-media" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<img class="member-story-media" loading="lazy" src="'+safeUrl+'" alt="Story ROSCA">';
   const caption=(s.caption||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const name=String(names.get(s.member_id)||"Membre").replace(/[&<>"']/g,"");
   const when=new Date(s.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"});
   return '<article class="member-story-card">'+media+'<div class="member-story-meta"><strong>'+name+'</strong><p>'+caption+'</p><small>'+when+'</small>'+(Number(s.reward_sc)>0?'<p><span class="member-story-reward">+'+s.reward_sc+' SC</span></p>':"")+'</div></article>';
- }).join("");
+ }));
+ feed.innerHTML=cards.join("");
 }
 async function publishMemberStory(event){
  event.preventDefault();const file=$("memberStoryFile")?.files?.[0];if(!file)return;
