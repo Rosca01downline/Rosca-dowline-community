@@ -83,7 +83,7 @@
       <form id="memberStoryForm" class="story-upload-form">
         <label for="memberStoryFile">Sary na vidéo (JPG, PNG, WEBP, GIF, MP4, WEBM)</label><input id="memberStoryFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required>
         <label for="memberStoryCaption">Fanazavana (tsy voatery)</label><textarea id="memberStoryCaption" maxlength="500" rows="2" placeholder="Soraty eto..."></textarea>
-        <button id="publishMemberStoryBtn" class="btn primary full" type="submit">Alefa ny Story</button>
+        <button id="publishMemberStoryBtn" class="btn primary full" type="button">Alefa ny Story</button>
       </form>
       <p id="memberStoryMsg" class="message" role="status"></p>
       <div id="storyViewerOverlay" class="story-viewer-overlay hidden" role="dialog" aria-modal="true" aria-label="Story">
@@ -907,7 +907,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261230-story-create-fix1";
+      app.src="app.js?v=20261230-story-submit-fix2";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
