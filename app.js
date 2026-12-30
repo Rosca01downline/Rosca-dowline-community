@@ -4391,6 +4391,48 @@ if(openGamesViewBtn&&closeGamesViewBtn&&gamesView){
     window.scrollTo({top:0,behavior:"instant"});
   });
 }
+
+// ROSCA member Stories. Reward timing and balance updates are enforced atomically by Postgres.
+async function loadMemberStories(){
+ const feed=$("memberStoriesFeed");if(!feed)return;feed.innerHTML='<p class="muted">Ampidirina...</p>';
+ const {data:stories,error}=await db.from("member_stories").select("id,member_id,media_path,media_type,caption,reward_sc,created_at").order("created_at",{ascending:false}).limit(60);
+ if(error){feed.textContent="Tsy afaka maka Story: "+error.message;return;}
+ if(!stories?.length){feed.innerHTML='<p class="muted">Mbola tsy misy Story.</p>';return;}
+ const ids=[...new Set(stories.map(s=>s.member_id))];const {data:members}=await db.from("members").select("id,full_name").in("id",ids);
+ const names=new Map((members||[]).map(m=>[m.id,m.full_name||"Membre ROSCA"]));
+ feed.innerHTML=stories.map(s=>{
+  const url=db.storage.from("member-stories").getPublicUrl(s.media_path).data.publicUrl;
+  const safeUrl=url.replace(/"/g,"&quot;");
+  const media=s.media_type==="video"?'<video class="member-story-media" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<img class="member-story-media" loading="lazy" src="'+safeUrl+'" alt="Story ROSCA">';
+  const caption=(s.caption||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const name=String(names.get(s.member_id)||"Membre").replace(/[&<>"']/g,"");
+  const when=new Date(s.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"});
+  return '<article class="member-story-card">'+media+'<div class="member-story-meta"><strong>'+name+'</strong><p>'+caption+'</p><small>'+when+'</small>'+(Number(s.reward_sc)>0?'<p><span class="member-story-reward">+'+s.reward_sc+' SC</span></p>':"")+'</div></article>';
+ }).join("");
+}
+async function publishMemberStory(event){
+ event.preventDefault();const file=$("memberStoryFile")?.files?.[0];if(!file)return;
+ const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+ if(!allowed.includes(file.type)){msg("memberStoryMsg","Format tsy ekena.",true);return;}
+ if(file.size>25*1024*1024){msg("memberStoryMsg","Mihoatra ny 25 MB ny rakitra.",true);return;}
+ if(!currentUser||!currentMember||currentMember.status!=="active"){msg("memberStoryMsg","Mpikambana ACTIVE ihany no afaka mandefa Story.",true);return;}
+ const button=$("publishMemberStoryBtn");button.disabled=true;
+ try{
+  const ext=(file.name.split(".").pop()||"media").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await db.storage.from("member-stories").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+  const {data,error}=await db.rpc("create_member_story",{p_media_path:path,p_media_type:file.type.startsWith("video/")?"video":"image",p_caption:$("memberStoryCaption").value||null});
+  if(error)throw error;const result=Array.isArray(data)?data[0]:data;$("memberStoryForm").reset();
+  msg("memberStoryMsg",Number(result?.awarded_sc)>0?"Story tafapetraka! Nahazo "+result.awarded_sc+" SC ianao. Solde: "+result.balance_sc+" SC.":"Story tafapetraka! Tsy tao anatin’ny 2 minitra ahazoana SC ianao; tsy nisy SC nomena.");
+  await loadMemberStories();
+ }catch(error){console.error("Story upload:",error);msg("memberStoryMsg","Tsy tafapetraka ny Story: "+(error?.message||error),true);}
+ finally{button.disabled=false;}
+}
+$("memberStoryForm")?.addEventListener("submit",publishMemberStory);
+$("refreshMemberStoriesBtn")?.addEventListener("click",loadMemberStories);
+$("openMemberStoriesBtn")?.addEventListener("click",async()=>{if(currentProfile?.role!=="admin")openMemberPage("memberStoriesPanel");else $("memberStoriesPanel")?.classList.remove("hidden");await loadMemberStories();});
+$("closeMemberStoriesBtn")?.addEventListener("click",()=>{if(currentProfile?.role!=="admin")closeMemberPage();else $("memberStoriesPanel")?.classList.add("hidden");});
+
 // Ludo music: play only the first 33 seconds and repeat from 00:00.
 const ludoMusic = new Audio("https://zdnlwgqodtiieewxzoda.supabase.co/storage/v1/object/public/Ludo%20audi/ludo.mp3");
 ludoMusic.preload = "auto";
