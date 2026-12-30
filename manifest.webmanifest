@@ -8,9 +8,9 @@
   "description": "Plateforme communautaire ROSCA & DOWNLINE COMMUNITY",
   "icons": [
     {
-      "src": "icons/rosca-logo.svg?v=20261230-photo-icon5",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
+      "src": "/images/ROSCA-SPLASH.JPG?v=20261230-photo-jpg6",
+      "sizes": "any",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
