@@ -4393,25 +4393,83 @@ if(openGamesViewBtn&&closeGamesViewBtn&&gamesView){
 }
 
 // ROSCA member Stories. Reward timing and balance updates are enforced atomically by Postgres.
-async function loadMemberStories(){
- const feed=$("memberStoriesFeed");if(!feed)return;feed.innerHTML='<p class="muted">Ampidirina...</p>';
- const {data:stories,error}=await db.from("member_stories").select("id,member_id,media_path,media_type,caption,reward_sc,created_at").order("created_at",{ascending:false}).limit(60);
- if(error){feed.textContent="Tsy afaka maka Story: "+error.message;return;}
- if(!stories?.length){feed.innerHTML='<p class="muted">Mbola tsy misy Story.</p>';return;}
- const ids=[...new Set(stories.map(s=>s.member_id))];const {data:members}=await db.from("members").select("id,full_name").in("id",ids);
- const names=new Map((members||[]).map(m=>[m.id,m.full_name||"Membre ROSCA"]));
- const cards=await Promise.all(stories.map(async s=>{
-  const {data:signed,error:signedError}=await db.storage.from("member-stories").createSignedUrl(s.media_path,3600);
-  if(signedError||!signed?.signedUrl)return "";
-  const safeUrl=signed.signedUrl.replace(/"/g,"&quot;");
-  const media=s.media_type==="video"?'<video class="member-story-media" controls playsinline preload="metadata" src="'+safeUrl+'"></video>':'<img class="member-story-media" loading="lazy" src="'+safeUrl+'" alt="Story ROSCA">';
-  const caption=(s.caption||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const name=String(names.get(s.member_id)||"Membre").replace(/[&<>"']/g,"");
-  const when=new Date(s.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"});
-  return '<article class="member-story-card">'+media+'<div class="member-story-meta"><strong>'+name+'</strong><p>'+caption+'</p><small>'+when+'</small>'+(Number(s.reward_sc)>0?'<p><span class="member-story-reward">+'+s.reward_sc+' SC</span></p>':"")+'</div></article>';
- }));
- feed.innerHTML=cards.filter(Boolean).join("")||'<p class="muted">Tsy misy Story azo aseho amin’izao.</p>';
+let memberStoryGroups=[];
+let activeStoryGroup=0;
+let activeStoryIndex=0;
+function openStoryViewer(groupIndex,storyIndex=0){
+ const group=memberStoryGroups[groupIndex];if(!group?.items?.length)return;
+ activeStoryGroup=groupIndex;activeStoryIndex=storyIndex;
+ const overlay=$("storyViewerOverlay");overlay.classList.remove("hidden");
+ document.body.classList.add("story-viewer-open");
+ renderStoryViewer();
 }
+function closeStoryViewer(){
+ $("storyViewerOverlay")?.classList.add("hidden");
+ document.body.classList.remove("story-viewer-open");
+ const media=$("storyViewerMedia");if(media)media.innerHTML="";
+}
+function renderStoryViewer(){
+ const group=memberStoryGroups[activeStoryGroup];const item=group?.items?.[activeStoryIndex];if(!item)return closeStoryViewer();
+ $("storyViewerName").textContent=group.name;
+ $("storyViewerTime").textContent=new Date(item.created_at).toLocaleString("fr-FR",{timeZone:"Indian/Antananarivo"});
+ $("storyViewerAvatar").src=group.avatar||"";
+ $("storyViewerCaption").textContent=item.caption||"";
+ $("storyViewerProgress").innerHTML=group.items.map((x,i)=>'<span class="'+(i<activeStoryIndex?'done':i===activeStoryIndex?'current':'')+'"><i></i></span>').join("");
+ const media=$("storyViewerMedia");
+ if(item.media_type==="video")media.innerHTML='<video src="'+item.url.replace(/"/g,"&quot;")+'" autoplay controls playsinline class="story-viewer-video"></video>';
+ else media.innerHTML='<img src="'+item.url.replace(/"/g,"&quot;")+'" class="story-viewer-image" alt="Story">';
+}
+function moveStoryViewer(direction){
+ const group=memberStoryGroups[activeStoryGroup];if(!group)return;
+ const next=activeStoryIndex+direction;
+ if(next>=0&&next<group.items.length){activeStoryIndex=next;renderStoryViewer();return;}
+ const nextGroup=activeStoryGroup+direction;
+ if(nextGroup>=0&&nextGroup<memberStoryGroups.length){activeStoryGroup=nextGroup;activeStoryIndex=direction>0?0:memberStoryGroups[nextGroup].items.length-1;renderStoryViewer();}
+ else closeStoryViewer();
+}
+async function loadMemberStories(){
+ const strip=$("memberStoriesStrip"),feed=$("memberStoriesFeed");
+ if(strip)strip.innerHTML='<span class="muted">Ampidirina...</span>';
+ if(feed)feed.innerHTML='<p class="muted">Ampidirina...</p>';
+ const {data:stories,error}=await db.from("member_stories").select("id,member_id,media_path,media_type,caption,reward_sc,created_at").order("created_at",{ascending:true}).limit(100);
+ if(error){if(strip)strip.textContent="Tsy afaka maka Story: "+error.message;if(feed)feed.textContent=error.message;return;}
+ if(!stories?.length){memberStoryGroups=[];if(strip)strip.innerHTML='<span class="muted">Mbola tsy misy Story.</span>';if(feed)feed.innerHTML='<p class="muted">Mbola tsy misy Story.</p>';return;}
+ const ids=[...new Set(stories.map(s=>s.member_id))];
+ const {data:members}=await db.from("members").select("id,full_name,auth_user_id").in("id",ids);
+ const authIds=(members||[]).map(m=>m.auth_user_id).filter(Boolean);
+ let profiles=[];
+ if(authIds.length){const p=await db.from("profiles").select("id,avatar_url").in("id",authIds);profiles=p.data||[];}
+ const profileMap=new Map(profiles.map(p=>[p.id,p.avatar_url]));
+ const memberMap=new Map((members||[]).map(m=>[m.id,m]));
+ const grouped=new Map();
+ for(const s of stories){const m=memberMap.get(s.member_id);if(!m)continue;if(!grouped.has(s.member_id))grouped.set(s.member_id,{member_id:s.member_id,name:m.full_name||"Membre ROSCA",avatar:profileMap.get(m.auth_user_id)||"",items:[]});}
+ const groups=[...grouped.values()];
+ for(const group of groups){
+  const own=stories.filter(s=>s.member_id===group.member_id);
+  for(const s of own){
+   const {data:signed,error:signedError}=await db.storage.from("member-stories").createSignedUrl(s.media_path,3600);
+   if(!signedError&&signed?.signedUrl)group.items.push({...s,url:signed.signedUrl});
+  }
+ }
+ memberStoryGroups=groups.filter(g=>g.items.length);
+ if(strip){
+  strip.innerHTML=memberStoryGroups.map((g,i)=>{
+   const avatar=g.avatar?'<img src="'+g.avatar.replace(/"/g,"&quot;")+'" alt="">':'<span class="story-avatar-fallback">👤</span>';
+   return '<button type="button" class="member-story-bubble" data-story-group="'+i+'"><span class="member-story-ring">'+avatar+'</span><small>'+String(g.name).replace(/[&<>"']/g,"")+'</small></button>';
+  }).join("")||'<span class="muted">Mbola tsy misy Story.</span>';
+  strip.querySelectorAll("[data-story-group]").forEach(btn=>btn.addEventListener("click",()=>openStoryViewer(Number(btn.dataset.storyGroup))));
+ }
+ if(feed){
+  feed.innerHTML=memberStoryGroups.map((g,i)=>'<button type="button" class="member-story-feed-card" data-story-group="'+i+'"><span class="member-story-ring">'+(g.avatar?'<img src="'+g.avatar.replace(/"/g,"&quot;")+'" alt="">':'<span class="story-avatar-fallback">👤</span>')+'</span><strong>'+String(g.name).replace(/[&<>"']/g,"")+'</strong><small>'+g.items.length+' Story</small></button>').join("")||'<p class="muted">Tsy misy Story azo aseho amin’izao.</p>';
+  feed.querySelectorAll("[data-story-group]").forEach(btn=>btn.addEventListener("click",()=>openStoryViewer(Number(btn.dataset.storyGroup))));
+ }
+}
+$("closeStoryViewerBtn")?.addEventListener("click",closeStoryViewer);
+$("storyViewerPrevBtn")?.addEventListener("click",()=>moveStoryViewer(-1));
+$("storyViewerNextBtn")?.addEventListener("click",()=>moveStoryViewer(1));
+$("storyViewerOverlay")?.addEventListener("click",e=>{if(e.target?.id==="storyViewerOverlay")closeStoryViewer();});
+document.addEventListener("keydown",e=>{if($("storyViewerOverlay")?.classList.contains("hidden"))return;if(e.key==="Escape")closeStoryViewer();if(e.key==="ArrowRight")moveStoryViewer(1);if(e.key==="ArrowLeft")moveStoryViewer(-1);});
+
 async function publishMemberStory(event){
  event.preventDefault();const file=$("memberStoryFile")?.files?.[0];if(!file)return;
  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
