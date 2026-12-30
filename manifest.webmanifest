@@ -8,10 +8,10 @@
   "description": "Plateforme communautaire ROSCA & DOWNLINE COMMUNITY",
   "icons": [
     {
-      "src": "icons/rosca-logo.svg?v=20261230-icon-refresh2",
+      "src": "images/ROSCA-SPLASH.JPG?v=20261230-jpg-icon1",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
