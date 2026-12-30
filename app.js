@@ -91,7 +91,7 @@ document.addEventListener("click",async(event)=>{
     const status=$("communityChatStatus");
     if(status)status.textContent="Tsy afaka manokatra ny Boîte de réception Service: "+(error?.message||error);
     console.error("Admin Service inbox:",error);
-  }finally{button.disabled=false;}
+  }finally{button.disabled=false;button.textContent="Alefa ny Story";}
 });
 
 const memberPageAwayClass = "member-page-away";
@@ -4475,24 +4475,29 @@ $("storyViewerOverlay")?.addEventListener("touchend",e=>{const t=e.changedTouche
 document.addEventListener("keydown",e=>{if($("storyViewerOverlay")?.classList.contains("hidden"))return;if(e.key==="Escape")closeStoryViewer();if(e.key==="ArrowRight")moveStoryViewer(1);if(e.key==="ArrowLeft")moveStoryViewer(-1);});
 
 async function publishMemberStory(event){
- event.preventDefault();const file=$("memberStoryFile")?.files?.[0];if(!file)return;
+ event?.preventDefault?.();
+ const file=$("memberStoryFile")?.files?.[0];
+ if(!file){msg("memberStoryMsg","Misafidiana sary na vidéo aloha vao tsindriana Alefa ny Story.",true);return;}
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ const mimeByExt={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime"};
+ const mediaType=file.type||mimeByExt[ext]||"";
  const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
- if(!allowed.includes(file.type)){msg("memberStoryMsg","Format tsy ekena.",true);return;}
+ if(!allowed.includes(mediaType)){msg("memberStoryMsg","Format tsy ekena. Safidio JPG, PNG, WEBP, GIF, MP4, WEBM na MOV.",true);return;}
  if(file.size>25*1024*1024){msg("memberStoryMsg","Mihoatra ny 25 MB ny rakitra.",true);return;}
  if(!currentUser||!currentMember||currentMember.status!=="active"){msg("memberStoryMsg","Mpikambana ACTIVE ihany no afaka mandefa Story.",true);return;}
- const button=$("publishMemberStoryBtn");button.disabled=true;
+ const button=$("publishMemberStoryBtn");if(!button){msg("memberStoryMsg","Tsy hita ny bokotra fandefasana. Havaozy ny pejy.",true);return;}button.disabled=true;button.textContent="Alefa...";msg("memberStoryMsg","Eo am-pandefasana ny Story...");
  try{
   const ext=(file.name.split(".").pop()||"media").toLowerCase().replace(/[^a-z0-9]/g,"");
   const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await db.storage.from("member-stories").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
-  const {data,error}=await db.rpc("create_member_story",{p_media_path:path,p_media_type:file.type.startsWith("video/")?"video":"image",p_caption:$("memberStoryCaption").value||null});
+  const {data,error}=await db.rpc("create_member_story",{p_media_path:path,p_media_type:mediaType.startsWith("video/")?"video":"image",p_caption:$("memberStoryCaption").value||null});
   if(error)throw error;const result=Array.isArray(data)?data[0]:data;$("memberStoryForm").reset();
   msg("memberStoryMsg",Number(result?.awarded_sc)>0?"Story tafapetraka! Nahazo "+result.awarded_sc+" SC ianao. Solde: "+result.balance_sc+" SC.":"Story tafapetraka! Tsy tao anatin’ny 2 minitra ahazoana SC ianao; tsy nisy SC nomena.");
   await loadMemberStories();
  }catch(error){console.error("Story upload:",error);msg("memberStoryMsg","Tsy tafapetraka ny Story: "+(error?.message||error),true);}
  finally{button.disabled=false;}
 }
-$("memberStoryForm")?.addEventListener("submit",publishMemberStory);
+$("publishMemberStoryBtn")?.addEventListener("click",publishMemberStory);
 $("refreshMemberStoriesBtn")?.addEventListener("click",loadMemberStories);
 $("openMemberStoriesBtn")?.addEventListener("click",async(event)=>{
  event.preventDefault();
