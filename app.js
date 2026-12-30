@@ -4468,6 +4468,9 @@ $("closeStoryViewerBtn")?.addEventListener("click",closeStoryViewer);
 $("storyViewerPrevBtn")?.addEventListener("click",()=>moveStoryViewer(-1));
 $("storyViewerNextBtn")?.addEventListener("click",()=>moveStoryViewer(1));
 $("storyViewerOverlay")?.addEventListener("click",e=>{if(e.target?.id==="storyViewerOverlay")closeStoryViewer();});
+let storyTouchStartX=0,storyTouchStartY=0;
+$("storyViewerOverlay")?.addEventListener("touchstart",e=>{const t=e.changedTouches?.[0];if(t){storyTouchStartX=t.clientX;storyTouchStartY=t.clientY;}},{passive:true});
+$("storyViewerOverlay")?.addEventListener("touchend",e=>{const t=e.changedTouches?.[0];if(!t)return;const dx=t.clientX-storyTouchStartX,dy=t.clientY-storyTouchStartY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25)moveStoryViewer(dx<0?1:-1);},{passive:true});
 document.addEventListener("keydown",e=>{if($("storyViewerOverlay")?.classList.contains("hidden"))return;if(e.key==="Escape")closeStoryViewer();if(e.key==="ArrowRight")moveStoryViewer(1);if(e.key==="ArrowLeft")moveStoryViewer(-1);});
 
 async function publishMemberStory(event){
