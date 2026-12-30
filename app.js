@@ -3253,6 +3253,7 @@ async function boot(requireAuthenticatedUser=false){
   $("rolePill").textContent=profile.role==="admin"?"ADMIN":"MEMBRE";
   show("adminView",profile.role==="admin");
   await loadMemberData();
+  if(currentMember?.status==="active") await loadMemberStories();
   if(typeof window.fanorinaCheckWinnerNotice==="function") await window.fanorinaCheckWinnerNotice();
   await loadCommunityLists();
   subscribeCommunityRoster();
