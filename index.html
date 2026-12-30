@@ -73,6 +73,19 @@
   <section id="appView" class="hidden">
     <div class="welcome"><div class="welcome-identity"><img id="myProfileAvatar" class="profile-avatar profile-avatar-large is-empty" alt="Sary mombamomba"><div><span class="eyebrow">ESPACE MEMBRE</span><h1 id="welcomeName">Tongasoa</h1><p id="welcomeEmail"></p><button id="openProfileBtn" class="btn ghost small profile-edit-trigger" type="button">📷 Sary mombamomba</button></div></div><button id="rolePill" class="pill member-position" type="button" aria-label="Hijery ny lisitry ny mpikambana">Membre</button></div>
 <section id="profilePanel" class="panel profile-panel hidden"><div class="section-head"><h2>👤 Sary mombamomba</h2><button id="closeProfileBtn" class="btn ghost small" type="button">Hidio</button></div><div class="profile-editor"><img id="profileAvatarPreview" class="profile-avatar profile-avatar-preview is-empty" alt="Sary mombamomba"><div class="profile-editor-fields"><p class="muted">Hitan’ny mpikambana rehetra ny sarinao rehefa mi-chat na milalao.</p><label for="profileAvatarInput">Misafidiana sary (JPG, PNG na WEBP)</label><input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileAvatarBtn" class="btn primary" type="button">Tehirizo ny sary</button><button id="removeProfileAvatarBtn" class="btn ghost small" type="button">Esory ny sary</button><p id="profileAvatarMsg" class="message" role="status"></p><div class="profile-bio-editor"><label for="profileBioInput">✍️ Mombamomba ahy (300 caractères max.)</label><textarea id="profileBioInput" maxlength="300" rows="4" placeholder="Soraty eto ny zavatra tianao ho fantatry ny mpikambana momba anao..."></textarea><div class="profile-bio-actions"><small id="profileBioCount">0/300</small><button id="saveProfileBioBtn" class="btn primary" type="button">Tehirizo ny mombamomba ahy</button></div><p id="profileBioMsg" class="message" role="status"></p></div></div></div></section>
+    <button id="openMemberStoriesBtn" class="money-machine-launch story-launch" type="button"><span>📸</span><span><strong>STORY ROSCA</strong><small>Mizara sary na vidéo · Mahazo SC amin’ny ora voatondro</small></span><span class="money-machine-launch-arrow">›</span></button>
+    <section id="memberStoriesPanel" class="panel member-stories-panel hidden">
+      <div class="section-head"><div><span class="eyebrow">COMMUNAUTÉ ROSCA</span><h2>📸 STORY</h2></div><button id="closeMemberStoriesBtn" class="btn ghost small" type="button">← Hiverina</button></div>
+      <div class="story-reward-info"><strong>Valisoa SC</strong><p>Afaka mandefa Story foana ianao. Ny SC ihany no azo amin’ny 00:00, 06:00, 12:00 ary 18:00, ao anatin’ny 2 minitra voalohany (ora Madagasikara).</p><small>Manomboka Alatsinainy 00:00 = 1 SC, ary +1 SC isaky ny fotoana manaraka raha tsy misy fotoana tsy tratra. Raha tsy tratra ny fotoana iray dia miverina 1 SC.</small></div>
+      <form id="memberStoryForm" class="story-upload-form">
+        <label for="memberStoryFile">Sary na vidéo (JPG, PNG, WEBP, GIF, MP4, WEBM)</label><input id="memberStoryFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required>
+        <label for="memberStoryCaption">Fanazavana (tsy voatery)</label><textarea id="memberStoryCaption" maxlength="500" rows="2" placeholder="Soraty eto..."></textarea>
+        <button id="publishMemberStoryBtn" class="btn primary full" type="submit">Alefa ny Story</button>
+      </form>
+      <p id="memberStoryMsg" class="message" role="status"></p>
+      <div class="section-head story-feed-head"><h3>Story farany</h3><button id="refreshMemberStoriesBtn" class="btn ghost small" type="button">Havaozy</button></div>
+      <div id="memberStoriesFeed" class="member-stories-feed"><p class="muted">Ampidirina...</p></div>
+    </section>
     <button id="openMoneyMachineBtn" class="money-machine-launch" type="button"><span aria-hidden="true">💰</span><span><strong>MACHINE D’ARGENT</strong><small>Hijery ny solde sy ny vola miditra</small></span><span class="money-machine-launch-arrow">›</span></button>
     <section id="moneyMachineView" class="panel money-machine-page hidden">
       <div class="section-head"><div><span class="eyebrow">ESPACE FINANCIER</span><h2>💰 MACHINE D’ARGENT</h2></div><button id="closeMoneyMachineBtn" class="btn ghost small" type="button">← Retour</button></div>
@@ -883,7 +896,7 @@
     playMemberAvatarSplash();
     function loadMainApp(){
       const app=document.createElement("script");
-      app.src="app.js?v=20261227-ludo-audio-33s1";
+      app.src="app.js?v=20261230-story-feature1";
       app.onload=hideAppSplash;
       app.onerror=function(){hideAppSplash();if(status)status.textContent="Tsy afaka nampiditra ny application. Havaozy ny pejy na andramo Chrome."};
       document.body.appendChild(app);
