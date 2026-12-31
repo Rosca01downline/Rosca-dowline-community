@@ -4446,7 +4446,9 @@ async function loadMemberStories(){
   const own=stories.filter(s=>s.member_id===group.member_id);
   for(const s of own){
    const {data:signed,error:signedError}=await db.storage.from("member-stories").createSignedUrl(s.media_path,3600);
-   if(!signedError&&signed?.signedUrl)group.items.push({...s,url:signed.signedUrl});
+   if(signedError){console.error("Story media signing failed:",s.media_path,signedError);throw new Error("Tsy afaka manokatra ny rakitra Story ("+(signedError.message||"Storage error") + ").");}
+   if(!signed?.signedUrl)throw new Error("Tsy nahazo rohy hijerena ny rakitra Story.");
+   group.items.push({...s,url:signed.signedUrl});
   }
  }
  memberStoryGroups=groups.filter(g=>g.items.length);
