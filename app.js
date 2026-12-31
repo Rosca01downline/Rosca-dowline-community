@@ -4436,14 +4436,11 @@ async function loadMemberStories(){
  if(error){if(strip)strip.textContent="Tsy afaka maka Story: "+error.message;if(feed)feed.textContent=error.message;return;}
  if(!stories?.length){memberStoryGroups=[];if(strip)strip.innerHTML='<span class="muted">Mbola tsy misy Story.</span>';if(feed)feed.innerHTML='<p class="muted">Mbola tsy misy Story.</p>';return;}
  const ids=[...new Set(stories.map(s=>s.member_id))];
- const {data:members}=await db.from("members").select("id,full_name,auth_user_id").in("id",ids);
- const authIds=(members||[]).map(m=>m.auth_user_id).filter(Boolean);
- let profiles=[];
- if(authIds.length){const p=await db.from("profiles").select("id,avatar_url").in("id",authIds);profiles=p.data||[];}
- const profileMap=new Map(profiles.map(p=>[p.id,p.avatar_url]));
- const memberMap=new Map((members||[]).map(m=>[m.id,m]));
+ const {data:owners,error:ownersError}=await db.rpc("get_member_story_owners",{p_member_ids:ids});
+ if(ownersError){console.error("Story owners lookup:",ownersError);if(strip)strip.textContent="Tsy afaka maka ny lisitry ny mpandefa Story: "+ownersError.message;if(feed)feed.textContent=ownersError.message;return;}
+ const memberMap=new Map((owners||[]).map(m=>[m.member_id,m]));
  const grouped=new Map();
- for(const s of stories){const m=memberMap.get(s.member_id);if(!m)continue;if(!grouped.has(s.member_id))grouped.set(s.member_id,{member_id:s.member_id,name:m.full_name||"Membre ROSCA",avatar:profileMap.get(m.auth_user_id)||"",items:[]});}
+ for(const s of stories){const m=memberMap.get(s.member_id);if(!m)continue;if(!grouped.has(s.member_id))grouped.set(s.member_id,{member_id:s.member_id,name:m.full_name||"Membre ROSCA",avatar:m.avatar_url||"",items:[]});}
  const groups=[...grouped.values()];
  for(const group of groups){
   const own=stories.filter(s=>s.member_id===group.member_id);
